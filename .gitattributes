@@ -1,0 +1,42 @@
+# Normalize text files to LF in the repository
+* text=auto
+
+# Code and docs
+*.cs     text diff=csharp eol=lf
+*.md     text eol=lf
+*.json   text eol=lf
+*.inputactions text eol=lf
+*.asmdef text eol=lf
+*.shader text eol=lf
+*.uss    text eol=lf
+*.uxml   text eol=lf
+
+# Unity YAML: LF everywhere, merged with Unity Smart Merge (driver configured per clone)
+*.meta       text eol=lf
+*.unity      text eol=lf merge=unityyamlmerge
+*.prefab     text eol=lf merge=unityyamlmerge
+*.asset      text eol=lf merge=unityyamlmerge
+*.anim       text eol=lf merge=unityyamlmerge
+*.controller text eol=lf merge=unityyamlmerge
+*.overrideController text eol=lf merge=unityyamlmerge
+*.mat        text eol=lf merge=unityyamlmerge
+*.physicsMaterial2D text eol=lf merge=unityyamlmerge
+*.mixer      text eol=lf merge=unityyamlmerge
+*.playable   text eol=lf merge=unityyamlmerge
+*.spriteatlasv2 text eol=lf merge=unityyamlmerge
+*.scenetemplate text eol=lf merge=unityyamlmerge
+*.lighting   text eol=lf merge=unityyamlmerge
+
+# Binary assets (no LFS: the project is small)
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.psd  binary
+*.aseprite binary
+*.wav  binary
+*.mp3  binary
+*.ogg  binary
+*.ttf  binary
+*.otf  binary
+*.dll  binary
+*.exe  binary
