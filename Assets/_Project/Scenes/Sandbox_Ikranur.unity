@@ -303,6 +303,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Delivery.StationZone
   station: {fileID: 11400000, guid: 98ad085969778694ba8deaccc0484880, type: 2}
   onTrainStoppedAtStation: {fileID: 11400000, guid: 249ad53c1b031164bb3fd64ba2126584, type: 2}
+  tracker: {fileID: 1031327407}
 --- !u!1 &416360713
 GameObject:
   m_ObjectHideFlags: 0
@@ -741,6 +742,7 @@ GameObject:
   - component: {fileID: 688692827}
   - component: {fileID: 688692830}
   - component: {fileID: 688692829}
+  - component: {fileID: 688692831}
   m_Layer: 6
   m_Name: GreyTrain
   m_TagString: Untagged
@@ -755,7 +757,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 688692820}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: af73d8e384dccda419d3c4e93abd7094, type: 3}
   m_Name: 
@@ -878,7 +880,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Train.TrainMovement
   data: {fileID: 11400000, guid: 4d8ace38dbff8c64ebe38a2a9915779d, type: 2}
   railPath: {fileID: 2000330147}
-  startDistance: 0
+  startDistance: 9
   onEmergencyBrake: {fileID: 11400000, guid: faa8d0b7c08ccfb4da5a5a4af3803630, type: 2}
 --- !u!114 &688692828
 MonoBehaviour:
@@ -920,6 +922,22 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: 4d8ace38dbff8c64ebe38a2a9915779d, type: 2}
   visual: {fileID: 1753844388}
   onJump: {fileID: 11400000, guid: 33c76f3fe313f974e946e26153a1ee8b, type: 2}
+--- !u!114 &688692831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 688692820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58881e9eb6360454bb8c5d72f7075644, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Train.TrainDurability
+  data: {fileID: 11400000, guid: 4d8ace38dbff8c64ebe38a2a9915779d, type: 2}
+  blinkRenderer: {fileID: 1753844389}
+  onDamaged: {fileID: 11400000, guid: efcf96cf387abed47931c395cfc2cff0, type: 2}
+  onDurabilityChanged: {fileID: 11400000, guid: 5d7afe61b2ecdb047aeffe9963e1b73e, type: 2}
 --- !u!1 &795670198
 GameObject:
   m_ObjectHideFlags: 0
@@ -998,6 +1016,51 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2000330148}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1031327406
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1031327408}
+  - component: {fileID: 1031327407}
+  m_Layer: 0
+  m_Name: DeliveryTracker
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1031327407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1031327406}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d387d636655ff1742a276b26e19ec786, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Delivery.DeliveryTracker
+  onDeliveryCompleted: {fileID: 11400000, guid: 7b92aa7ae98040547a7a863daf0e7fd8, type: 2}
+--- !u!4 &1031327408
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1031327406}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1304756363
 GameObject:
   m_ObjectHideFlags: 0
@@ -1031,7 +1094,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d6ef36c376d0bfb4191afb762bbc6f8b, type: 2}
   - {fileID: 11400000, guid: 33c76f3fe313f974e946e26153a1ee8b, type: 2}
   - {fileID: 11400000, guid: faa8d0b7c08ccfb4da5a5a4af3803630, type: 2}
-  intChannels: []
+  intChannels:
+  - {fileID: 11400000, guid: efcf96cf387abed47931c395cfc2cff0, type: 2}
+  - {fileID: 11400000, guid: 5d7afe61b2ecdb047aeffe9963e1b73e, type: 2}
+  - {fileID: 11400000, guid: 7b92aa7ae98040547a7a863daf0e7fd8, type: 2}
   stationChannels:
   - {fileID: 11400000, guid: 249ad53c1b031164bb3fd64ba2126584, type: 2}
 --- !u!4 &1304756365
@@ -1443,3 +1509,4 @@ SceneRoots:
   - {fileID: 795670200}
   - {fileID: 2000330148}
   - {fileID: 1304756365}
+  - {fileID: 1031327408}
