@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 3
+  tags: []
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - Train
+  - NPC
+  - Obstacle
+  - Rail
+  - Hazard
+  - Interactable
+  - Sensor
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: Default
+    uniqueID: 0
+    locked: 0
+  - name: Ground
+    uniqueID: 676178373
+    locked: 0
+  - name: Rails
+    uniqueID: 904058973
+    locked: 0
+  - name: Characters
+    uniqueID: 2628764249
+    locked: 0
+  - name: Overlay
+    uniqueID: 2650982675
+    locked: 0
+  m_RenderingLayers:
+  - Default
