@@ -5,7 +5,8 @@ using WhisperOnTheRails.Rail;
 namespace WhisperOnTheRails.Train
 {
     // Moves the train along its RailPath. Throttle follows TrainData.accelerationCurve, braking is linear,
-    // the emergency brake stops the train hard and has a cooldown. Writes the speed to TrainRuntimeState.
+    // the emergency brake stops the train hard and has a cooldown, closed rail blockers stop it.
+    // Writes the speed to TrainRuntimeState.
     [RequireComponent(typeof(Rigidbody2D), typeof(TrainRuntimeState), typeof(TrainInput))]
     [DisallowMultipleComponent]
     public class TrainMovement : MonoBehaviour
@@ -126,6 +127,16 @@ namespace WhisperOnTheRails.Train
 
         private void MoveAlongPath(float step)
         {
+            // A closed barrier ahead: stop exactly at its stop point; W does nothing until it opens.
+            if (railPath.TryGetBlockingStop(distance, step, out float stopAt))
+            {
+                distance = stopAt;
+                speed = 0f;
+                accelerationTime = 0f;
+                body.MovePosition(railPath.GetPoint(distance));
+                return;
+            }
+
             distance += step;
 
             if (railPath.Loop && railPath.Length > 0f)

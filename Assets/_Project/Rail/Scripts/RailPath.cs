@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
+using WhisperOnTheRails.Core;
 
 namespace WhisperOnTheRails.Rail
 {
     // Ordered waypoints (child transforms) the train follows; turns a travelled distance into a world position.
+    // Rail blockers (switch barriers) register here so the train can stop in front of them.
     public class RailPath : MonoBehaviour
     {
         [SerializeField, Tooltip("Connect the last waypoint back to the first one")]
@@ -11,6 +13,7 @@ namespace WhisperOnTheRails.Rail
 
         private readonly List<Vector2> points = new List<Vector2>();
         private readonly List<float> cumulative = new List<float>();
+        private readonly List<IRailBlocker> blockers = new List<IRailBlocker>();
         private float length;
 
         public bool Loop => loop;
@@ -72,6 +75,65 @@ namespace WhisperOnTheRails.Rail
                 }
             }
             return points[points.Count - 1];
+        }
+
+        // Distance along the path of the point closest to a world position (used to place blockers).
+        public float GetClosestDistance(Vector2 worldPosition)
+        {
+            float bestDistance = 0f;
+            float bestSqr = float.MaxValue;
+            for (int i = 0; i < points.Count - 1; i++)
+            {
+                Vector2 a = points[i];
+                Vector2 ab = points[i + 1] - a;
+                float sqrLength = ab.sqrMagnitude;
+                float t = sqrLength > 0f ? Mathf.Clamp01(Vector2.Dot(worldPosition - a, ab) / sqrLength) : 0f;
+                Vector2 closest = a + ab * t;
+                float sqr = (worldPosition - closest).sqrMagnitude;
+                if (sqr < bestSqr)
+                {
+                    bestSqr = sqr;
+                    bestDistance = cumulative[i] + (cumulative[i + 1] - cumulative[i]) * t;
+                }
+            }
+            return bestDistance;
+        }
+
+        public void RegisterBlocker(IRailBlocker blocker)
+        {
+            if ((blocker as UnityEngine.Object) != null && !blockers.Contains(blocker))
+            {
+                blockers.Add(blocker);
+            }
+        }
+
+        public void UnregisterBlocker(IRailBlocker blocker)
+        {
+            blockers.Remove(blocker);
+        }
+
+        // True if a closed blocker's stop point lies within the next step; stopAt is the nearest such point.
+        public bool TryGetBlockingStop(float distance, float step, out float stopAt)
+        {
+            stopAt = 0f;
+            float nearestAhead = float.MaxValue;
+            foreach (IRailBlocker blocker in blockers)
+            {
+                if ((blocker as UnityEngine.Object) == null || !blocker.IsBlocking)
+                {
+                    continue;
+                }
+
+                float ahead = loop && length > 0f
+                    ? Mathf.Repeat(blocker.StopDistance - distance, length)
+                    : blocker.StopDistance - distance;
+                if (ahead >= 0f && ahead <= step && ahead < nearestAhead)
+                {
+                    nearestAhead = ahead;
+                    stopAt = blocker.StopDistance;
+                }
+            }
+            return nearestAhead < float.MaxValue;
         }
 
         private void OnDrawGizmos()
