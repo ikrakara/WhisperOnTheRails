@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed7ffa07fa995a8489f596bd18f27835, type: 3}
+  m_Name: LevelData_L1
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Core.LevelData
+  displayName: Blossom Village
+  deliveryGoal: 3
+  timeLimit: 180
+  pickupBonusSeconds: 10
+  nextSceneName: L2
+  mainMenuSceneName: MainMenu
