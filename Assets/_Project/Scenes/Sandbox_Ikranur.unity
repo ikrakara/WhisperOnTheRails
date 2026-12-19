@@ -1461,6 +1461,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: efcf96cf387abed47931c395cfc2cff0, type: 2}
   - {fileID: 11400000, guid: 5d7afe61b2ecdb047aeffe9963e1b73e, type: 2}
   - {fileID: 11400000, guid: 7b92aa7ae98040547a7a863daf0e7fd8, type: 2}
+  - {fileID: 11400000, guid: bfece95fe6dc7ed4794bd433228a440f, type: 2}
   stationChannels:
   - {fileID: 11400000, guid: 249ad53c1b031164bb3fd64ba2126584, type: 2}
 --- !u!4 &1304756365
@@ -1808,6 +1809,71 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1992353149
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1992353152}
+  - component: {fileID: 1992353151}
+  - component: {fileID: 1992353150}
+  m_Layer: 0
+  m_Name: Managers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1992353150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992353149}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 653d09e15b367944591b675a446aa968, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Core.LevelTimer
+  level: {fileID: 11400000, guid: 989abf3d0d72a804d8639ebaabffb623, type: 2}
+  onTimerTick: {fileID: 11400000, guid: bfece95fe6dc7ed4794bd433228a440f, type: 2}
+  onPickup: {fileID: 11400000, guid: 22a1d8ad684ccbd48a88f9aa2bd84899, type: 2}
+--- !u!114 &1992353151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992353149}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b42ecacd01d0784ebfe694fcdd34559, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Core.GameStateManager
+  level: {fileID: 11400000, guid: 989abf3d0d72a804d8639ebaabffb623, type: 2}
+  onStateChanged: {fileID: 11400000, guid: 2329b50b80eebb0488dfd3178b21aa42, type: 2}
+  onDeliveryCompleted: {fileID: 11400000, guid: 7b92aa7ae98040547a7a863daf0e7fd8, type: 2}
+  onDurabilityChanged: {fileID: 11400000, guid: 5d7afe61b2ecdb047aeffe9963e1b73e, type: 2}
+  onTimerTick: {fileID: 11400000, guid: bfece95fe6dc7ed4794bd433228a440f, type: 2}
+--- !u!4 &1992353152
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992353149}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2000330146
 GameObject:
   m_ObjectHideFlags: 0
@@ -2028,3 +2094,4 @@ SceneRoots:
   - {fileID: 744369896}
   - {fileID: 953707336}
   - {fileID: 2057521515}
+  - {fileID: 1992353152}
