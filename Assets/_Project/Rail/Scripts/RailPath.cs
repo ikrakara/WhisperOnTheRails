@@ -5,6 +5,7 @@ using WhisperOnTheRails.Core;
 namespace WhisperOnTheRails.Rail
 {
     // Ordered waypoints (child transforms) the train follows; turns a travelled distance into a world position.
+    // A path either loops, continues into Next, or ends at a Junction that picks one of two exit paths.
     // Rail blockers (switch barriers) register here so the train can stop in front of them.
     public class RailPath : MonoBehaviour
     {
@@ -12,6 +13,10 @@ namespace WhisperOnTheRails.Rail
         private bool loop = true;
         [SerializeField, Min(0f), Tooltip("Where the train starts on this path (units from the first waypoint)")]
         private float trainStartDistance;
+        [SerializeField, Tooltip("Path that continues after the last waypoint (Loop off, no junction)")]
+        private RailPath next;
+        [SerializeField, Tooltip("Switch at the last waypoint; it chooses between two exit paths")]
+        private Junction junctionAtEnd;
 
         private readonly List<Vector2> points = new List<Vector2>();
         private readonly List<float> cumulative = new List<float>();
@@ -21,6 +26,8 @@ namespace WhisperOnTheRails.Rail
         public bool Loop => loop;
         public float Length => length;
         public float TrainStartDistance => trainStartDistance;
+        public RailPath Next => next;
+        public Junction JunctionAtEnd => junctionAtEnd;
 
         private void Awake()
         {
