@@ -1,4 +1,4 @@
-# Whisper on the Rails - Shared Contract (contract-v1)
+# Whisper on the Rails - Shared Contract (contract-v2)
 
 Owner: Ikranur Kara. Reviewer: Sema Nur Yagci.
 This file is the only thing each person needs to know about the other's side.
@@ -194,6 +194,7 @@ done
 ## 10. Sandbox rules
 
 - Dummies and probes (`TriggerProbe`, `NpcDebugDummy`, `RecipientDummy`, `DamageProbe`, `TrainDummy`) live only in `Sandbox_Ikranur` / `Sandbox_Sema`, never in L1, L2, MainMenu or any prefab used by them.
+- Temporary exception (contract-v2): `L1.unity` and `L2.unity` contain `RecipientDummy` objects under `TEMP_RecipientDummies_RemoveWhenWorldIsIn` until the `L1_World` / `L2_World` instances with the real recipients are added. Ikranur removes them in that PR. Until then the dummy check may list these two scenes besides the sandboxes.
 - Sema's temporary rails live in `Assets/_Project/Level/SandboxOnly/`. They are deleted in the same PR that adds the `L1_Rails` instance to `Sandbox_Sema`. After that PR, `git ls-files Assets/_Project/Level/SandboxOnly` prints nothing, and there is exactly one Rail-layer tilemap in the sandbox.
 - Sandboxes are never added to the build scene list (Ikranur owns the list: MainMenu, L1, L2).
 
@@ -254,3 +255,4 @@ Manual checks before every PR (no reliable CLI for these):
 | Tag | Date | Change | Approved by |
 |---|---|---|---|
 | contract-v1 | 2026-12-19 | Initial contract | |
+| contract-v2 | 2026-12-20 | Section 10: temporary RecipientDummy exception in L1/L2 until L1_World/L2_World are in | Sema Nur Yagci |
