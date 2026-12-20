@@ -16,6 +16,8 @@ namespace WhisperOnTheRails.Audio
         [SerializeField] private IntEventChannel onDamaged;
         [SerializeField] private IntEventChannel onDeliveryCompleted;
         [SerializeField] private StationEventChannel onTrainStoppedAtStation;
+        [SerializeField, Tooltip("Raised by Hazel at the start of the attack windup (contract-v3)")]
+        private VoidEventChannel onNpcAttackStarted;
 
         [Header("Cues")]
         [SerializeField] private AudioCue horn;
@@ -25,6 +27,7 @@ namespace WhisperOnTheRails.Audio
         [SerializeField] private AudioCue damage;
         [SerializeField] private AudioCue delivery;
         [SerializeField] private AudioCue bell;
+        [SerializeField] private AudioCue squeak;
 
         [Header("Voices")]
         [SerializeField, Range(1, 8), Tooltip("Number of audio sources, i.e. how many sound effects can overlap.")]
@@ -56,6 +59,7 @@ namespace WhisperOnTheRails.Audio
             if (onDamaged != null) { onDamaged.Raised += PlayDamage; }
             if (onDeliveryCompleted != null) { onDeliveryCompleted.Raised += PlayDelivery; }
             if (onTrainStoppedAtStation != null) { onTrainStoppedAtStation.Raised += PlayBell; }
+            if (onNpcAttackStarted != null) { onNpcAttackStarted.Raised += PlaySqueak; }
         }
 
         private void OnDisable()
@@ -67,6 +71,7 @@ namespace WhisperOnTheRails.Audio
             if (onDamaged != null) { onDamaged.Raised -= PlayDamage; }
             if (onDeliveryCompleted != null) { onDeliveryCompleted.Raised -= PlayDelivery; }
             if (onTrainStoppedAtStation != null) { onTrainStoppedAtStation.Raised -= PlayBell; }
+            if (onNpcAttackStarted != null) { onNpcAttackStarted.Raised -= PlaySqueak; }
         }
 
         private void PlayHorn() { Play(horn); }
@@ -76,6 +81,7 @@ namespace WhisperOnTheRails.Audio
         private void PlayDamage(int amount) { Play(damage); }
         private void PlayDelivery(int completed) { Play(delivery); }
         private void PlayBell(StationId station) { Play(bell); }
+        private void PlaySqueak() { Play(squeak); }
 
         public void Play(AudioCue cue)
         {

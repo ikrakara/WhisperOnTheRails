@@ -5132,6 +5132,7 @@ MonoBehaviour:
   onDamaged: {fileID: 11400000, guid: efcf96cf387abed47931c395cfc2cff0, type: 2}
   onDeliveryCompleted: {fileID: 11400000, guid: 7b92aa7ae98040547a7a863daf0e7fd8, type: 2}
   onTrainStoppedAtStation: {fileID: 11400000, guid: 249ad53c1b031164bb3fd64ba2126584, type: 2}
+  onNpcAttackStarted: {fileID: 11400000, guid: c668a6a61f276b243924aaebe97f14e6, type: 2}
   horn: {fileID: 11400000, guid: c57550202e5797a4ab6a865f96e7d961, type: 2}
   jump: {fileID: 11400000, guid: 4016de163bcfe4340b97bd1e4bf3ebf0, type: 2}
   brake: {fileID: 11400000, guid: 40262398e7ecacc4db425f4438451690, type: 2}
@@ -5139,6 +5140,7 @@ MonoBehaviour:
   damage: {fileID: 11400000, guid: dfcc619e03b727546bb01ff21022581f, type: 2}
   delivery: {fileID: 11400000, guid: 4d312253b6463744d8a0246ad06650ff, type: 2}
   bell: {fileID: 11400000, guid: 4bba8317c8fdb3f41b13942e2893cab8, type: 2}
+  squeak: {fileID: 11400000, guid: 7d4c579003034a746ab00c1d2d348d79, type: 2}
   voiceCount: 4
   output: {fileID: 4654292376795010623, guid: a453a4c8d39dc7c40a529611d4609298, type: 2}
 --- !u!114 &1879647795

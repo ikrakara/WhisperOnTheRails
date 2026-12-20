@@ -14,6 +14,7 @@ namespace WhisperOnTheRails.DebugTools
     // Editor-only tool: puts the audio tested in Sandbox_Ikranur into the real game.
     // - SettingsPanel prefab: readable size and palette colours (one prefab, used in the main menu and in Pause).
     // - Train.prefab: WheelLoop (wheel sound, SFX group).
+    // - Cue_Squeak (Hazel's attack windup).
     // - L1, L2: Managers get VolumeApplier, SfxPlayer, MusicPlayer; UI Canvas gets UiClickSounds;
     //   the Pause box gets a SettingsPanel instance.
     // - MainMenu: Managers with VolumeApplier and MusicPlayer, UiClickSounds, SettingsPanel under the buttons.
@@ -25,6 +26,7 @@ namespace WhisperOnTheRails.DebugTools
         private const string SettingsPrefabPath = "Assets/_Project/UI/Prefabs/SettingsPanel.prefab";
         private const string MixerPath = "Assets/_Project/Audio/Mixer/MainMixer.mixer";
         private const string SettingsName = "SettingsPanel";
+        private const string CuesFolder = "Assets/_Project/Audio/Cues";
 
         // Palette from the plan (Pastel Pixel Fairytale).
         private static readonly Color Ink = new Color(0.18f, 0.16f, 0.15f);       // #2F2A26
@@ -62,6 +64,7 @@ namespace WhisperOnTheRails.DebugTools
 
             string startScene = SceneManager.GetActiveScene().path;
 
+            EnsureSqueakCue();
             StyleSettingsPrefab();
             SetupTrainPrefab();
             SetupLevel("L1");
@@ -73,6 +76,29 @@ namespace WhisperOnTheRails.DebugTools
                 EditorSceneManager.OpenScene(startScene);
             }
             Debug.Log("[AudioSceneSetup] Done: SettingsPanel.prefab, Train.prefab (WheelLoop), L1, L2, MainMenu.");
+        }
+
+        // ---------- Cues ----------
+
+        // Hazel's squeak at the start of the attack windup (OnNpcAttackStarted, contract-v3).
+        private static void EnsureSqueakCue()
+        {
+            string path = $"{CuesFolder}/Cue_Squeak.asset";
+            AudioCue cue = AssetDatabase.LoadAssetAtPath<AudioCue>(path);
+            if (cue == null)
+            {
+                cue = ScriptableObject.CreateInstance<AudioCue>();
+                AssetDatabase.CreateAsset(cue, path);
+            }
+            SerializedObject so = new SerializedObject(cue);
+            SerializedProperty clips = so.FindProperty("clips");
+            clips.arraySize = 1;
+            clips.GetArrayElementAtIndex(0).objectReferenceValue = Asset<AudioClip>("sfx_squeak");
+            so.FindProperty("volume").floatValue = 0.8f;
+            so.FindProperty("minPitch").floatValue = 0.95f;
+            so.FindProperty("maxPitch").floatValue = 1.1f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
         }
 
         // ---------- Settings prefab ----------
@@ -239,6 +265,7 @@ namespace WhisperOnTheRails.DebugTools
             Set(sfx, "onDamaged", Asset<IntEventChannel>("OnDamaged"));
             Set(sfx, "onDeliveryCompleted", Asset<IntEventChannel>("OnDeliveryCompleted"));
             Set(sfx, "onTrainStoppedAtStation", Asset<StationEventChannel>("OnTrainStoppedAtStation"));
+            Set(sfx, "onNpcAttackStarted", Asset<VoidEventChannel>("OnNpcAttackStarted"));
             Set(sfx, "horn", Asset<AudioCue>("Cue_Horn"));
             Set(sfx, "jump", Asset<AudioCue>("Cue_Jump"));
             Set(sfx, "brake", Asset<AudioCue>("Cue_Brake"));
@@ -246,6 +273,7 @@ namespace WhisperOnTheRails.DebugTools
             Set(sfx, "damage", Asset<AudioCue>("Cue_Damage"));
             Set(sfx, "delivery", Asset<AudioCue>("Cue_Delivery"));
             Set(sfx, "bell", Asset<AudioCue>("Cue_Bell"));
+            Set(sfx, "squeak", Asset<AudioCue>("Cue_Squeak"));
             Set(sfx, "output", sfxGroup);
         }
 
