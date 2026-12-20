@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 5173046042401604182}
   - component: {fileID: 3237403568000976537}
   - component: {fileID: 1465695899061786185}
+  - component: {fileID: 4285492546775875509}
   m_Layer: 6
   m_Name: Train
   m_TagString: Untagged
@@ -212,6 +213,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a80d2924a0ac2a441b3778aaa6abcb7f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Train.TrainInteractor
+--- !u!114 &4285492546775875509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2488058789874814594}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c4793e6a8b746c41835b261642fce2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Audio.WheelLoop
+  data: {fileID: 11400000, guid: 4d8ace38dbff8c64ebe38a2a9915779d, type: 2}
+  onStateChanged: {fileID: 11400000, guid: 2329b50b80eebb0488dfd3178b21aa42, type: 2}
+  loopClip: {fileID: 8300000, guid: eb1b2f9d6cc132e44b2ce55efc765101, type: 3}
+  maxVolume: 0.4
+  output: {fileID: 4654292376795010623, guid: a453a4c8d39dc7c40a529611d4609298, type: 2}
 --- !u!1 &6122031363869221919
 GameObject:
   m_ObjectHideFlags: 0
