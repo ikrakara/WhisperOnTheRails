@@ -15,6 +15,7 @@ namespace WhisperOnTheRails.Audio
         [SerializeField] private VoidEventChannel onPickup;
         [SerializeField] private IntEventChannel onDamaged;
         [SerializeField] private IntEventChannel onDeliveryCompleted;
+        [SerializeField] private StationEventChannel onTrainStoppedAtStation;
 
         [Header("Cues")]
         [SerializeField] private AudioCue horn;
@@ -23,6 +24,7 @@ namespace WhisperOnTheRails.Audio
         [SerializeField] private AudioCue pickup;
         [SerializeField] private AudioCue damage;
         [SerializeField] private AudioCue delivery;
+        [SerializeField] private AudioCue bell;
 
         [Header("Voices")]
         [SerializeField, Range(1, 8), Tooltip("Number of audio sources, i.e. how many sound effects can overlap.")]
@@ -53,6 +55,7 @@ namespace WhisperOnTheRails.Audio
             if (onPickup != null) { onPickup.Raised += PlayPickup; }
             if (onDamaged != null) { onDamaged.Raised += PlayDamage; }
             if (onDeliveryCompleted != null) { onDeliveryCompleted.Raised += PlayDelivery; }
+            if (onTrainStoppedAtStation != null) { onTrainStoppedAtStation.Raised += PlayBell; }
         }
 
         private void OnDisable()
@@ -63,6 +66,7 @@ namespace WhisperOnTheRails.Audio
             if (onPickup != null) { onPickup.Raised -= PlayPickup; }
             if (onDamaged != null) { onDamaged.Raised -= PlayDamage; }
             if (onDeliveryCompleted != null) { onDeliveryCompleted.Raised -= PlayDelivery; }
+            if (onTrainStoppedAtStation != null) { onTrainStoppedAtStation.Raised -= PlayBell; }
         }
 
         private void PlayHorn() { Play(horn); }
@@ -71,6 +75,7 @@ namespace WhisperOnTheRails.Audio
         private void PlayPickup() { Play(pickup); }
         private void PlayDamage(int amount) { Play(damage); }
         private void PlayDelivery(int completed) { Play(delivery); }
+        private void PlayBell(StationId station) { Play(bell); }
 
         public void Play(AudioCue cue)
         {

@@ -2942,6 +2942,7 @@ GameObject:
   - component: {fileID: 688692829}
   - component: {fileID: 688692831}
   - component: {fileID: 688692832}
+  - component: {fileID: 688692833}
   m_Layer: 6
   m_Name: GreyTrain
   m_TagString: Untagged
@@ -3149,6 +3150,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a80d2924a0ac2a441b3778aaa6abcb7f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Train.TrainInteractor
+--- !u!114 &688692833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 688692820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c4793e6a8b746c41835b261642fce2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Audio.WheelLoop
+  data: {fileID: 11400000, guid: 4d8ace38dbff8c64ebe38a2a9915779d, type: 2}
+  onStateChanged: {fileID: 11400000, guid: 2329b50b80eebb0488dfd3178b21aa42, type: 2}
+  loopClip: {fileID: 8300000, guid: eb1b2f9d6cc132e44b2ce55efc765101, type: 3}
+  maxVolume: 0.4
+  output: {fileID: 0}
 --- !u!1 &734159219
 GameObject:
   m_ObjectHideFlags: 0
@@ -6391,12 +6409,14 @@ MonoBehaviour:
   onPickup: {fileID: 11400000, guid: 22a1d8ad684ccbd48a88f9aa2bd84899, type: 2}
   onDamaged: {fileID: 11400000, guid: efcf96cf387abed47931c395cfc2cff0, type: 2}
   onDeliveryCompleted: {fileID: 11400000, guid: 7b92aa7ae98040547a7a863daf0e7fd8, type: 2}
+  onTrainStoppedAtStation: {fileID: 11400000, guid: 249ad53c1b031164bb3fd64ba2126584, type: 2}
   horn: {fileID: 11400000, guid: c57550202e5797a4ab6a865f96e7d961, type: 2}
   jump: {fileID: 11400000, guid: 4016de163bcfe4340b97bd1e4bf3ebf0, type: 2}
   brake: {fileID: 11400000, guid: 40262398e7ecacc4db425f4438451690, type: 2}
   pickup: {fileID: 11400000, guid: 4d662266480a8cb479aee48c840d446e, type: 2}
   damage: {fileID: 11400000, guid: dfcc619e03b727546bb01ff21022581f, type: 2}
   delivery: {fileID: 11400000, guid: 4d312253b6463744d8a0246ad06650ff, type: 2}
+  bell: {fileID: 11400000, guid: 4bba8317c8fdb3f41b13942e2893cab8, type: 2}
   voiceCount: 4
   output: {fileID: 0}
 --- !u!114 &1992353154
