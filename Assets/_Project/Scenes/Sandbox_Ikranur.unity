@@ -6317,6 +6317,7 @@ GameObject:
   - component: {fileID: 1992353152}
   - component: {fileID: 1992353151}
   - component: {fileID: 1992353150}
+  - component: {fileID: 1992353153}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -6371,6 +6372,32 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1992353153
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992353149}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6ece5617ffe5924c90e80a978fb794b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Audio.SfxPlayer
+  onHorn: {fileID: 11400000, guid: d6ef36c376d0bfb4191afb762bbc6f8b, type: 2}
+  onJump: {fileID: 11400000, guid: 33c76f3fe313f974e946e26153a1ee8b, type: 2}
+  onEmergencyBrake: {fileID: 11400000, guid: faa8d0b7c08ccfb4da5a5a4af3803630, type: 2}
+  onPickup: {fileID: 11400000, guid: 22a1d8ad684ccbd48a88f9aa2bd84899, type: 2}
+  onDamaged: {fileID: 11400000, guid: efcf96cf387abed47931c395cfc2cff0, type: 2}
+  onDeliveryCompleted: {fileID: 11400000, guid: 7b92aa7ae98040547a7a863daf0e7fd8, type: 2}
+  horn: {fileID: 11400000, guid: c57550202e5797a4ab6a865f96e7d961, type: 2}
+  jump: {fileID: 11400000, guid: 4016de163bcfe4340b97bd1e4bf3ebf0, type: 2}
+  brake: {fileID: 11400000, guid: 40262398e7ecacc4db425f4438451690, type: 2}
+  pickup: {fileID: 11400000, guid: 4d662266480a8cb479aee48c840d446e, type: 2}
+  damage: {fileID: 11400000, guid: dfcc619e03b727546bb01ff21022581f, type: 2}
+  delivery: {fileID: 11400000, guid: 4d312253b6463744d8a0246ad06650ff, type: 2}
+  voiceCount: 4
+  output: {fileID: 0}
 --- !u!1 &1997939640
 GameObject:
   m_ObjectHideFlags: 0
@@ -6467,6 +6494,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Rail.RailPath
   loop: 1
+  trainStartDistance: 0
 --- !u!4 &2000330148
 Transform:
   m_ObjectHideFlags: 0

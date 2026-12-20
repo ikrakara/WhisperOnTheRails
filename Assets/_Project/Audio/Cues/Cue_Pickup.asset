@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bb9f57151d5d904181eaa4b1b0c8c93, type: 3}
+  m_Name: Cue_Pickup
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Audio.AudioCue
+  clips:
+  - {fileID: 8300000, guid: be92d91db99542647b5a03cf05cfda15, type: 3}
+  volume: 0.7
+  minPitch: 1
+  maxPitch: 1

@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4bb9f57151d5d904181eaa4b1b0c8c93, type: 3}
   m_Name: Cue_Horn
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Audio.AudioCue
-  clips: []
-  volume: 1
-  minPitch: 0.95
-  maxPitch: 1.05
+  clips:
+  - {fileID: 8300000, guid: b9df4908f35755d4387f14421a1b13c1, type: 3}
+  volume: 0.8
+  minPitch: 0.97
+  maxPitch: 1.1
