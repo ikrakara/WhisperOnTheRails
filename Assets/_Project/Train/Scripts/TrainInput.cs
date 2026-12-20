@@ -8,6 +8,7 @@ namespace WhisperOnTheRails.Train
     public class TrainInput : MonoBehaviour
     {
         private InputAction throttle;
+        private InputAction steer;
         private InputAction emergencyBrake;
         private InputAction jump;
         private InputAction horn;
@@ -15,6 +16,12 @@ namespace WhisperOnTheRails.Train
 
         // -1 (brake) .. 1 (throttle)
         public float Throttle => throttle != null ? throttle.ReadValue<float>() : 0f;
+
+        // -1 (left) .. 1 (right), used at junctions
+        public float Steer => steer != null ? steer.ReadValue<float>() : 0f;
+
+        // -1 or 1 on the frame a direction is pressed, otherwise 0
+        public int SteerPressedDirection => WasPressed(steer) ? (Steer < 0f ? -1 : 1) : 0;
 
         public bool EmergencyBrakePressed => WasPressed(emergencyBrake);
         public bool JumpPressed => WasPressed(jump);
@@ -31,6 +38,7 @@ namespace WhisperOnTheRails.Train
             }
 
             throttle = actions.FindAction("Train/Throttle", true);
+            steer = actions.FindAction("Train/Steer", true);
             emergencyBrake = actions.FindAction("Train/EmergencyBrake", true);
             jump = actions.FindAction("Train/Jump", true);
             horn = actions.FindAction("Train/Horn", true);
