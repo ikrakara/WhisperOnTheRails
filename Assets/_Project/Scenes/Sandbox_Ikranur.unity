@@ -3223,7 +3223,7 @@ MonoBehaviour:
   onStateChanged: {fileID: 11400000, guid: 2329b50b80eebb0488dfd3178b21aa42, type: 2}
   loopClip: {fileID: 8300000, guid: eb1b2f9d6cc132e44b2ce55efc765101, type: 3}
   maxVolume: 0.4
-  output: {fileID: 0}
+  output: {fileID: 4654292376795010623, guid: a453a4c8d39dc7c40a529611d4609298, type: 2}
 --- !u!1 &734159219
 GameObject:
   m_ObjectHideFlags: 0
@@ -4002,7 +4002,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4280690990
   m_fontColor: {r: 0.18, g: 0.16, b: 0.15, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -4015,7 +4015,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -6531,6 +6531,7 @@ GameObject:
   - component: {fileID: 1992353150}
   - component: {fileID: 1992353153}
   - component: {fileID: 1992353154}
+  - component: {fileID: 1992353155}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -6612,7 +6613,7 @@ MonoBehaviour:
   delivery: {fileID: 11400000, guid: 4d312253b6463744d8a0246ad06650ff, type: 2}
   bell: {fileID: 11400000, guid: 4bba8317c8fdb3f41b13942e2893cab8, type: 2}
   voiceCount: 4
-  output: {fileID: 0}
+  output: {fileID: 4654292376795010623, guid: a453a4c8d39dc7c40a529611d4609298, type: 2}
 --- !u!114 &1992353154
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6630,7 +6631,20 @@ MonoBehaviour:
   musicVolume: 0.5
   victoryJingle: {fileID: 11400000, guid: 5add52dfae2ba924ebdd252d483294f4, type: 2}
   gameOverJingle: {fileID: 11400000, guid: e4a55c551501aba478eddd4c8e1ef0d5, type: 2}
-  output: {fileID: 0}
+  output: {fileID: -8701593962012271354, guid: a453a4c8d39dc7c40a529611d4609298, type: 2}
+--- !u!114 &1992353155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992353149}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6039941302759e4989ab11c3aad7ec5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Audio.VolumeApplier
+  mixer: {fileID: 24100000, guid: a453a4c8d39dc7c40a529611d4609298, type: 2}
 --- !u!1 &1997939640
 GameObject:
   m_ObjectHideFlags: 0
@@ -6729,6 +6743,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Rail.RailPath
   loop: 1
   trainStartDistance: 0
+  next: {fileID: 0}
+  junctionAtEnd: {fileID: 0}
 --- !u!4 &2000330148
 Transform:
   m_ObjectHideFlags: 0
