@@ -20,6 +20,7 @@ namespace WhisperOnTheRails.AI
             strikeEvaluated = false;
             npc.PlayAttackAnimation();
             npc.RaiseAttackStarted();
+            npc.ClearMovement(); // stand still during the windup so the warning is readable
             npc.SetMoving(false);
         }
 
