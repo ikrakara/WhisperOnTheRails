@@ -12,6 +12,7 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private float arriveDistance = 0.3f;
 
         private Rigidbody2D body;
+        private GridBuilder grid;
         private List<Vector3> path = new List<Vector3>();
         private int pathIndex;
         private Vector3 destination;
@@ -42,6 +43,7 @@ namespace WhisperOnTheRails.AI
 
         public void SetPath(GridBuilder grid, List<Vector3Int> cells, Vector3 target)
         {
+            this.grid = grid;
             path = new List<Vector3>();
             pathIndex = 0;
             destination = target;
@@ -86,6 +88,16 @@ namespace WhisperOnTheRails.AI
             lastPosition = current;
 
             Vector2 next = path[pathIndex];
+
+            // Kinematic bodies pass through colliders, so check the next cell ourselves.
+            // If it is blocked, wait here: the stuck timer runs and the state repaths around it.
+            if (grid != null)
+            {
+                Vector3Int nextCell = grid.WorldToCell(next);
+                if (nextCell != grid.WorldToCell(current) && !grid.RefreshCell(nextCell))
+                    return;
+            }
+
             Vector2 direction = next - current;
 
             if (direction.magnitude <= arriveDistance * 0.5f)
