@@ -1,4 +1,4 @@
-# Whisper on the Rails - Shared Contract (contract-v2)
+# Whisper on the Rails - Shared Contract (contract-v3)
 
 Owner: Ikranur Kara. Reviewer: Sema Nur Yagci.
 This file is the only thing each person needs to know about the other's side.
@@ -153,6 +153,7 @@ Payloads are frozen: changing a channel's class breaks its asset.
 | `OnDeliveryCompleted` | IntEventChannel | int | deliveries completed in this level |
 | `OnTrainStoppedAtStation` | StationEventChannel | StationId | train stopped inside a station zone |
 | `OnStateChanged` | GameStateEventChannel | GameState | new game state |
+| `OnNpcAttackStarted` | VoidEventChannel | void | an NPC attack windup started (Hazel; raised in EnemyAttackState.Enter) |
 
 ## 8. Animator parameters (frozen)
 
@@ -175,13 +176,14 @@ The Animator sits on the sprite child; clips key only sprite and colour (no posi
 | OnDeliveryCompleted | `Assets/_Project/Core/SharedAssets/Channels/OnDeliveryCompleted.asset` | `7b92aa7ae98040547a7a863daf0e7fd8` |
 | OnTrainStoppedAtStation | `Assets/_Project/Core/SharedAssets/Channels/OnTrainStoppedAtStation.asset` | `249ad53c1b031164bb3fd64ba2126584` |
 | OnStateChanged | `Assets/_Project/Core/SharedAssets/Channels/OnStateChanged.asset` | `2329b50b80eebb0488dfd3178b21aa42` |
+| OnNpcAttackStarted | `Assets/_Project/Core/SharedAssets/Channels/OnNpcAttackStarted.asset` | `c668a6a61f276b243924aaebe97f14e6` |
 | Station_1 | `Assets/_Project/Data/Levels/Stations/Station_1.asset` | `98ad085969778694ba8deaccc0484880` |
 | Station_2 | `Assets/_Project/Data/Levels/Stations/Station_2.asset` | `cb8eb5c853d16ff4ba367771196bee96` |
 | Station_3 | `Assets/_Project/Data/Levels/Stations/Station_3.asset` | `2b8e2ca5d117cfc4d92fc171a70d559f` |
 | Station_4 | `Assets/_Project/Data/Levels/Stations/Station_4.asset` | `e568b37a3c025ed48ba5210c8b2e0903` |
 | TrainData | `Assets/_Project/Data/Train/TrainData.asset` | `4d8ace38dbff8c64ebe38a2a9915779d` |
 
-Fill the GUID column after `git add` (prints ready table rows, 17 lines):
+Fill the GUID column after `git add` (prints ready table rows, 18 lines):
 
 ```bash
 git ls-files "*.asset.meta" | grep -E "SharedAssets|Stations|Data/Train" | while read -r f; do
@@ -256,3 +258,4 @@ Manual checks before every PR (no reliable CLI for these):
 |---|---|---|---|
 | contract-v1 | 2026-12-19 | Initial contract | |
 | contract-v2 | 2026-12-20 | Section 10: temporary RecipientDummy exception in L1/L2 until L1_World/L2_World are in | Sema Nur Yagci |
+| contract-v3 | 2026-12-20 | Section 7 and 9: OnNpcAttackStarted channel for Hazel's squeak at the start of the attack windup | Sema Nur Yagci |
