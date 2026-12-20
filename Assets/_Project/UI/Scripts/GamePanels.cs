@@ -1,0 +1,146 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using WhisperOnTheRails.Core;
+
+namespace WhisperOnTheRails.UI
+{
+    // Shows the Pause, LevelComplete, Victory and GameOver panels from OnStateChanged and wires their buttons
+    // to the GameStateManager. When a panel opens its first button is selected, so keyboard and gamepad work
+    // without a mouse. Runs on unscaled time (the game is frozen while a panel is open).
+    public class GamePanels : MonoBehaviour
+    {
+        [SerializeField] private GameStateManager gameState;
+        [SerializeField, Tooltip("Core/SharedAssets/Channels/OnStateChanged")]
+        private GameStateEventChannel onStateChanged;
+
+        [Header("Panels")]
+        [SerializeField] private GameObject pausePanel;
+        [SerializeField] private GameObject levelCompletePanel;
+        [SerializeField] private GameObject victoryPanel;
+        [SerializeField] private GameObject gameOverPanel;
+
+        [Header("Buttons (the first one of each panel is selected when it opens)")]
+        [SerializeField] private Button pauseResume;
+        [SerializeField] private Button pauseRestart;
+        [SerializeField] private Button pauseMainMenu;
+        [SerializeField] private Button levelCompleteContinue;
+        [SerializeField] private Button levelCompleteRestart;
+        [SerializeField] private Button levelCompleteMainMenu;
+        [SerializeField] private Button victoryRestart;
+        [SerializeField] private Button victoryMainMenu;
+        [SerializeField] private Button gameOverRestart;
+        [SerializeField] private Button gameOverMainMenu;
+
+        private void Awake()
+        {
+            HideAll();
+            if (gameState == null)
+            {
+                Debug.LogError($"[GamePanels] '{name}' has no GameStateManager assigned.", this);
+                return;
+            }
+
+            Bind(pauseResume, gameState.Resume);
+            Bind(pauseRestart, gameState.Restart);
+            Bind(pauseMainMenu, gameState.LoadMainMenu);
+            Bind(levelCompleteContinue, gameState.LoadNextLevel);
+            Bind(levelCompleteRestart, gameState.Restart);
+            Bind(levelCompleteMainMenu, gameState.LoadMainMenu);
+            Bind(victoryRestart, gameState.Restart);
+            Bind(victoryMainMenu, gameState.LoadMainMenu);
+            Bind(gameOverRestart, gameState.Restart);
+            Bind(gameOverMainMenu, gameState.LoadMainMenu);
+        }
+
+        private void OnEnable()
+        {
+            if (onStateChanged != null)
+            {
+                onStateChanged.Raised += HandleStateChanged;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (onStateChanged != null)
+            {
+                onStateChanged.Raised -= HandleStateChanged;
+            }
+        }
+
+        private void HandleStateChanged(GameState state)
+        {
+            HideAll();
+
+            GameObject panel = null;
+            Button firstButton = null;
+            switch (state)
+            {
+                case GameState.Paused:
+                    panel = pausePanel;
+                    firstButton = pauseResume;
+                    break;
+                case GameState.LevelComplete:
+                    panel = levelCompletePanel;
+                    firstButton = levelCompleteContinue;
+                    break;
+                case GameState.Victory:
+                    panel = victoryPanel;
+                    firstButton = victoryRestart;
+                    break;
+                case GameState.GameOver:
+                    panel = gameOverPanel;
+                    firstButton = gameOverRestart;
+                    break;
+            }
+
+            if (panel != null)
+            {
+                panel.SetActive(true);
+                StartCoroutine(SelectNextFrame(firstButton));
+            }
+        }
+
+        // Clear first, then select on the next frame; selecting in the same frame the panel opens is unreliable.
+        private IEnumerator SelectNextFrame(Button button)
+        {
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem != null)
+            {
+                eventSystem.SetSelectedGameObject(null);
+            }
+            yield return null;
+            if (eventSystem != null && button != null)
+            {
+                eventSystem.SetSelectedGameObject(button.gameObject);
+            }
+        }
+
+        private void HideAll()
+        {
+            SetActive(pausePanel, false);
+            SetActive(levelCompletePanel, false);
+            SetActive(victoryPanel, false);
+            SetActive(gameOverPanel, false);
+        }
+
+        private static void SetActive(GameObject panel, bool active)
+        {
+            if (panel != null)
+            {
+                panel.SetActive(active);
+            }
+        }
+
+        private static void Bind(Button button, UnityAction action)
+        {
+            if (button != null)
+            {
+                button.onClick.AddListener(action);
+            }
+        }
+    }
+}

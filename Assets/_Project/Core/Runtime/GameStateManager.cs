@@ -1,0 +1,156 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace WhisperOnTheRails.Core
+{
+    // Central game state for one level scene: Playing, Paused, LevelComplete, Victory, GameOver.
+    // Listens to delivery, durability and timer events, sets Time.timeScale and publishes OnStateChanged.
+    // UI buttons call Resume, Restart, LoadNextLevel and LoadMainMenu. One per scene; no DontDestroyOnLoad.
+    [DisallowMultipleComponent]
+    public class GameStateManager : MonoBehaviour
+    {
+        [SerializeField] private LevelData level;
+        [SerializeField, Tooltip("Core/SharedAssets/Channels/OnStateChanged")]
+        private GameStateEventChannel onStateChanged;
+        [SerializeField] private IntEventChannel onDeliveryCompleted;
+        [SerializeField] private IntEventChannel onDurabilityChanged;
+        [SerializeField] private IntEventChannel onTimerTick;
+
+        private InputAction pauseAction;
+        private GameState state = GameState.Playing;
+
+        public GameState State => state;
+        public LevelData Level => level;
+
+        private void Awake()
+        {
+            Time.timeScale = 1f;
+            if (level == null)
+            {
+                Debug.LogError($"[GameStateManager] '{name}' has no LevelData assigned.", this);
+            }
+
+            InputActionAsset actions = InputSystem.actions;
+            if (actions != null)
+            {
+                pauseAction = actions.FindAction("Train/Pause", true);
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (onDeliveryCompleted != null) { onDeliveryCompleted.Raised += HandleDeliveryCompleted; }
+            if (onDurabilityChanged != null) { onDurabilityChanged.Raised += HandleDurabilityChanged; }
+            if (onTimerTick != null) { onTimerTick.Raised += HandleTimerTick; }
+        }
+
+        private void OnDisable()
+        {
+            if (onDeliveryCompleted != null) { onDeliveryCompleted.Raised -= HandleDeliveryCompleted; }
+            if (onDurabilityChanged != null) { onDurabilityChanged.Raised -= HandleDurabilityChanged; }
+            if (onTimerTick != null) { onTimerTick.Raised -= HandleTimerTick; }
+        }
+
+        private void Start()
+        {
+            // Published in Start so listeners that subscribed in OnEnable receive it.
+            ChangeState(GameState.Playing);
+        }
+
+        private void Update()
+        {
+            // Update still runs at timeScale 0, so the pause key works while paused.
+            if (pauseAction == null || !pauseAction.WasPressedThisFrame())
+            {
+                return;
+            }
+
+            if (state == GameState.Playing)
+            {
+                Pause();
+            }
+            else if (state == GameState.Paused)
+            {
+                Resume();
+            }
+        }
+
+        public void Pause()
+        {
+            if (state == GameState.Playing)
+            {
+                ChangeState(GameState.Paused);
+            }
+        }
+
+        public void Resume()
+        {
+            if (state == GameState.Paused)
+            {
+                ChangeState(GameState.Playing);
+            }
+        }
+
+        public void Restart()
+        {
+            LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        public void LoadNextLevel()
+        {
+            if (level != null && !string.IsNullOrEmpty(level.nextSceneName))
+            {
+                LoadScene(level.nextSceneName);
+            }
+        }
+
+        public void LoadMainMenu()
+        {
+            LoadScene(level != null ? level.mainMenuSceneName : "MainMenu");
+        }
+
+        private void HandleDeliveryCompleted(int count)
+        {
+            if (state != GameState.Playing || level == null || count < level.deliveryGoal)
+            {
+                return;
+            }
+            ChangeState(string.IsNullOrEmpty(level.nextSceneName) ? GameState.Victory : GameState.LevelComplete);
+        }
+
+        private void HandleDurabilityChanged(int current)
+        {
+            if (state == GameState.Playing && current <= 0)
+            {
+                ChangeState(GameState.GameOver);
+            }
+        }
+
+        private void HandleTimerTick(int secondsLeft)
+        {
+            if (state == GameState.Playing && secondsLeft <= 0)
+            {
+                ChangeState(GameState.GameOver);
+            }
+        }
+
+        private void ChangeState(GameState next)
+        {
+            GameState previous = state;
+            state = next;
+            Time.timeScale = next == GameState.Playing ? 1f : 0f;
+            Debug.Log($"[GameStateManager] {previous} -> {next}", this);
+            if (onStateChanged != null)
+            {
+                onStateChanged.Raise(next);
+            }
+        }
+
+        private static void LoadScene(string sceneName)
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(sceneName);
+        }
+    }
+}
