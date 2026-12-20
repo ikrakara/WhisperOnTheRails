@@ -1,0 +1,72 @@
+using UnityEngine;
+using WhisperOnTheRails.Core;
+
+namespace WhisperOnTheRails.AI
+{
+    // Evaluates hearing, line-of-sight visibility and station stop state from TrainAnchor.
+    public sealed class NPCPerception : MonoBehaviour
+    {
+        [SerializeField] private TrainAnchor anchor;
+        [SerializeField] private LayerMask sightMask;
+
+        private int trainLayer;
+
+        public bool HasTrainAnchor => anchor != null;
+
+        private void Awake()
+        {
+            trainLayer = LayerMask.NameToLayer("Train");
+            RayEnd = transform.position;
+        }
+
+        public Vector3 RayEnd { get; private set; }
+        public bool RayClear { get; private set; }
+
+        public TrainRuntimeState Train => anchor != null ? anchor.Train : null;
+
+        public bool CanHearTrain()
+        {
+            TrainRuntimeState train = Train;
+            if (train == null)
+                return false;
+
+            float distance = Vector2.Distance(transform.position, train.Position);
+            return distance <= train.NoiseRadius;
+        }
+
+        public bool CanSeeTrain(float sightRange)
+        {
+            TrainRuntimeState train = Train;
+            if (train == null)
+            {
+                RayEnd = transform.position;
+                RayClear = false;
+                return false;
+            }
+
+            Vector2 origin = transform.position;
+            Vector2 target = train.Position;
+            Vector2 delta = target - origin;
+            RayEnd = target;
+
+            if (delta.sqrMagnitude > sightRange * sightRange)
+            {
+                RayClear = false;
+                return false;
+            }
+
+            RaycastHit2D hit = Physics2D.Raycast(origin, delta.normalized, delta.magnitude, sightMask);
+            RayClear = hit.collider != null && hit.collider.gameObject.layer == trainLayer;
+            if (hit.collider != null && !RayClear)
+                RayEnd = hit.point;
+
+            return RayClear;
+        }
+
+        public bool IsTrainStoppedAt(StationId station)
+        {
+            TrainRuntimeState train = Train;
+            return train != null && train.IsStopped && train.CurrentStation == station;
+        }
+    }
+}
