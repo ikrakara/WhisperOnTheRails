@@ -15,7 +15,7 @@ namespace WhisperOnTheRails.Train
 
         [SerializeField] private TrainData data;
         [SerializeField] private RailPath railPath;
-        [SerializeField, Min(0f), Tooltip("Where on the path the train starts (units)")]
+        [SerializeField, Min(0f), Tooltip("Optional start override (units). 0 = use the RailPath's train start distance")]
         private float startDistance;
         [SerializeField, Tooltip("Optional: Core/SharedAssets/Channels/OnEmergencyBrake")]
         private VoidEventChannel onEmergencyBrake;
@@ -45,13 +45,19 @@ namespace WhisperOnTheRails.Train
             }
             if (railPath == null)
             {
-                Debug.LogError($"[TrainMovement] '{name}' has no RailPath assigned.", this);
+                // The Train prefab does not reference the Rails prefab (prefabs never reference each other),
+                // so in level scenes the path is looked up once here, never every frame.
+                railPath = FindFirstObjectByType<RailPath>();
+            }
+            if (railPath == null)
+            {
+                Debug.LogError($"[TrainMovement] '{name}' found no RailPath in the scene.", this);
             }
         }
 
         private void Start()
         {
-            distance = startDistance;
+            distance = startDistance > 0f || railPath == null ? startDistance : railPath.TrainStartDistance;
             if (railPath != null)
             {
                 body.position = railPath.GetPoint(distance);

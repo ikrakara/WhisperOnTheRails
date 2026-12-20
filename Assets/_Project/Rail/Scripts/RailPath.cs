@@ -10,6 +10,8 @@ namespace WhisperOnTheRails.Rail
     {
         [SerializeField, Tooltip("Connect the last waypoint back to the first one")]
         private bool loop = true;
+        [SerializeField, Min(0f), Tooltip("Where the train starts on this path (units from the first waypoint)")]
+        private float trainStartDistance;
 
         private readonly List<Vector2> points = new List<Vector2>();
         private readonly List<float> cumulative = new List<float>();
@@ -18,6 +20,7 @@ namespace WhisperOnTheRails.Rail
 
         public bool Loop => loop;
         public float Length => length;
+        public float TrainStartDistance => trainStartDistance;
 
         private void Awake()
         {
