@@ -6318,6 +6318,7 @@ GameObject:
   - component: {fileID: 1992353151}
   - component: {fileID: 1992353150}
   - component: {fileID: 1992353153}
+  - component: {fileID: 1992353154}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -6397,6 +6398,24 @@ MonoBehaviour:
   damage: {fileID: 11400000, guid: dfcc619e03b727546bb01ff21022581f, type: 2}
   delivery: {fileID: 11400000, guid: 4d312253b6463744d8a0246ad06650ff, type: 2}
   voiceCount: 4
+  output: {fileID: 0}
+--- !u!114 &1992353154
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992353149}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56034c42aca5c0a4d8e7cc5b0db107e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Audio.MusicPlayer
+  onStateChanged: {fileID: 11400000, guid: 2329b50b80eebb0488dfd3178b21aa42, type: 2}
+  music: {fileID: 8300000, guid: 0e7fe83ea04156d4ca2e2f74dc8e3d0e, type: 3}
+  musicVolume: 0.5
+  victoryJingle: {fileID: 11400000, guid: 5add52dfae2ba924ebdd252d483294f4, type: 2}
+  gameOverJingle: {fileID: 11400000, guid: e4a55c551501aba478eddd4c8e1ef0d5, type: 2}
   output: {fileID: 0}
 --- !u!1 &1997939640
 GameObject:
