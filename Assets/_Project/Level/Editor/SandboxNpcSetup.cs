@@ -18,7 +18,7 @@ namespace WhisperOnTheRails.Level
     {
         private const string SceneName = "Sandbox_Sema";
 
-        [MenuItem("Tools/Whisper on the Rails/Setup Sandbox NPCs")]
+        [MenuItem("Tools/WhisperOnTheRails/NPC/Setup Sandbox NPCs")]
         private static void Run()
         {
             Scene scene = SceneManager.GetActiveScene();
@@ -195,7 +195,7 @@ namespace WhisperOnTheRails.Level
 
         // ---------- helpers ----------
 
-        private static GameObject NewObject(string name, Transform parent, Vector3 position)
+        internal static GameObject NewObject(string name, Transform parent, Vector3 position)
         {
             GameObject go = new GameObject(name);
             Undo.RegisterCreatedObjectUndo(go, "Create " + name);
@@ -205,7 +205,7 @@ namespace WhisperOnTheRails.Level
             return go;
         }
 
-        private static Vector3Int FirstWalkable(GridBuilder grid, Vector3Int from, Vector3Int step, int maxSteps)
+        internal static Vector3Int FirstWalkable(GridBuilder grid, Vector3Int from, Vector3Int step, int maxSteps)
         {
             for (int i = 1; i <= maxSteps; i++)
             {
@@ -217,7 +217,7 @@ namespace WhisperOnTheRails.Level
         }
 
         // Searches outward ring by ring for the closest walkable cell.
-        private static Vector3Int NearestWalkable(GridBuilder grid, Vector3Int center, int radius)
+        internal static Vector3Int NearestWalkable(GridBuilder grid, Vector3Int center, int radius)
         {
             for (int r = 0; r <= radius; r++)
                 for (int dx = -r; dx <= r; dx++)
@@ -230,7 +230,7 @@ namespace WhisperOnTheRails.Level
             return center;
         }
 
-        private static List<MonoBehaviour> FindStationZones()
+        internal static List<MonoBehaviour> FindStationZones()
         {
             List<MonoBehaviour> zones = new List<MonoBehaviour>();
             foreach (MonoBehaviour mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
@@ -240,7 +240,7 @@ namespace WhisperOnTheRails.Level
         }
 
         // Reads the StationId reference from a StationZone without depending on its field name.
-        private static StationId GetStationId(MonoBehaviour zone)
+        internal static StationId GetStationId(MonoBehaviour zone)
         {
             SerializedProperty prop = new SerializedObject(zone).GetIterator();
             while (prop.NextVisible(true))
@@ -249,7 +249,7 @@ namespace WhisperOnTheRails.Level
             return null;
         }
 
-        private static Tilemap FindTilemap(string name)
+        internal static Tilemap FindTilemap(string name)
         {
             foreach (Tilemap map in Object.FindObjectsByType<Tilemap>(FindObjectsSortMode.None))
                 if (map.name == name)
@@ -257,7 +257,7 @@ namespace WhisperOnTheRails.Level
             return null;
         }
 
-        private static T FindAsset<T>(string name) where T : Object
+        internal static T FindAsset<T>(string name) where T : Object
         {
             foreach (string guid in AssetDatabase.FindAssets(name + " t:" + typeof(T).Name))
             {
@@ -269,7 +269,7 @@ namespace WhisperOnTheRails.Level
             return null;
         }
 
-        private static void SetFields(Object target, params (string field, Object value)[] fields)
+        internal static void SetFields(Object target, params (string field, Object value)[] fields)
         {
             SerializedObject so = new SerializedObject(target);
             foreach ((string field, Object value) in fields)
@@ -283,14 +283,14 @@ namespace WhisperOnTheRails.Level
             so.ApplyModifiedProperties();
         }
 
-        private static void SetMask(Object target, string field, int mask)
+        internal static void SetMask(Object target, string field, int mask)
         {
             SerializedObject so = new SerializedObject(target);
             so.FindProperty(field).intValue = mask;
             so.ApplyModifiedProperties();
         }
 
-        private static void SetArray(Object target, string field, params Object[] values)
+        internal static void SetArray(Object target, string field, params Object[] values)
         {
             SerializedObject so = new SerializedObject(target);
             SerializedProperty array = so.FindProperty(field);
@@ -301,7 +301,7 @@ namespace WhisperOnTheRails.Level
         }
 
         // Appends new markers to GridBuilder's Validate list, keeping the existing ones.
-        private static void AddMarkers(GridBuilder grid, params Transform[] newMarkers)
+        internal static void AddMarkers(GridBuilder grid, params Transform[] newMarkers)
         {
             SerializedObject so = new SerializedObject(grid);
             SerializedProperty array = so.FindProperty("markers");

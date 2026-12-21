@@ -8,7 +8,7 @@ namespace WhisperOnTheRails.Data
     {
         private const string AssetFolder = "Assets/_Project/Data/NPC";
 
-        [MenuItem("Tools/Whisper on the Rails/Create Default NPC Data Assets")]
+        [MenuItem("Tools/WhisperOnTheRails/NPC/Create Default NPC Data Assets")]
         public static void CreateDefaultAssets()
         {
             if (!AssetDatabase.IsValidFolder("Assets/_Project"))
