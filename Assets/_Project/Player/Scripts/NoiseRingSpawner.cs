@@ -1,0 +1,65 @@
+using System.Collections.Generic;
+using UnityEngine;
+using WhisperOnTheRails.Core;
+
+namespace WhisperOnTheRails.Player
+{
+    // Listens to every noise and shows a ring for it. Rings are pooled (no Instantiate during play).
+    public sealed class NoiseRingSpawner : MonoBehaviour
+    {
+        [SerializeField] private NoiseEventChannel onNoise;
+        [SerializeField] private NoiseRing ringPrefab;
+        [SerializeField] private int poolSize = 24;
+        [SerializeField] private Color footstepColor = new Color(0.75f, 0.85f, 1f, 0.8f);
+        [SerializeField] private Color runColor = new Color(0.55f, 0.8f, 1f, 1f);
+        [SerializeField] private Color dashColor = new Color(0.7f, 0.95f, 1f, 1f);
+        [SerializeField] private Color whisperColor = new Color(0.6f, 1f, 0.75f, 0.7f);
+        [SerializeField] private Color acornColor = new Color(1f, 0.82f, 0.55f, 1f);
+        [SerializeField] private Color bushColor = new Color(0.65f, 0.95f, 0.6f, 0.8f);
+
+        private readonly Queue<NoiseRing> pool = new Queue<NoiseRing>();
+
+        private void Awake()
+        {
+            for (int i = 0; i < poolSize; i++)
+            {
+                NoiseRing ring = Instantiate(ringPrefab, transform);
+                ring.gameObject.SetActive(false);
+                pool.Enqueue(ring);
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (onNoise != null)
+                onNoise.Raised += OnNoise;
+        }
+
+        private void OnDisable()
+        {
+            if (onNoise != null)
+                onNoise.Raised -= OnNoise;
+        }
+
+        private void OnNoise(NoiseEvent noise)
+        {
+            // Reuse the oldest ring.
+            NoiseRing ring = pool.Dequeue();
+            pool.Enqueue(ring);
+            ring.Play(noise.Position, noise.Radius, ColorFor(noise.Kind));
+        }
+
+        private Color ColorFor(NoiseKind kind)
+        {
+            switch (kind)
+            {
+                case NoiseKind.Run: return runColor;
+                case NoiseKind.Dash: return dashColor;
+                case NoiseKind.Whisper: return whisperColor;
+                case NoiseKind.AcornLand: return acornColor;
+                case NoiseKind.Bush: return bushColor;
+                default: return footstepColor;
+            }
+        }
+    }
+}
