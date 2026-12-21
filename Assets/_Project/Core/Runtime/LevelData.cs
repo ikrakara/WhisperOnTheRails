@@ -13,6 +13,8 @@ namespace WhisperOnTheRails.Core
         [Tooltip("Scene loaded after LevelComplete; empty means this is the last level (Victory)")]
         public string nextSceneName = "L2";
         public string mainMenuSceneName = "MainMenu";
+        [Tooltip("Forest levels: after the last delivery the player must board the train to finish.")]
+        public bool returnToTrain;
         [Tooltip("First level of the game; Play Again on the Victory panel starts here")]
         public string firstSceneName = "L1";
     }

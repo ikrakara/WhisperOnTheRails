@@ -10,6 +10,7 @@ namespace WhisperOnTheRails.Player
     {
         [SerializeField] private Transform player;
         [SerializeField] private StationZone[] stations;
+        [SerializeField, Tooltip("Train door: the goal after the last delivery")] private Transform train;
         [SerializeField] private RectTransform arrow;
         [SerializeField] private TMP_Text objectiveText;
         [SerializeField] private float edgePadding = 70f;
@@ -39,10 +40,13 @@ namespace WhisperOnTheRails.Player
                 }
             }
 
+            bool allDone = target == null;
+            if (allDone)
+                target = train;
             if (objectiveText != null)
-                objectiveText.text = target != null
+                objectiveText.text = !allDone
                     ? "Invitations " + delivered + "/" + stations.Length + "   Follow the arrow, stand still at the mailbox and whisper (F)"
-                    : "All invitations delivered!";
+                    : "All invitations delivered!   Hurry back to the train!";
 
             UpdateArrow(target);
         }
