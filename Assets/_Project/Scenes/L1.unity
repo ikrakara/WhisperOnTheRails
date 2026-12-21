@@ -18526,6 +18526,7 @@ MonoBehaviour:
   sightMask:
     serializedVersion: 2
     m_Bits: 320
+  onNoise: {fileID: 11400000, guid: b80b1ffed25e0134d9a94e1ae7a7aa22, type: 2}
 --- !u!114 &260477409
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -95370,7 +95371,6 @@ GameObject:
   - component: {fileID: 936698279}
   - component: {fileID: 936698278}
   - component: {fileID: 936698277}
-  - component: {fileID: 936698282}
   - component: {fileID: 936698283}
   m_Layer: 7
   m_Name: Hazel
@@ -95456,6 +95456,7 @@ MonoBehaviour:
   sightMask:
     serializedVersion: 2
     m_Bits: 320
+  onNoise: {fileID: 11400000, guid: b80b1ffed25e0134d9a94e1ae7a7aa22, type: 2}
 --- !u!114 &936698280
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -95498,19 +95499,6 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
---- !u!114 &936698282
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 936698275}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 07d3d833d06fa9d4292ffaeb57b65494, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.NoiseLure
-  onNoise: {fileID: 11400000, guid: b80b1ffed25e0134d9a94e1ae7a7aa22, type: 2}
 --- !u!114 &936698283
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -97564,6 +97552,7 @@ MonoBehaviour:
   sightMask:
     serializedVersion: 2
     m_Bits: 320
+  onNoise: {fileID: 11400000, guid: b80b1ffed25e0134d9a94e1ae7a7aa22, type: 2}
 --- !u!114 &959992261
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -98064,6 +98053,7 @@ MonoBehaviour:
   sightMask:
     serializedVersion: 2
     m_Bits: 320
+  onNoise: {fileID: 11400000, guid: b80b1ffed25e0134d9a94e1ae7a7aa22, type: 2}
 --- !u!114 &964066398
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -123288,8 +123278,8 @@ MonoBehaviour:
   m_ShadowVolumeIntensityEnabled: 0
   m_ShadowVolumeIntensity: 0.75
   m_LocalBounds:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0, y: 0, z: 0}
+    m_Center: {x: 0, y: -0.00000011920929, z: 0}
+    m_Extent: {x: 0.9985302, y: 0.99853027, z: 0}
   m_PointLightInnerAngle: 360
   m_PointLightOuterAngle: 360
   m_PointLightInnerRadius: 0
@@ -150838,8 +150828,8 @@ MonoBehaviour:
   m_ShadowVolumeIntensityEnabled: 0
   m_ShadowVolumeIntensity: 0.75
   m_LocalBounds:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0, y: 0, z: 0}
+    m_Center: {x: 0, y: -0.00000011920929, z: 0}
+    m_Extent: {x: 0.9985302, y: 0.99853027, z: 0}
   m_PointLightInnerAngle: 360
   m_PointLightOuterAngle: 360
   m_PointLightInnerRadius: 0
