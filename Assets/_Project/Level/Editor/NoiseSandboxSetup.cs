@@ -12,6 +12,7 @@ namespace WhisperOnTheRails.Level
     // Setup Noise Sandbox: in Sandbox_Sema wires OnNoise to every NPC, the test player and the test runner,
     //   and adds the owl (with its NPCData) if it is missing. Running it again is safe.
     // Wire Noise In Open Scene: only sets OnNoise on every NPCPerception of the open scene (for L1/L2).
+    // Setup Letter Theft In Open Scene: letter icon + channels for every Hazel and a trigger on her burrow.
     public static class NoiseSandboxSetup
     {
         private const string SceneName = "Sandbox_Sema";
@@ -74,6 +75,66 @@ namespace WhisperOnTheRails.Level
 
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             Debug.Log("OnNoise set on " + wired + " NPCPerception. NPCs now hear noise events only. Save the scene.");
+        }
+
+        // For every Hazel in the open scene: a hidden letter icon over her head, the OnLetterStolen channel,
+        // and a trigger on her burrow (with OnLetterReturned) so the player can take letters back.
+        [MenuItem("Tools/WhisperOnTheRails/NPC/Setup Letter Theft In Open Scene")]
+        private static void SetupLetterTheft()
+        {
+            VoidEventChannel stolen = FindOptional<VoidEventChannel>("OnLetterStolen");
+            VoidEventChannel returned = FindOptional<VoidEventChannel>("OnLetterReturned");
+            Sprite letter = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Proto/Sprites/bubble_letter.png");
+            int count = 0;
+
+            foreach (EnemyNPC hazel in Object.FindObjectsByType<EnemyNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Transform iconTf = hazel.transform.Find("LetterIcon");
+                if (iconTf == null)
+                {
+                    GameObject iconGo = new GameObject("LetterIcon");
+                    Undo.RegisterCreatedObjectUndo(iconGo, "Create LetterIcon");
+                    iconGo.transform.SetParent(hazel.transform, false);
+                    iconGo.transform.localPosition = new Vector3(0f, 0.7f, 0f);
+                    iconGo.transform.localScale = Vector3.one * 0.6f;
+                    SpriteRenderer sr = iconGo.AddComponent<SpriteRenderer>();
+                    sr.sprite = letter;
+                    sr.sortingLayerName = "Characters";
+                    sr.sortingOrder = 20;
+                    sr.enabled = false;
+                    iconTf = iconGo.transform;
+                }
+
+                SetFields(hazel, ("onLetterStolen", stolen), ("letterIcon", iconTf.GetComponent<SpriteRenderer>()));
+
+                Burrow burrow = hazel.HomeBurrow;
+                if (burrow != null)
+                {
+                    CircleCollider2D trigger = burrow.GetComponent<CircleCollider2D>();
+                    if (trigger == null)
+                        trigger = Undo.AddComponent<CircleCollider2D>(burrow.gameObject);
+                    trigger.isTrigger = true;
+                    trigger.radius = 0.6f;
+                    SetFields(burrow, ("onLetterReturned", returned));
+                }
+                count++;
+            }
+
+            EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+            Debug.Log("Letter theft set up on " + count + " Hazel(s)" +
+                      (stolen == null || returned == null ? ". OnLetterStolen/OnLetterReturned assets not found yet; run again once they exist." : ".") +
+                      " Save the scene.");
+        }
+
+        private static T FindOptional<T>(string name) where T : Object
+        {
+            foreach (string guid in AssetDatabase.FindAssets(name + " t:" + typeof(T).Name))
+            {
+                T asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid));
+                if (asset != null && asset.name == name)
+                    return asset;
+            }
+            return null;
         }
 
         private static int WireNoise(NoiseEventChannel onNoise)
