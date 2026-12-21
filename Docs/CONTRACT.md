@@ -1,8 +1,8 @@
-# Whisper on the Rails - Shared Contract (contract-v3)
+# Whisper on the Rails - Shared Contract (contract-v4)
 
 Owner: Ikranur Kara. Reviewer: Sema Nur Yagci.
 This file is the only thing each person needs to know about the other's side.
-It matches the Final Implementation Plan, Revision 10.
+It matches the Final Implementation Plan, Revision 10, with the new direction of contract-v4: the player is Pip, a hedgehog postman on foot.
 After tag `contract-v1`, any change goes through a PR, bumps the tag (`contract-v2`, ...) and adds a line to the Change log.
 
 ---
@@ -14,6 +14,7 @@ After tag `contract-v1`, any change goes through a PR, bumps the tag (`contract-
 | Repo root files: `.gitignore`, `.gitattributes`, `README.md`, `Docs/` | Ikranur |
 | `ProjectSettings/` (incl. the build scene list), `Packages/`, `Assets/Settings/` (incl. `WhisperOnTheRails.inputactions`) | Ikranur |
 | `Assets/_Project/Core`, `Train`, `Rail`, `Delivery`, `UI`, `Audio`, `Interactables`, `VFX`, `Debug`, `Data` (the folder itself), `Data/Train`, `Data/Levels`, `Scenes/` | Ikranur |
+| `Assets/_Project/Player`, `Proto` (Pip, prototype sprites and tools), `Art/Characters/Pip` (Pip frames and Animator, agreed with Sema) | Ikranur |
 | `Assets/_Project/AI`, `Level`, `Art`, `Data/NPC` (incl. `Level/Sandbox_Sema.unity`, `L1_World`/`L2_World`, NPC prefabs, the train Animator Controller and clips in `Art/Train`) | Sema |
 
 Rules: never save someone else's scene, prefab or folder. Prefabs never reference each other. Prefab instances in scenes have no overrides.
@@ -154,6 +155,13 @@ Payloads are frozen: changing a channel's class breaks its asset.
 | `OnTrainStoppedAtStation` | StationEventChannel | StationId | train stopped inside a station zone |
 | `OnStateChanged` | GameStateEventChannel | GameState | new game state |
 | `OnNpcAttackStarted` | VoidEventChannel | void | an NPC attack windup started (Hazel; raised in EnemyAttackState.Enter) |
+| `OnNoise` | NoiseEventChannel | NoiseEvent | a noise in the world (see below) |
+
+`NoiseEvent { Vector2 Position; float Radius; NoiseKind Kind; GameObject Source; }`, helper `IsHeardAt(position)`.
+`NoiseKind`: Footstep, Run, Dash, Whisper, AcornLand, Bush, OwlAlarm.
+Raised by Ikranur's Player scripts (steps, dash, landing, whisper, acorns, bushes, wading); the owl raises OwlAlarm.
+Enemies react to every kind except Whisper; Mino hides on loud kinds and is drawn to Whisper (Sema decides the details).
+`OnNoise.asset` lives in `Core/SharedAssets/Channels/` like the other channels.
 
 ## 8. Animator parameters (frozen)
 
@@ -213,7 +221,7 @@ TR=$'\xc3\xa7|\xc4\x9f|\xc4\xb1|\xc3\xb6|\xc5\x9f|\xc3\xbc|\xc3\x87|\xc4\x9e|\xc
 git diff --name-only main...HEAD | grep -vE "^Assets/_Project/(AI|Level|Art|Data/NPC)(/|\.meta$)"
 
 # Ikranur's PR: files inside Sema's area
-git diff --name-only main...HEAD | grep -E "^Assets/_Project/(AI|Level|Art|Data/NPC)(/|\.meta$)"
+git diff --name-only main...HEAD | grep -E "^Assets/_Project/(AI|Level|Art|Data/NPC)(/|\.meta$)" | grep -vE "^Assets/_Project/Art/Characters/Pip(/|\.meta$)"
 
 # Turkish characters in tracked code, assets, README and docs (no PCRE needed)
 git grep -nIE "$TR" HEAD -- Assets/_Project README.md Docs
@@ -241,6 +249,14 @@ Manual checks before every PR (no reliable CLI for these):
 - Press Play, close Unity, `git status` is clean.
 - Console has 0 errors after opening the branch.
 
+## 5b. The player in the forest levels (contract-v4)
+
+Pip carries `TrainRuntimeState`, so the AI keeps reading the player only through it (PipAiBridge fills it):
+- `NoiseRadius`: Pip's current noise radius (written through the speed value; Pip's TrainData has noiseMultiplier 1).
+- `IsStopped`: Pip stands still (used for deliveries: Pip waits in the station zone, Mino approaches, E delivers).
+- `IsAirborne`: Pip is hopping (no bite while airborne).
+- `IsHidden`: Pip is in a bush. While hidden Pip is also moved off the `Train` layer, so sight rays miss him.
+
 ## 12. Cross-boundary behaviour (what each side may assume about the other)
 
 1. **Station state is read, not heard.** NPCs read `anchor.Train.IsStopped && anchor.Train.CurrentStation == myStation` every frame. `OnTrainStoppedAtStation` is player feedback only (bell); NPC logic never depends on it.
@@ -259,3 +275,4 @@ Manual checks before every PR (no reliable CLI for these):
 | contract-v1 | 2026-12-19 | Initial contract | |
 | contract-v2 | 2026-12-20 | Section 10: temporary RecipientDummy exception in L1/L2 until L1_World/L2_World are in | Sema Nur Yagci |
 | contract-v3 | 2026-12-20 | Section 7 and 9: OnNpcAttackStarted channel for Hazel's squeak at the start of the attack windup | Sema Nur Yagci |
+| contract-v4 | 2026-12-22 | New direction (Pip on foot): Player/Proto/Art/Characters/Pip ownership, OnNoise channel and NoiseEvent, section 5b (Pip through TrainRuntimeState, IsHidden) | |

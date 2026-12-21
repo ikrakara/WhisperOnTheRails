@@ -37,6 +37,7 @@ namespace WhisperOnTheRails.Player
             state.SetSpeed(noise.SteadyRadius);
             state.SetAirborne(motor.IsAirborne); // the AI cannot bite Pip in the air
 
+            state.SetHidden(hiding.IsHidden);
             int layer = hiding.IsHidden ? hiddenLayerIndex : visibleLayerIndex;
             if (layer >= 0 && gameObject.layer != layer)
                 gameObject.layer = layer;

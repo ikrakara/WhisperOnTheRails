@@ -19,6 +19,7 @@ namespace WhisperOnTheRails.Core
         private float currentSpeed;
         private bool isAirborne;
         private bool isInvulnerable;
+        private bool isHidden;
         private StationId currentStation;
         private float hornTimeLeft;
 
@@ -48,6 +49,9 @@ namespace WhisperOnTheRails.Core
         public bool IsAirborne => isAirborne;
 
         public bool IsInvulnerable => isInvulnerable;
+
+        // True while the player hides (Pip in a bush). Sight checks should ignore a hidden player; noise is still heard.
+        public bool IsHidden => isHidden;
 
         public bool IsStopped => data != null ? currentSpeed < data.stopSpeedThreshold : currentSpeed <= 0f;
 
@@ -109,6 +113,11 @@ namespace WhisperOnTheRails.Core
         public void SetInvulnerable(bool invulnerable)
         {
             isInvulnerable = invulnerable;
+        }
+
+        public void SetHidden(bool hidden)
+        {
+            isHidden = hidden;
         }
 
         public void SetCurrentStation(StationId station)
