@@ -31,6 +31,16 @@ namespace WhisperOnTheRails.DebugTools
         [SerializeField] private Color pathColor = new Color(0.25f, 0.45f, 0.85f);
         [SerializeField] private Color targetColor = new Color(0.95f, 0.65f, 0.15f);
 
+        [Header("State labels")]
+        [SerializeField, Tooltip("Camera that shows the level. Empty = Camera.main, looked up once in Awake.")]
+        private Camera viewCamera;
+        [SerializeField, Min(1f), Tooltip("Label font size at the reference camera size")]
+        private float labelFontSize = 9f;
+        [SerializeField, Min(0.1f), Tooltip("Orthographic size the font size is tuned for; larger cameras get larger labels, so the text keeps the same size on screen")]
+        private float referenceOrthographicSize = 8f;
+        [SerializeField, Min(0f), Tooltip("Font size of the train line (screen text). 0 = keep the size set on the text.")]
+        private float trainLineFontSize = 40f;
+
         private class NpcVisual
         {
             public GameObject Root;
@@ -58,6 +68,14 @@ namespace WhisperOnTheRails.DebugTools
             if (actions != null)
             {
                 toggleAction = actions.FindAction("Debug/ToggleOverlay", true);
+            }
+            if (viewCamera == null)
+            {
+                viewCamera = Camera.main;   // once, not every frame
+            }
+            if (trainLine != null && trainLineFontSize > 0f)
+            {
+                trainLine.fontSize = trainLineFontSize;   // readable in the demo; set here so the scenes need no change
             }
             noiseCircle = CreateLine("TrainNoise", transform, noiseColor, true);
             SetVisible(visibleOnStart);
@@ -196,7 +214,11 @@ namespace WhisperOnTheRails.DebugTools
             }
             visual.RepathLeft = Mathf.Max(0f, visual.RepathLeft - Time.unscaledDeltaTime);
 
-            visual.Label.transform.position = source.DetectCenter + Vector3.up * 1.2f;
+            // World-space text shrinks on screen when the camera shows more of the world (L1 uses 11.25, the sandbox 8),
+            // so the font size and the offset above the NPC grow with the camera size.
+            float scale = LabelScale();
+            visual.Label.fontSize = labelFontSize * scale;
+            visual.Label.transform.position = source.DetectCenter + Vector3.up * (1.2f * scale);
             visual.Label.text = visual.RepathLeft > 0f ? source.StateName + "\nREPATH" : source.StateName;
         }
 
@@ -217,15 +239,26 @@ namespace WhisperOnTheRails.DebugTools
             GameObject labelGo = new GameObject("Label");
             labelGo.transform.SetParent(root.transform, false);
             TextMeshPro label = labelGo.AddComponent<TextMeshPro>();
-            label.fontSize = 4f;
+            label.fontSize = labelFontSize;
+            label.fontStyle = FontStyles.Bold;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             label.alignment = TextAlignmentOptions.Center;
             label.color = new Color(0.18f, 0.16f, 0.15f);
             label.sortingLayerID = SortingLayer.NameToID("Overlay");
-            label.rectTransform.sizeDelta = new Vector2(6f, 2f);
+            label.rectTransform.sizeDelta = new Vector2(12f, 4f);
             visual.Label = label;
 
             root.SetActive(visible);
             return visual;
+        }
+
+        private float LabelScale()
+        {
+            if (viewCamera == null || !viewCamera.orthographic)
+            {
+                return 1f;
+            }
+            return viewCamera.orthographicSize / referenceOrthographicSize;
         }
 
         private LineRenderer CreateLine(string objectName, Transform parent, Color color, bool loop)
