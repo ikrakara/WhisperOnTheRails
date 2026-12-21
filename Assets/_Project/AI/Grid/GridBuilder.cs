@@ -17,6 +17,7 @@ namespace WhisperOnTheRails.AI
         private BoundsInt bounds;
         private bool[,] walkable;
         private readonly Collider2D[] overlapHits = new Collider2D[16];
+        private ContactFilter2D filter;
 
         public BoundsInt Bounds => bounds;
         public bool IsBuilt => walkable != null;
@@ -40,7 +41,7 @@ namespace WhisperOnTheRails.AI
             bounds = groundTilemap.cellBounds;
             walkable = new bool[bounds.size.x, bounds.size.y];
 
-            ContactFilter2D filter = new ContactFilter2D();
+            filter = new ContactFilter2D();
             filter.useTriggers = true;
             filter.SetLayerMask(blockingMask);
 
@@ -55,11 +56,26 @@ namespace WhisperOnTheRails.AI
                         continue;
                     }
 
-                    Vector2 center = groundTilemap.GetCellCenterWorld(cell);
-                    int hits = Physics2D.OverlapBox(center, probeSize, 0f, filter, overlapHits);
-                    walkable[x, y] = hits == 0;
+                    walkable[x, y] = IsCellFree(cell);
                 }
             }
+        }
+
+        // Re-probes one cell at runtime (e.g. an obstacle dropped on a path) and stores the result.
+        public bool RefreshCell(Vector3Int cell)
+        {
+            if (walkable == null || !bounds.Contains(cell))
+                return false;
+
+            bool free = groundTilemap.HasTile(cell) && IsCellFree(cell);
+            walkable[cell.x - bounds.xMin, cell.y - bounds.yMin] = free;
+            return free;
+        }
+
+        private bool IsCellFree(Vector3Int cell)
+        {
+            Vector2 center = groundTilemap.GetCellCenterWorld(cell);
+            return Physics2D.OverlapBox(center, probeSize, 0f, filter, overlapHits) == 0;
         }
 
         public bool IsWalkable(Vector3Int cell)
