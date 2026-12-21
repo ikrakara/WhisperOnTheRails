@@ -1,0 +1,79 @@
+using TMPro;
+using UnityEngine;
+using WhisperOnTheRails.Delivery;
+
+namespace WhisperOnTheRails.Player
+{
+    // Tells the player where to go: the objective line at the top and an arrow on the screen edge
+    // that points to the nearest station whose invitation is not delivered yet.
+    public sealed class ObjectiveGuide : MonoBehaviour
+    {
+        [SerializeField] private Transform player;
+        [SerializeField] private StationZone[] stations;
+        [SerializeField] private RectTransform arrow;
+        [SerializeField] private TMP_Text objectiveText;
+        [SerializeField] private float edgePadding = 70f;
+
+        private void LateUpdate()
+        {
+            if (player == null || stations == null)
+                return;
+
+            Transform target = null;
+            float best = float.MaxValue;
+            int delivered = 0;
+            foreach (StationZone zone in stations)
+            {
+                if (zone == null || zone.Station == null)
+                    continue;
+                if (zone.Station.IsDelivered)
+                {
+                    delivered++;
+                    continue;
+                }
+                float d = (zone.transform.position - player.position).sqrMagnitude;
+                if (d < best)
+                {
+                    best = d;
+                    target = zone.transform;
+                }
+            }
+
+            if (objectiveText != null)
+                objectiveText.text = target != null
+                    ? "Invitations " + delivered + "/" + stations.Length + "   Follow the arrow, then wait quietly at the sign"
+                    : "All invitations delivered!";
+
+            UpdateArrow(target);
+        }
+
+        private void UpdateArrow(Transform target)
+        {
+            Camera cam = Camera.main;
+            if (arrow == null || cam == null || target == null)
+            {
+                if (arrow != null)
+                    arrow.gameObject.SetActive(false);
+                return;
+            }
+
+            Vector3 vp = cam.WorldToViewportPoint(target.position);
+            bool onScreen = vp.x > 0.05f && vp.x < 0.95f && vp.y > 0.08f && vp.y < 0.92f;
+            arrow.gameObject.SetActive(!onScreen);
+            if (onScreen)
+                return;
+
+            var canvas = (RectTransform)arrow.parent;
+            Vector2 half = canvas.rect.size * 0.5f - new Vector2(edgePadding, edgePadding);
+            Vector2 dir = new Vector2(vp.x - 0.5f, vp.y - 0.5f);
+            if (dir.sqrMagnitude < 0.0001f)
+                dir = Vector2.up;
+            dir.Normalize();
+            float scale = Mathf.Min(half.x / Mathf.Max(0.001f, Mathf.Abs(dir.x)), half.y / Mathf.Max(0.001f, Mathf.Abs(dir.y)));
+            arrow.anchoredPosition = dir * scale;
+            arrow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+            float pulse = 1f + Mathf.Sin(Time.unscaledTime * 6f) * 0.08f;
+            arrow.localScale = new Vector3(pulse, pulse, 1f);
+        }
+    }
+}

@@ -19,6 +19,8 @@ namespace WhisperOnTheRails.PlayerEditor
         public static void Run()
         {
             PipPrototypeSetup.ImportSprites();
+            // Sight rays (and other raycasts) ignore trigger areas such as water, bushes and station zones.
+            Physics2D.queriesHitTriggers = false;
             GameObject pip = GameObject.Find("Pip");
             if (pip == null)
             {
@@ -47,6 +49,7 @@ namespace WhisperOnTheRails.PlayerEditor
             UpdateHints();
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+            AssetDatabase.SaveAssets();
             Debug.Log("[StreamSetup] Stream added and scene saved.");
         }
 
