@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-1809593598389505636
+--- !u!114 &-2642586789649607475
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -41,10 +41,10 @@ MonoBehaviour:
   m_Name: ProtoVolume
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: 2632709927562911519}
-  - {fileID: -1809593598389505636}
-  - {fileID: 2005336244990814530}
---- !u!114 &2005336244990814530
+  - {fileID: 8027593829392539695}
+  - {fileID: -2642586789649607475}
+  - {fileID: 5151347509374440711}
+--- !u!114 &5151347509374440711
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -72,7 +72,7 @@ MonoBehaviour:
   saturation:
     m_OverrideState: 1
     m_Value: 10
---- !u!114 &2632709927562911519
+--- !u!114 &8027593829392539695
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}

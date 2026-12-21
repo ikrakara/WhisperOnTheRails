@@ -25,6 +25,27 @@ namespace WhisperOnTheRails.Player
         public float Loudness { get; private set; }
         public GroundSurface CurrentSurface => surfaces.Count > 0 ? surfaces[surfaces.Count - 1] : null;
 
+        // How far Pip can be heard right now (0 when standing still). The AI reads this through PipAiBridge.
+        public float SteadyRadius
+        {
+            get
+            {
+                PipData data = motor.Data;
+                float radius;
+                switch (motor.State)
+                {
+                    case PipState.Sneak: radius = data.sneakNoise; break;
+                    case PipState.Walk: radius = data.walkNoise; break;
+                    case PipState.Run: radius = data.runNoise; break;
+                    case PipState.Dash: radius = data.dashNoise; break;
+                    case PipState.Bump: radius = data.walkNoise; break;
+                    default: return 0f;
+                }
+                GroundSurface surface = CurrentSurface;
+                return surface != null ? radius * surface.NoiseMultiplier : radius;
+            }
+        }
+
         public event Action<PipState, GroundSurface> Stepped;
         public event Action Whispered;
 

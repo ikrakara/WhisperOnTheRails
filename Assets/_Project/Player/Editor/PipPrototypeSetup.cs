@@ -35,8 +35,8 @@ namespace WhisperOnTheRails.PlayerEditor
         private const float MapWidth = 60f;
         private const float MapHeight = 40f;
 
-        private static AudioMixerGroup sfxGroup;
-        private static AudioMixerGroup musicGroup;
+        internal static AudioMixerGroup sfxGroup;
+        internal static AudioMixerGroup musicGroup;
 
         [MenuItem("Tools/WhisperOnTheRails/Proto/Build Pip Prototype Scene")]
         public static void Build()
@@ -47,6 +47,26 @@ namespace WhisperOnTheRails.PlayerEditor
             // Open the new scene first: opening a scene later would unload the assets created below.
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
+            Kit kit = PrepareAssets();
+            BuildScene(scene, kit.onNoise, kit.pipData, kit.noFriction, kit.ringPrefab, kit.acornPrefab, kit.pipController, kit.volumeProfile);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[PipPrototypeSetup] Done: " + ScenePath);
+        }
+
+        // Everything the builders need, created once per run.
+        internal sealed class Kit
+        {
+            public NoiseEventChannel onNoise;
+            public PipData pipData;
+            public PhysicsMaterial2D noFriction;
+            public NoiseRing ringPrefab;
+            public Acorn acornPrefab;
+            public RuntimeAnimatorController pipController;
+            public VolumeProfile volumeProfile;
+        }
+
+        internal static Kit PrepareAssets()
+        {
             EnsureFolder(DataFolder);
             EnsureFolder(PrefabFolder);
             EnsureFolder(AnimFolder);
@@ -55,24 +75,21 @@ namespace WhisperOnTheRails.PlayerEditor
             ImportSprites();
             FindMixerGroups();
 
-            NoiseEventChannel onNoise = FindOrCreateNoiseChannel();
-            PipData pipData = LoadOrCreate<PipData>(DataFolder + "/PipData.asset");
-            PhysicsMaterial2D noFriction = MakePhysicsMaterial(DataFolder + "/PipNoFriction.physicsMaterial2D", 0f, 0f);
+            var kit = new Kit();
+            kit.onNoise = FindOrCreateNoiseChannel();
+            kit.pipData = LoadOrCreate<PipData>(DataFolder + "/PipData.asset");
+            kit.noFriction = MakePhysicsMaterial(DataFolder + "/PipNoFriction.physicsMaterial2D", 0f, 0f);
             PhysicsMaterial2D bouncy = MakePhysicsMaterial(DataFolder + "/AcornBouncy.physicsMaterial2D", 0f, 0.6f);
-
-            NoiseRing ringPrefab = BuildRingPrefab();
-            Acorn acornPrefab = BuildAcornPrefab(onNoise, bouncy);
-            RuntimeAnimatorController pipController = BuildPipAnimator();
-            VolumeProfile volumeProfile = BuildVolumeProfile();
-
-            BuildScene(scene, onNoise, pipData, noFriction, ringPrefab, acornPrefab, pipController, volumeProfile);
-            AssetDatabase.SaveAssets();
-            Debug.Log("[PipPrototypeSetup] Done: " + ScenePath);
+            kit.ringPrefab = BuildRingPrefab();
+            kit.acornPrefab = BuildAcornPrefab(kit.onNoise, bouncy);
+            kit.pipController = BuildPipAnimator();
+            kit.volumeProfile = BuildVolumeProfile();
+            return kit;
         }
 
         // ---------- assets ----------
 
-        private static void ImportSprites()
+        internal static void ImportSprites()
         {
             string[] bottomPivot = { "tree_round", "tree_autumn", "tree_pine", "rock", "bush", "log", "crate", "lamp" };
             foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { ProtoSprites }))
@@ -99,7 +116,7 @@ namespace WhisperOnTheRails.PlayerEditor
             }
         }
 
-        private static void FindMixerGroups()
+        internal static void FindMixerGroups()
         {
             var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath);
             sfxGroup = null;
@@ -115,7 +132,7 @@ namespace WhisperOnTheRails.PlayerEditor
             musicGroup = music.Length > 0 ? music[0] : null;
         }
 
-        private static NoiseEventChannel FindOrCreateNoiseChannel()
+        internal static NoiseEventChannel FindOrCreateNoiseChannel()
         {
             string[] found = AssetDatabase.FindAssets("t:NoiseEventChannel");
             if (found.Length > 0)
@@ -125,7 +142,7 @@ namespace WhisperOnTheRails.PlayerEditor
             return channel;
         }
 
-        private static T LoadOrCreate<T>(string path) where T : ScriptableObject
+        internal static T LoadOrCreate<T>(string path) where T : ScriptableObject
         {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
             if (asset != null)
@@ -135,7 +152,7 @@ namespace WhisperOnTheRails.PlayerEditor
             return asset;
         }
 
-        private static PhysicsMaterial2D MakePhysicsMaterial(string path, float friction, float bounciness)
+        internal static PhysicsMaterial2D MakePhysicsMaterial(string path, float friction, float bounciness)
         {
             var material = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(path);
             if (material == null)
@@ -149,7 +166,7 @@ namespace WhisperOnTheRails.PlayerEditor
             return material;
         }
 
-        private static NoiseRing BuildRingPrefab()
+        internal static NoiseRing BuildRingPrefab()
         {
             var root = new GameObject("NoiseRing");
             var glow = root.AddComponent<Light2D>();
@@ -162,7 +179,8 @@ namespace WhisperOnTheRails.PlayerEditor
             var ring = ringGo.AddComponent<SpriteRenderer>();
             ring.sprite = LoadSprite("noise_ring");
             ring.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(UnlitMaterial);
-            ring.sortingOrder = 30000;
+            ring.sortingLayerName = "Overlay";
+            ring.sortingOrder = 100;
 
             var component = root.AddComponent<NoiseRing>();
             Set(component, "ring", ring);
@@ -171,7 +189,7 @@ namespace WhisperOnTheRails.PlayerEditor
             return SavePrefab(root, PrefabFolder + "/NoiseRing.prefab").GetComponent<NoiseRing>();
         }
 
-        private static Acorn BuildAcornPrefab(NoiseEventChannel onNoise, PhysicsMaterial2D bouncy)
+        internal static Acorn BuildAcornPrefab(NoiseEventChannel onNoise, PhysicsMaterial2D bouncy)
         {
             var root = new GameObject("Acorn");
             var body = root.AddComponent<Rigidbody2D>();
@@ -188,6 +206,7 @@ namespace WhisperOnTheRails.PlayerEditor
             shadow.transform.localScale = new Vector3(0.35f, 0.18f, 1f);
             shadow.sortingOrder = -31000;
             var visual = Child(root, "Visual", LoadSprite("acorn"), Vector3.zero);
+            visual.sortingLayerName = "Characters";
             visual.gameObject.AddComponent<SortByY>();
 
             var audio = AddAudio(root, sfxGroup);
@@ -200,7 +219,7 @@ namespace WhisperOnTheRails.PlayerEditor
             return SavePrefab(root, PrefabFolder + "/Acorn.prefab").GetComponent<Acorn>();
         }
 
-        private static RuntimeAnimatorController BuildPipAnimator()
+        internal static RuntimeAnimatorController BuildPipAnimator()
         {
             // The order must match the PipState enum.
             var states = new (string name, string[] frames, float fps)[]
@@ -237,7 +256,7 @@ namespace WhisperOnTheRails.PlayerEditor
             return controller;
         }
 
-        private static AnimationClip MakeClip(string name, string[] frames, float fps)
+        internal static AnimationClip MakeClip(string name, string[] frames, float fps)
         {
             var sprites = new List<Sprite>();
             foreach (string frame in frames)
@@ -268,7 +287,7 @@ namespace WhisperOnTheRails.PlayerEditor
             return clip;
         }
 
-        private static VolumeProfile BuildVolumeProfile()
+        internal static VolumeProfile BuildVolumeProfile()
         {
             string path = DataFolder + "/ProtoVolume.asset";
             AssetDatabase.DeleteAsset(path);
@@ -297,143 +316,14 @@ namespace WhisperOnTheRails.PlayerEditor
 
         // ---------- scene ----------
 
-        private static void BuildScene(UnityEngine.SceneManagement.Scene scene, NoiseEventChannel onNoise, PipData pipData, PhysicsMaterial2D noFriction,
+        internal static void BuildScene(UnityEngine.SceneManagement.Scene scene, NoiseEventChannel onNoise, PipData pipData, PhysicsMaterial2D noFriction,
             NoiseRing ringPrefab, Acorn acornPrefab, RuntimeAnimatorController pipController, VolumeProfile volumeProfile)
         {
             var random = new System.Random(42);
             var taken = new List<Vector2> { Vector2.zero };
+            ClearZones.Clear();
 
-            // Light: dusk
-            var globalLight = new GameObject("Global Light 2D").AddComponent<Light2D>();
-            globalLight.lightType = Light2D.LightType.Global;
-            globalLight.intensity = 0.32f;
-            globalLight.color = new Color(0.82f, 0.7f, 0.88f);
-
-            // Ground and path
-            var world = new GameObject("World").transform;
-            var ground = Child(world.gameObject, "Ground", LoadSprite("ground_grass"), Vector3.zero);
-            ground.drawMode = SpriteDrawMode.Tiled;
-            ground.size = new Vector2(MapWidth, MapHeight);
-            ground.sortingOrder = -32000;
-
-            var path = new GameObject("Path").transform;
-            path.SetParent(world, false);
-            for (float x = -MapWidth / 2f + 0.5f; x < MapWidth / 2f; x += 0.5f)
-            {
-                var piece = Child(path.gameObject, "Dirt", LoadSprite("ground_dirt"), new Vector3(x, PathY(x), 0f));
-                piece.drawMode = SpriteDrawMode.Tiled;
-                piece.size = new Vector2(0.75f, 2.2f);
-                piece.sortingOrder = -31900;
-            }
-
-            BuildBorder(world);
-
-            // Ground surfaces
-            for (int i = 0; i < 6; i++)
-                PlaceSurface(world, "Leaves", "patch_leaves", 1.6f, new[] { "step_leaves_1", "step_leaves_2", "step_leaves_3" }, random, taken, onPath: i < 3);
-            for (int i = 0; i < 5; i++)
-                PlaceSurface(world, "Moss", "patch_moss", 0.4f, new[] { "step_moss_1", "step_moss_2", "step_moss_3" }, random, taken, onPath: i < 2);
-
-            // Obstacles
-            string[] trees = { "tree_round", "tree_round", "tree_autumn", "tree_pine" };
-            for (int i = 0; i < 55; i++)
-            {
-                if (!FindSpot(random, taken, 2.4f, 1.8f, out Vector2 p))
-                    continue;
-                var tree = Obstacle(world, "Tree", trees[random.Next(trees.Length)], p);
-                var trunk = tree.AddComponent<CircleCollider2D>();
-                trunk.radius = 0.6f;
-                trunk.offset = new Vector2(0f, 0.35f);
-                var canopy = tree.AddComponent<BoxCollider2D>();
-                canopy.isTrigger = true;
-                canopy.size = new Vector2(1.6f, 1.6f);
-                canopy.offset = new Vector2(0f, 1.7f);
-                var fade = tree.AddComponent<CanopyFade>();
-                Set(fade, "sprite", tree.GetComponent<SpriteRenderer>());
-            }
-            for (int i = 0; i < 14; i++)
-            {
-                if (!FindSpot(random, taken, 1.8f, 1.6f, out Vector2 p))
-                    continue;
-                var rock = Obstacle(world, "Rock", "rock", p);
-                var box = rock.AddComponent<BoxCollider2D>();
-                box.size = new Vector2(1.05f, 0.6f);
-                box.offset = new Vector2(0f, 0.3f);
-            }
-            for (int i = 0; i < 4; i++)
-            {
-                if (!FindSpot(random, taken, 2.2f, 2f, out Vector2 p))
-                    continue;
-                Pushable(world, "Log", "log", p, new Vector2(1.35f, 0.45f), 3f);
-            }
-            for (int i = 0; i < 5; i++)
-            {
-                if (!FindSpot(random, taken, 1.8f, 2f, out Vector2 p))
-                    continue;
-                Pushable(world, "Crate", "crate", p, new Vector2(0.85f, 0.6f), 2f);
-            }
-
-            // Bushes (hiding spots)
-            for (int i = 0; i < 16; i++)
-            {
-                if (!FindSpot(random, taken, 2f, 1.4f, out Vector2 p))
-                    continue;
-                var bushGo = new GameObject("Bush");
-                bushGo.transform.SetParent(world, false);
-                bushGo.transform.position = p;
-                var visual = Child(bushGo, "Visual", LoadSprite("bush"), Vector3.zero);
-                var sort = visual.gameObject.AddComponent<SortByY>();
-                Set(sort, "pivot", bushGo.transform);
-                Set(sort, "isStatic", true);
-                var trigger = bushGo.AddComponent<CircleCollider2D>();
-                trigger.isTrigger = true;
-                trigger.radius = 0.6f;
-                trigger.offset = new Vector2(0f, 0.4f);
-                var audio = AddAudio(bushGo, sfxGroup);
-                audio.clip = Clip("bush_rustle");
-                var bush = bushGo.AddComponent<Bush>();
-                Set(bush, "visual", visual.transform);
-                Set(bush, "rustle", audio);
-            }
-
-            // Lamps along the path, fireflies, acorns on the ground
-            for (float x = -24f; x <= 24f; x += 7f)
-            {
-                var lamp = Obstacle(world, "Lamp", "lamp", new Vector2(x, PathY(x) + 1.8f));
-                var lampCollider = lamp.AddComponent<BoxCollider2D>();
-                lampCollider.size = new Vector2(0.3f, 0.2f);
-                lampCollider.offset = new Vector2(0f, 0.1f);
-                var light = new GameObject("Light").AddComponent<Light2D>();
-                light.transform.SetParent(lamp.transform, false);
-                light.transform.localPosition = new Vector3(0f, 1.05f, 0f);
-                light.lightType = Light2D.LightType.Point;
-                light.pointLightOuterRadius = 4f;
-                light.pointLightInnerRadius = 0.5f;
-                light.intensity = 0.9f;
-                light.color = new Color(1f, 0.82f, 0.55f);
-            }
-            for (int i = 0; i < 25; i++)
-            {
-                var p = new Vector2(RandomRange(random, -27f, 27f), RandomRange(random, -17f, 17f));
-                var fly = Child(world.gameObject, "Firefly", LoadSprite("firefly"), p);
-                fly.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(UnlitMaterial);
-                fly.sortingOrder = 29000;
-                var glow = new GameObject("Glow").AddComponent<Light2D>();
-                glow.transform.SetParent(fly.transform, false);
-                glow.lightType = Light2D.LightType.Point;
-                glow.pointLightOuterRadius = 1.3f;
-                glow.intensity = 0.5f;
-                glow.color = new Color(0.9f, 1f, 0.55f);
-                var drift = fly.gameObject.AddComponent<FireflyDrift>();
-                Set(drift, "glow", glow);
-            }
-            for (int i = 0; i < 8; i++)
-            {
-                if (!FindSpot(random, taken, 1.2f, 0f, out Vector2 p))
-                    continue;
-                var pickup = (GameObject)PrefabUtility.InstantiatePrefab(acornPrefab.gameObject, world);
-                pickup.transform.position = p;
-            }
+            BuildForest(onNoise, acornPrefab, random, taken);
 
             // Pip
             GameObject pip = BuildPip(onNoise, pipData, noFriction, acornPrefab, pipController, out PipNoise pipNoise, out AcornThrower thrower);
@@ -477,7 +367,148 @@ namespace WhisperOnTheRails.PlayerEditor
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 
-        private static GameObject BuildPip(NoiseEventChannel onNoise, PipData pipData, PhysicsMaterial2D noFriction,
+        internal static Transform BuildForest(NoiseEventChannel onNoise, Acorn acornPrefab, System.Random random, List<Vector2> taken)
+        {
+            // Light: dusk
+            var globalLight = new GameObject("Global Light 2D").AddComponent<Light2D>();
+            globalLight.lightType = Light2D.LightType.Global;
+            globalLight.intensity = 0.32f;
+            globalLight.color = new Color(0.82f, 0.7f, 0.88f);
+
+            // Ground and path
+            var world = new GameObject("World").transform;
+            var ground = Child(world.gameObject, "Ground", LoadSprite("ground_grass"), Vector3.zero);
+            ground.drawMode = SpriteDrawMode.Tiled;
+            ground.size = new Vector2(MapWidth, MapHeight);
+            ground.sortingOrder = -32000;
+
+            var path = new GameObject("Path").transform;
+            path.SetParent(world, false);
+            for (float x = -MapWidth / 2f + 0.5f; x < MapWidth / 2f; x += 0.5f)
+            {
+                var piece = Child(path.gameObject, "Dirt", LoadSprite("ground_dirt"), new Vector3(x, PathY(x), 0f));
+                piece.drawMode = SpriteDrawMode.Tiled;
+                piece.size = new Vector2(0.75f, 2.2f);
+                piece.sortingOrder = -31900;
+            }
+
+            BuildBorder(world);
+
+            // Ground surfaces
+            for (int i = 0; i < 6; i++)
+                PlaceSurface(world, "Leaves", "patch_leaves", 1.6f, new[] { "step_leaves_1", "step_leaves_2", "step_leaves_3" }, random, taken, onPath: i < 3);
+            for (int i = 0; i < 5; i++)
+                PlaceSurface(world, "Moss", "patch_moss", 0.4f, new[] { "step_moss_1", "step_moss_2", "step_moss_3" }, random, taken, onPath: i < 2);
+
+            // Obstacles
+            string[] trees = { "tree_round", "tree_round", "tree_autumn", "tree_pine" };
+            for (int i = 0; i < 55; i++)
+            {
+                if (!FindSpot(random, taken, 2.4f, 1.8f, out Vector2 p))
+                    continue;
+                var tree = Obstacle(world, "Tree", trees[random.Next(trees.Length)], p);
+                var trunk = tree.AddComponent<CircleCollider2D>();
+                trunk.radius = 0.6f;
+                trunk.offset = new Vector2(0f, 0.35f);
+                var canopyGo = new GameObject("Canopy");
+                canopyGo.transform.SetParent(tree.transform, false);
+                var canopy = canopyGo.AddComponent<BoxCollider2D>();
+                canopy.isTrigger = true;
+                canopy.size = new Vector2(1.6f, 1.6f);
+                canopy.offset = new Vector2(0f, 1.7f);
+                var fade = canopyGo.AddComponent<CanopyFade>();
+                Set(fade, "sprite", tree.GetComponent<SpriteRenderer>());
+            }
+            for (int i = 0; i < 14; i++)
+            {
+                if (!FindSpot(random, taken, 1.8f, 1.6f, out Vector2 p))
+                    continue;
+                var rock = Obstacle(world, "Rock", "rock", p);
+                var box = rock.AddComponent<BoxCollider2D>();
+                box.size = new Vector2(1.05f, 0.6f);
+                box.offset = new Vector2(0f, 0.3f);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                if (!FindSpot(random, taken, 2.2f, 2f, out Vector2 p))
+                    continue;
+                Pushable(world, "Log", "log", p, new Vector2(1.35f, 0.45f), 3f);
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                if (!FindSpot(random, taken, 1.8f, 2f, out Vector2 p))
+                    continue;
+                Pushable(world, "Crate", "crate", p, new Vector2(0.85f, 0.6f), 2f);
+            }
+
+            // Bushes (hiding spots)
+            for (int i = 0; i < 16; i++)
+            {
+                if (!FindSpot(random, taken, 2f, 1.4f, out Vector2 p))
+                    continue;
+                var bushGo = new GameObject("Bush");
+                bushGo.transform.SetParent(world, false);
+                bushGo.transform.position = p;
+                var visual = Child(bushGo, "Visual", LoadSprite("bush"), Vector3.zero);
+                visual.sortingLayerName = "Characters";
+                var sort = visual.gameObject.AddComponent<SortByY>();
+                Set(sort, "pivot", bushGo.transform);
+                Set(sort, "isStatic", true);
+                var trigger = bushGo.AddComponent<CircleCollider2D>();
+                trigger.isTrigger = true;
+                trigger.radius = 0.6f;
+                trigger.offset = new Vector2(0f, 0.4f);
+                var audio = AddAudio(bushGo, sfxGroup);
+                audio.clip = Clip("bush_rustle");
+                var bush = bushGo.AddComponent<Bush>();
+                Set(bush, "visual", visual.transform);
+                Set(bush, "rustle", audio);
+            }
+
+            // Lamps along the path, fireflies, acorns on the ground
+            for (float x = -24f; x <= 24f; x += 7f)
+            {
+                var lamp = Obstacle(world, "Lamp", "lamp", new Vector2(x, PathY(x) + 1.8f));
+                var lampCollider = lamp.AddComponent<BoxCollider2D>();
+                lampCollider.size = new Vector2(0.3f, 0.2f);
+                lampCollider.offset = new Vector2(0f, 0.1f);
+                var light = new GameObject("Light").AddComponent<Light2D>();
+                light.transform.SetParent(lamp.transform, false);
+                light.transform.localPosition = new Vector3(0f, 1.05f, 0f);
+                light.lightType = Light2D.LightType.Point;
+                light.pointLightOuterRadius = 4f;
+                light.pointLightInnerRadius = 0.5f;
+                light.intensity = 0.9f;
+                light.color = new Color(1f, 0.82f, 0.55f);
+            }
+            for (int i = 0; i < 25; i++)
+            {
+                var p = new Vector2(RandomRange(random, -27f, 27f), RandomRange(random, -17f, 17f));
+                var fly = Child(world.gameObject, "Firefly", LoadSprite("firefly"), p);
+                fly.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(UnlitMaterial);
+                fly.sortingLayerName = "Overlay";
+                fly.sortingOrder = 50;
+                var glow = new GameObject("Glow").AddComponent<Light2D>();
+                glow.transform.SetParent(fly.transform, false);
+                glow.lightType = Light2D.LightType.Point;
+                glow.pointLightOuterRadius = 1.3f;
+                glow.intensity = 0.5f;
+                glow.color = new Color(0.9f, 1f, 0.55f);
+                var drift = fly.gameObject.AddComponent<FireflyDrift>();
+                Set(drift, "glow", glow);
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                if (!FindSpot(random, taken, 1.2f, 0f, out Vector2 p))
+                    continue;
+                var pickup = (GameObject)PrefabUtility.InstantiatePrefab(acornPrefab.gameObject, world);
+                pickup.transform.position = p;
+            }
+
+            return world;
+        }
+
+        internal static GameObject BuildPip(NoiseEventChannel onNoise, PipData pipData, PhysicsMaterial2D noFriction,
             Acorn acornPrefab, RuntimeAnimatorController controller, out PipNoise noise, out AcornThrower thrower)
         {
             var pip = new GameObject("Pip");
@@ -492,6 +523,7 @@ namespace WhisperOnTheRails.PlayerEditor
             feet.sharedMaterial = noFriction;
 
             var sprite = Child(pip, "Body", AssetDatabase.LoadAssetAtPath<Sprite>(PipFrames + "/pip_idle_1.png"), new Vector3(0f, 0.47f, 0f));
+            sprite.sortingLayerName = "Characters";
             var sort = sprite.gameObject.AddComponent<SortByY>();
             Set(sort, "pivot", pip.transform);
             var animator = sprite.gameObject.AddComponent<Animator>();
@@ -535,7 +567,7 @@ namespace WhisperOnTheRails.PlayerEditor
             return pip;
         }
 
-        private static ParticleSystem BuildDust(Transform parent)
+        internal static ParticleSystem BuildDust(Transform parent)
         {
             var go = new GameObject("Dust");
             go.transform.SetParent(parent, false);
@@ -564,11 +596,12 @@ namespace WhisperOnTheRails.PlayerEditor
             fade.color = gradient;
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             renderer.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(LitMaterial);
-            renderer.sortingOrder = 29500;
+            renderer.sortingLayerName = "Overlay";
+            renderer.sortingOrder = 40;
             return ps;
         }
 
-        private static void BuildHud(PipNoise noise, AcornThrower thrower)
+        internal static void BuildHud(PipNoise noise, AcornThrower thrower)
         {
             var canvasGo = new GameObject("ProtoHud");
             var canvas = canvasGo.AddComponent<Canvas>();
@@ -611,7 +644,7 @@ namespace WhisperOnTheRails.PlayerEditor
             hints.pivot = new Vector2(0.5f, 0f);
             hints.gameObject.AddComponent<Image>().color = new Color(0.12f, 0.1f, 0.17f, 0.8f);
             var hintText = UiRect("Text", hints, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1360f, 50f)).gameObject.AddComponent<TextMeshProUGUI>();
-            hintText.text = "WASD move   Shift run   C sneak   Space dash   F whisper   Q throw acorn";
+            hintText.text = "WASD move   Shift run   C sneak   Space dash   F whisper   Q throw acorn   E deliver";
             hintText.fontSize = 26;
             hintText.alignment = TextAlignmentOptions.Center;
 
@@ -623,7 +656,7 @@ namespace WhisperOnTheRails.PlayerEditor
             Set(hud, "acornText", acornText);
         }
 
-        private static RectTransform UiRect(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
+        internal static RectTransform UiRect(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
         {
             var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             rect.SetParent(parent, false);
@@ -637,9 +670,9 @@ namespace WhisperOnTheRails.PlayerEditor
 
         // ---------- world helpers ----------
 
-        private static float PathY(float x) => 3f * Mathf.Sin(x / 6f);
+        internal static float PathY(float x) => 3f * Mathf.Sin(x / 6f);
 
-        private static void BuildBorder(Transform world)
+        internal static void BuildBorder(Transform world)
         {
             var border = new GameObject("Border").transform;
             border.SetParent(world, false);
@@ -660,20 +693,32 @@ namespace WhisperOnTheRails.PlayerEditor
             }
         }
 
-        private static void Wall(Transform parent, Vector2 position, Vector2 size)
+        internal static void Wall(Transform parent, Vector2 position, Vector2 size)
         {
             var wall = new GameObject("Wall");
             wall.transform.SetParent(parent, false);
             wall.transform.position = position;
+            wall.layer = LayerMask.NameToLayer("Obstacle");
             wall.AddComponent<BoxCollider2D>().size = size;
         }
 
-        private static bool FindSpot(System.Random random, List<Vector2> taken, float spacing, float pathClearance, out Vector2 spot)
+        // Areas kept free of trees and rocks (stations, NPC routes). Set by PipLevelSetup.
+        internal static readonly List<Vector4> ClearZones = new List<Vector4>(); // x, y, radius, unused
+
+        internal static bool InClearZone(Vector2 p)
+        {
+            foreach (Vector4 zone in ClearZones)
+                if ((p - new Vector2(zone.x, zone.y)).sqrMagnitude < zone.z * zone.z)
+                    return true;
+            return false;
+        }
+
+        internal static bool FindSpot(System.Random random, List<Vector2> taken, float spacing, float pathClearance, out Vector2 spot)
         {
             for (int attempt = 0; attempt < 60; attempt++)
             {
                 var p = new Vector2(RandomRange(random, -MapWidth / 2f + 3f, MapWidth / 2f - 3f), RandomRange(random, -MapHeight / 2f + 3f, MapHeight / 2f - 3f));
-                if (p.magnitude < 4f)
+                if (p.magnitude < 4f || InClearZone(p))
                     continue;
                 if (pathClearance > 0f && Mathf.Abs(p.y - PathY(p.x)) < pathClearance)
                     continue;
@@ -696,7 +741,7 @@ namespace WhisperOnTheRails.PlayerEditor
             return false;
         }
 
-        private static void PlaceSurface(Transform world, string name, string sprite, float multiplier, string[] clips,
+        internal static void PlaceSurface(Transform world, string name, string sprite, float multiplier, string[] clips,
             System.Random random, List<Vector2> taken, bool onPath)
         {
             Vector2 p;
@@ -722,17 +767,20 @@ namespace WhisperOnTheRails.PlayerEditor
             SetArray(surface, "footsteps", clipObjects);
         }
 
-        private static GameObject Obstacle(Transform parent, string name, string sprite, Vector2 position)
+        internal static GameObject Obstacle(Transform parent, string name, string sprite, Vector2 position)
         {
             var renderer = Child(parent.gameObject, name, LoadSprite(sprite), position);
+            renderer.sortingLayerName = "Characters";
+            renderer.gameObject.layer = LayerMask.NameToLayer("Obstacle");
             var sort = renderer.gameObject.AddComponent<SortByY>();
             Set(sort, "isStatic", true);
             return renderer.gameObject;
         }
 
-        private static void Pushable(Transform parent, string name, string sprite, Vector2 position, Vector2 size, float mass)
+        internal static void Pushable(Transform parent, string name, string sprite, Vector2 position, Vector2 size, float mass)
         {
             var renderer = Child(parent.gameObject, name, LoadSprite(sprite), position);
+            renderer.sortingLayerName = "Characters";
             renderer.gameObject.AddComponent<SortByY>();
             var body = renderer.gameObject.AddComponent<Rigidbody2D>();
             body.gravityScale = 0f;
@@ -747,7 +795,7 @@ namespace WhisperOnTheRails.PlayerEditor
 
         // ---------- small utilities ----------
 
-        private static SpriteRenderer Child(GameObject parent, string name, Sprite sprite, Vector3 position)
+        internal static SpriteRenderer Child(GameObject parent, string name, Sprite sprite, Vector3 position)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent.transform, false);
@@ -757,7 +805,7 @@ namespace WhisperOnTheRails.PlayerEditor
             return renderer;
         }
 
-        private static AudioSource AddAudio(GameObject go, AudioMixerGroup group)
+        internal static AudioSource AddAudio(GameObject go, AudioMixerGroup group)
         {
             var audio = go.AddComponent<AudioSource>();
             audio.playOnAwake = false;
@@ -766,18 +814,18 @@ namespace WhisperOnTheRails.PlayerEditor
             return audio;
         }
 
-        private static Sprite LoadSprite(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(ProtoSprites + "/" + name + ".png");
-        private static AudioClip Clip(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>(ClipFolder + "/" + name + ".wav");
-        private static float RandomRange(System.Random random, float min, float max) => min + (float)random.NextDouble() * (max - min);
+        internal static Sprite LoadSprite(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(ProtoSprites + "/" + name + ".png");
+        internal static AudioClip Clip(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>(ClipFolder + "/" + name + ".wav");
+        internal static float RandomRange(System.Random random, float min, float max) => min + (float)random.NextDouble() * (max - min);
 
-        private static GameObject SavePrefab(GameObject root, string path)
+        internal static GameObject SavePrefab(GameObject root, string path)
         {
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
             return prefab;
         }
 
-        private static void EnsureFolder(string path)
+        internal static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path))
                 return;
@@ -786,7 +834,7 @@ namespace WhisperOnTheRails.PlayerEditor
             AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
         }
 
-        private static void Set(Object target, string field, object value)
+        internal static void Set(Object target, string field, object value)
         {
             var so = new SerializedObject(target);
             SerializedProperty property = so.FindProperty(field);
@@ -807,7 +855,7 @@ namespace WhisperOnTheRails.PlayerEditor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void SetArray(Object target, string field, Object[] values)
+        internal static void SetArray(Object target, string field, Object[] values)
         {
             var so = new SerializedObject(target);
             SerializedProperty property = so.FindProperty(field);
