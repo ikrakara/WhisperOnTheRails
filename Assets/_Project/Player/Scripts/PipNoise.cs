@@ -55,8 +55,24 @@ namespace WhisperOnTheRails.Player
             input = GetComponent<PipInput>();
         }
 
-        private void OnEnable() => motor.Dashed += OnDashed;
-        private void OnDisable() => motor.Dashed -= OnDashed;
+        private void OnEnable()
+        {
+            motor.Dashed += OnDashed;
+            motor.Landed += OnLanded;
+        }
+
+        private void OnDisable()
+        {
+            motor.Dashed -= OnDashed;
+            motor.Landed -= OnLanded;
+        }
+
+        private void OnLanded()
+        {
+            GroundSurface surface = CurrentSurface;
+            float radius = motor.Data.walkNoise * (surface != null ? surface.NoiseMultiplier : 1f);
+            Emit(radius, NoiseKind.Footstep);
+        }
 
         private void Update()
         {

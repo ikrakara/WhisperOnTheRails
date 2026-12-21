@@ -26,6 +26,15 @@ namespace WhisperOnTheRails.Player
         [Tooltip("A dash pressed this long before it is allowed is remembered (input buffer).")]
         public float dashBufferTime = 0.15f;
 
+        [Header("Hop (jump over water)")]
+        public float hopDuration = 0.45f;
+        public float hopHeight = 0.5f;
+        public float hopCooldown = 0.1f;
+        [Tooltip("A hop pressed this long before landing is remembered (jump buffering).")]
+        public float hopBufferTime = 0.15f;
+        [Tooltip("After stepping off solid ground, Pip can still hop for this long (coyote time).")]
+        public float coyoteTime = 0.12f;
+
         [Header("Bump (hitting a tree or rock)")]
         [Tooltip("Hits slower than this only stop Pip; faster hits bounce him back.")]
         public float bumpMinSpeed = 4f;

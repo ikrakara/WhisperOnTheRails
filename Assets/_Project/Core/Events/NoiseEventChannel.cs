@@ -12,7 +12,8 @@ namespace WhisperOnTheRails.Core
         Dash,
         Whisper,
         AcornLand,
-        Bush
+        Bush,
+        OwlAlarm
     }
 
     // One noise in the world: where it happened, how far it can be heard and what made it.
