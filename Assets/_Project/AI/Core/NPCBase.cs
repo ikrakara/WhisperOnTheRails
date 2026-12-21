@@ -164,8 +164,12 @@ namespace WhisperOnTheRails.AI
         public void SetMoving(bool moving) => SetMovingAnimation(moving);
         public void SetHiddenState(bool hidden) => SetHidden(hidden);
 
+        // True while the NPC hides behind cover (read by SpriteFrameAnimator).
+        public bool IsHiddenNow { get; private set; }
+
         protected void SetHidden(bool hidden)
         {
+            IsHiddenNow = hidden;
             if (animator != null)
                 animator.SetBool("IsHidden", hidden);
 
