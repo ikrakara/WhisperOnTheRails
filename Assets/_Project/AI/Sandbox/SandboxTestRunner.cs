@@ -84,6 +84,8 @@ namespace WhisperOnTheRails.AI
             yield return WaitForState(hazel, "EnemyChaseState", 3f, "Hazel chases a visible player");
             yield return WaitForState(hazel, "EnemyAttackState", 6f, "Hazel starts the attack windup next to the player");
             yield return WaitForState(hazel, "EnemyFleeState", 2f, "Hazel flees after the attack");
+            Report(hazel.CarryingLetter && hazel.HomeBurrow != null && hazel.HomeBurrow.StoredLetters == 1,
+                "Hazel steals a letter with a landed bite", "letters " + (hazel.HomeBurrow != null ? hazel.HomeBurrow.StoredLetters : -1), "1");
 
             PlaceTrain(parkPosition, 0f);
             yield return WaitForPatrol(15f);
@@ -91,6 +93,15 @@ namespace WhisperOnTheRails.AI
             if (onHorn != null)
                 onHorn.Raise();
             yield return WaitForState(hazel, "EnemyFleeState", 1f, "Hazel flees on the horn");
+
+            // The player touches the burrow and gets the stolen letter back.
+            if (hazel.HomeBurrow != null)
+            {
+                PlaceTrain(hazel.HomeBurrow.transform.position, 0f);
+                yield return new WaitForSeconds(0.3f);
+                Report(hazel.HomeBurrow.StoredLetters == 0, "Player takes the letter back at the burrow",
+                    "letters " + hazel.HomeBurrow.StoredLetters, "0");
+            }
 
             // --- Owl ---
             if (owl != null)

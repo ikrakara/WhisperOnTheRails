@@ -12,6 +12,10 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private FleePointSet fleePointSet;
         [SerializeField] private VoidEventChannel onHorn;
         [SerializeField] private VoidEventChannel onNpcAttackStarted;
+        [SerializeField, Tooltip("Raised when a bite lands and Hazel takes a letter.")]
+        private VoidEventChannel onLetterStolen;
+        [SerializeField, Tooltip("Letter shown over Hazel's head while she carries a stolen letter.")]
+        private SpriteRenderer letterIcon;
 
         private EnemyPatrolState patrolState;
         private EnemyChaseState chaseState;
@@ -28,6 +32,7 @@ namespace WhisperOnTheRails.AI
         private bool noiseRequested;
         private float noiseRequestTime = -100f;
         private Vector2 noisePosition;
+        private bool carryingLetter;
 
         public NPCData Data => data;
         public int WaypointIndex => waypointIndex;
@@ -48,6 +53,8 @@ namespace WhisperOnTheRails.AI
         public bool HasNoiseToInvestigate =>
             noiseRequested && data != null && Time.time - noiseRequestTime <= data.noiseRequestLifetime;
         public Vector2 NoisePosition => noisePosition;
+        public bool CarryingLetter => carryingLetter;
+        public Burrow HomeBurrow => burrow;
 
         public Transform CurrentWaypoint =>
             patrolWaypoints != null && patrolWaypoints.Length > 0
@@ -121,6 +128,7 @@ namespace WhisperOnTheRails.AI
                 }
             }
 
+            ShowLetter(false);
             ChangeState(hornRequested ? fleeState : patrolState);
         }
 
@@ -167,18 +175,18 @@ namespace WhisperOnTheRails.AI
             if (Train == null || data == null || grid == null || !grid.IsBuilt)
                 return false;
 
-            return FindWalkableNear(Train.Position, out target);
+            return FindWalkableNear(Train.Position, data.chaseSearchRings, out target);
         }
 
         // Closest walkable cell (to Hazel) around a point, searched ring by ring.
-        public bool FindWalkableNear(Vector2 point, out Vector3 target)
+        public bool FindWalkableNear(Vector2 point, int rings, out Vector3 target)
         {
             target = Vector3.zero;
             if (data == null || grid == null || !grid.IsBuilt)
                 return false;
 
             Vector3Int trainCell = grid.WorldToCell(point);
-            for (int ring = 0; ring <= data.chaseSearchRings; ring++)
+            for (int ring = 0; ring <= rings; ring++)
             {
                 float bestDistSqr = float.MaxValue;
                 bool found = false;
@@ -229,18 +237,46 @@ namespace WhisperOnTheRails.AI
                 onNpcAttackStarted.Raise();
         }
 
-        public void TryDamageTrain()
+        // Returns true when the bite lands (player in range, not airborne or invulnerable).
+        public bool TryDamageTrain()
         {
             TrainRuntimeState train = Train;
             if (train == null || data == null || train.IsAirborne || train.IsInvulnerable)
-                return;
+                return false;
 
             if (Vector2.Distance(transform.position, train.Position) > data.attackRange)
-                return;
+                return false;
 
             IDamageable damageable = train.Damageable;
             if ((damageable as UnityEngine.Object) != null)
                 damageable.TakeDamage(data.damage);
+            return true;
+        }
+
+        // A landed bite takes one letter: it goes into the burrow at once (so the player can get it back
+        // there), and Hazel shows it over her head until she reaches the burrow.
+        public void StealLetter()
+        {
+            if (burrow == null)
+                return;
+
+            burrow.StoreLetter();
+            carryingLetter = true;
+            ShowLetter(true);
+            if (onLetterStolen != null)
+                onLetterStolen.Raise();
+        }
+
+        public void DropLetterAtBurrow()
+        {
+            carryingLetter = false;
+            ShowLetter(false);
+        }
+
+        private void ShowLetter(bool show)
+        {
+            if (letterIcon != null)
+                letterIcon.enabled = show;
         }
 
         public void SetAttackCooldown()
