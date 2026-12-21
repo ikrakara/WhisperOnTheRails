@@ -13,7 +13,8 @@ namespace WhisperOnTheRails.DebugTools
     // - Imports the 16x16 icons in UI/Icons (PPU 16, Point, no compression).
     // - Builds ControlsCard.prefab: one row per action = icon + keyboard key + gamepad button + short word.
     // - L1: a ControlHints strip (bottom of the screen: icon + key per action); it fades out after the first delivery.
-    // - L1, L2: the Pause box shows the ControlsCard instead of the old text list (keyboard and gamepad layouts).
+    // - L1, L2: the Pause box shows the ControlsCard instead of the old text list (keyboard and gamepad layouts);
+    //   the canvas scales with screen height so the Pause box fits on any aspect ratio.
     // Safe to run again: the prefab is rebuilt in place (GUID kept), existing instances are reused.
     public static class ControlsCardSetup
     {
@@ -24,7 +25,7 @@ namespace WhisperOnTheRails.DebugTools
         private const string HintsName = "ControlHints";
 
         private const float CardWidth = 640f;
-        private const float RowHeight = 52f;
+        private const float RowHeight = 48f;
         private const float Padding = 16f;
 
         private static readonly Color Ink = new Color(0.18f, 0.16f, 0.15f);        // #2F2A26
@@ -177,6 +178,14 @@ namespace WhisperOnTheRails.DebugTools
                 return;
             }
 
+            // Scale the UI by screen height, so the Pause box always fits vertically
+            // (on screens wider than 16:9 or a short Game view it used to run off the top and bottom).
+            CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+            if (scaler != null)
+            {
+                scaler.matchWidthOrHeight = 1f;
+            }
+
             if (addHints)
             {
                 AddHints(canvas.transform);
@@ -185,20 +194,20 @@ namespace WhisperOnTheRails.DebugTools
             Transform box = canvas.transform.Find("Panels/PausePanel/Box");
             if (box != null)
             {
-                // Taller box: title, controls card, volume settings, three buttons.
-                Size(box, Vector2.zero, new Vector2(760f, 1040f));
-                Move(box, "Title", 460f);
+                // Box: title, controls card, volume settings, three buttons. 1000 of the 1080 reference height.
+                Size(box, Vector2.zero, new Vector2(760f, 1000f));
+                Move(box, "Title", 445f);
                 Transform body = box.Find("Body");
                 if (body != null)
                 {
                     body.gameObject.SetActive(false);   // replaced by the card (keyboard and gamepad)
                 }
                 GameObject card = Instance(box, cardPrefab, CardName);
-                Size(card.transform, new Vector2(0f, 230f), card.GetComponent<RectTransform>().sizeDelta);
+                Size(card.transform, new Vector2(0f, 215f), card.GetComponent<RectTransform>().sizeDelta);
                 Move(box, "SettingsPanel", -60f);
-                Move(box, "ResumeButton", -220f);
-                Move(box, "RestartButton", -320f);
-                Move(box, "MainMenuButton", -420f);
+                Move(box, "ResumeButton", -200f);
+                Move(box, "RestartButton", -300f);
+                Move(box, "MainMenuButton", -400f);
             }
             else
             {
@@ -212,7 +221,7 @@ namespace WhisperOnTheRails.DebugTools
         // In-game prompts: one strip at the bottom of the screen (below the rail loop, so no rail or station is covered).
         // Each item = action icon + key cap (keyboard); the gamepad layout is in the Pause card.
         // The strip is a scene object (it carries ControlHints), so no prefab instance gets an override.
-        private const float ItemWidth = 205f;
+        private const float ItemWidth = 190f;
         private const float StripHeight = 64f;
 
         private static void AddHints(Transform canvas)
