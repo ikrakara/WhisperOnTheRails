@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.AI
 {
-    // Plays windup before applying damage and flees to the burrow after attack completes.
+    // Plays windup, bites (a landed bite also steals a letter) and flees to the burrow.
     public sealed class EnemyAttackState : IState
     {
         private readonly EnemyNPC npc;
@@ -38,7 +38,8 @@ namespace WhisperOnTheRails.AI
             if (Time.time - windupStartTime < npc.Data.attackWindup)
                 return;
 
-            npc.TryDamageTrain();
+            if (npc.TryDamageTrain())
+                npc.StealLetter();
             npc.SetAttackCooldown();
             strikeEvaluated = true;
 
