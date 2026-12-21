@@ -15,6 +15,8 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private TrainRuntimeState train;
         [SerializeField] private VoidEventChannel onHorn;
         [SerializeField] private float trainSpeed = 4f;
+        [SerializeField, Tooltip("Far outside the map: no NPC can see or hear the train here")]
+        private Vector3 parkPosition = new Vector3(0f, -200f, 0f);
 
         private Rigidbody2D trainBody;
         private int passed;
@@ -53,18 +55,22 @@ namespace WhisperOnTheRails.AI
             Debug.Log("[TEST] ===== Sandbox AI checks started =====");
 
             // 1. Mino hides from a fast train it can see.
-            PlaceTrain(mino.transform.position + Vector3.left * 3f, trainSpeed);
+            PlaceTrain(ClearSpotNear(mino, 3f), trainSpeed);
             yield return WaitForState(mino, "ShyHideState", 3f, "Mino hides from a fast visible train");
 
             // 2. Mino comes to the ApproachPoint when the train stops at its station.
-            PlaceTrain(mino.transform.position + Vector3.left * 12f, 0f);
+            PlaceTrain(parkPosition, 0f);
             yield return new WaitForSeconds(5f);
             train.SetCurrentStation(mino.Station);
             yield return WaitForState(mino, "ShyApproachState", 6f, "Mino approaches when the train stops at its station");
             train.SetCurrentStation(null);
 
+            // Hazel may have reacted to the train during the Mino checks; start her checks from Patrol.
+            PlaceTrain(parkPosition, 0f);
+            yield return WaitForPatrol(15f);
+
             // 3. Hazel chases the train when it sees it.
-            PlaceTrain(hazel.transform.position + Vector3.left * 3f, 0f);
+            PlaceTrain(ClearSpotNear(hazel, 3f), 0f);
             yield return WaitForState(hazel, "EnemyChaseState", 3f, "Hazel chases a visible train");
 
             // 4. Hazel winds up an attack next to the train, then flees to its burrow.
@@ -73,10 +79,8 @@ namespace WhisperOnTheRails.AI
 
             // 5. The horn sends Hazel to a FleePoint. First wait until the burrow flee is over,
             // so the check proves the horn caused the new flee.
-            PlaceTrain(hazel.transform.position + Vector3.left * 12f, 0f);
-            float end = Time.time + 15f;
-            while (Time.time < end && hazel.StateName == "EnemyFleeState")
-                yield return null;
+            PlaceTrain(parkPosition, 0f);
+            yield return WaitForPatrol(15f);
             train.SetHornActive(true);
             if (onHorn != null)
                 onHorn.Raise();
@@ -95,6 +99,30 @@ namespace WhisperOnTheRails.AI
             train.transform.position = position;
             Physics2D.SyncTransforms();
             train.SetSpeed(speed);
+        }
+
+        // Finds a walkable cell 3 cells away with no obstacle in between, so the NPC can really see the train.
+        // (Hazel may stand next to a mushroom at her burrow; a fixed "left" offset could hide the train.)
+        private static Vector3 ClearSpotNear(NPCBase npc, float distance)
+        {
+            Vector3[] directions = { Vector3.left, Vector3.right, Vector3.up, Vector3.down };
+            int obstacleMask = LayerMask.GetMask("Obstacle");
+            foreach (Vector3 direction in directions)
+            {
+                Vector3 spot = npc.transform.position + direction * distance;
+                Vector3Int cell = npc.Grid.WorldToCell(spot);
+                if (npc.Grid.IsWalkable(cell) && !Physics2D.Linecast(npc.transform.position, spot, obstacleMask))
+                    return npc.Grid.CellToWorld(cell);
+            }
+            return npc.transform.position + Vector3.left * distance;
+        }
+
+        // Waits until Hazel is back on patrol, so each Hazel check starts from the same state.
+        private IEnumerator WaitForPatrol(float timeout)
+        {
+            float end = Time.time + timeout;
+            while (Time.time < end && hazel.StateName != "EnemyPatrolState")
+                yield return null;
         }
 
         private IEnumerator WaitForState(INpcDebugSource npc, string state, float timeout, string check)
