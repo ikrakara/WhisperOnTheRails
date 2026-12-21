@@ -1,0 +1,112 @@
+using System;
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace WhisperOnTheRails.Player
+{
+    // The story at the start of a level as a few illustrated pop-up cards.
+    // The game waits (time scale 0) until the last card is closed.
+    [RequireComponent(typeof(CanvasGroup))]
+    public sealed class IntroCards : MonoBehaviour
+    {
+        [Serializable]
+        public struct Page
+        {
+            public string title;
+            [TextArea] public string body;
+            public Sprite left;
+            public Sprite right;
+        }
+
+        [SerializeField] private Page[] pages;
+        [SerializeField] private RectTransform card;
+        [SerializeField] private TMP_Text title;
+        [SerializeField] private TMP_Text body;
+        [SerializeField] private TMP_Text footer;
+        [SerializeField] private Image leftImage;
+        [SerializeField] private Image rightImage;
+        [SerializeField] private AudioSource audioSource;
+        [SerializeField] private AudioClip pageSound;
+        [SerializeField] private float popTime = 0.28f;
+
+        private CanvasGroup group;
+
+        private IEnumerator Start()
+        {
+            group = GetComponent<CanvasGroup>();
+            group.alpha = 1f;
+            yield return null; // let the game state start first, then hold time
+            Time.timeScale = 0f;
+
+            for (int i = 0; i < pages.Length; i++)
+            {
+                Show(i);
+                yield return Pop();
+                float shown = 0f;
+                while (shown < 0.35f || !NextPressed())
+                {
+                    shown += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+                if (audioSource != null && pageSound != null)
+                    audioSource.PlayOneShot(pageSound);
+            }
+
+            Time.timeScale = 1f;
+            for (float t = 0f; t < 0.3f; t += Time.unscaledDeltaTime)
+            {
+                group.alpha = 1f - t / 0.3f;
+                yield return null;
+            }
+            gameObject.SetActive(false);
+        }
+
+        private void Show(int i)
+        {
+            Page page = pages[i];
+            title.text = page.title;
+            body.text = page.body;
+            footer.text = (i + 1) + " / " + pages.Length + "      " +
+                (i == pages.Length - 1 ? "Press SPACE to start!" : "Press SPACE");
+            SetImage(leftImage, page.left);
+            SetImage(rightImage, page.right);
+        }
+
+        private static void SetImage(Image image, Sprite sprite)
+        {
+            if (image == null)
+                return;
+            image.gameObject.SetActive(sprite != null);
+            image.sprite = sprite;
+            if (sprite != null)
+                image.preserveAspect = true;
+        }
+
+        // Scale from small to a little too big and back: a "pop".
+        private IEnumerator Pop()
+        {
+            for (float t = 0f; t < popTime; t += Time.unscaledDeltaTime)
+            {
+                float k = t / popTime;
+                float s = k < 0.7f ? Mathf.Lerp(0.6f, 1.06f, k / 0.7f) : Mathf.Lerp(1.06f, 1f, (k - 0.7f) / 0.3f);
+                card.localScale = Vector3.one * s;
+                yield return null;
+            }
+            card.localScale = Vector3.one;
+        }
+
+        private static bool NextPressed()
+        {
+            Keyboard k = Keyboard.current;
+            if (k != null && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame))
+                return true;
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+                return true;
+            Gamepad pad = Gamepad.current;
+            return pad != null && (pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame);
+        }
+    }
+}

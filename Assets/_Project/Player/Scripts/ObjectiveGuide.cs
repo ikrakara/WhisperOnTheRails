@@ -45,8 +45,8 @@ namespace WhisperOnTheRails.Player
                 target = train;
             if (objectiveText != null)
                 objectiveText.text = !allDone
-                    ? "Invitations " + delivered + "/" + stations.Length + "   Follow the arrow, stand still at the mailbox and whisper (F)"
-                    : "All invitations delivered!   Hurry back to the train!";
+                    ? "Follow the arrow to the next mailbox, then press E"
+                    : "All invitations delivered! Hurry back to the train!";
 
             UpdateArrow(target);
         }

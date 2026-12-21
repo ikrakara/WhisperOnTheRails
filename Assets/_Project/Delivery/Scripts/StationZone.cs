@@ -122,6 +122,34 @@ namespace WhisperOnTheRails.Delivery
             }
         }
 
+        // Used by Pip's MailDrop helper: delivers if this train (Pip) is stopped here and the recipient
+        // has arrived. Does not depend on trigger enter/exit, so it also works with several colliders.
+        public bool TryDeliverFor(TrainRuntimeState train)
+        {
+            if (train == null || station == null || station.IsDelivered || !train.IsStopped)
+            {
+                return false;
+            }
+            IStationRecipient recipient = station.Recipient;
+            if (recipient == null || !recipient.IsAtStation)
+            {
+                return false;
+            }
+            Deliver();
+            return true;
+        }
+
+        // Pip's MailDrop: gives the invitation right away (the recipient walks over afterwards).
+        public bool DeliverNow()
+        {
+            if (station == null || station.IsDelivered)
+            {
+                return false;
+            }
+            Deliver();
+            return true;
+        }
+
         private void Deliver()
         {
             station.MarkDelivered();
