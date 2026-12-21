@@ -97,6 +97,12 @@ namespace WhisperOnTheRails.Core
             LoadScene(SceneManager.GetActiveScene().name);
         }
 
+        // Victory panel: start the whole game again from the first level (Restart reloads only the current level).
+        public void PlayAgain()
+        {
+            LoadScene(level != null && !string.IsNullOrEmpty(level.firstSceneName) ? level.firstSceneName : "L1");
+        }
+
         public void LoadNextLevel()
         {
             if (level != null && !string.IsNullOrEmpty(level.nextSceneName))

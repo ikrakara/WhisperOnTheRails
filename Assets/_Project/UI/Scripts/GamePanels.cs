@@ -49,7 +49,7 @@ namespace WhisperOnTheRails.UI
             Bind(levelCompleteContinue, gameState.LoadNextLevel);
             Bind(levelCompleteRestart, gameState.Restart);
             Bind(levelCompleteMainMenu, gameState.LoadMainMenu);
-            Bind(victoryRestart, gameState.Restart);
+            Bind(victoryRestart, gameState.PlayAgain);   // "Play Again" starts from the first level
             Bind(victoryMainMenu, gameState.LoadMainMenu);
             Bind(gameOverRestart, gameState.Restart);
             Bind(gameOverMainMenu, gameState.LoadMainMenu);
