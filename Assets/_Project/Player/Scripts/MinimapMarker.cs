@@ -11,6 +11,10 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private SpriteRenderer icon;
         [SerializeField] private bool pulse;
 
+        private Vector3 baseScale;
+
+        private void Awake() => baseScale = transform.localScale;
+
         private void LateUpdate()
         {
             if (target != null)
@@ -19,7 +23,7 @@ namespace WhisperOnTheRails.Player
             {
                 icon.enabled = station == null || !station.IsDelivered;
                 if (pulse)
-                    transform.localScale = Vector3.one * (1f + Mathf.Sin(Time.time * 5f) * 0.15f);
+                    transform.localScale = baseScale * (1f + Mathf.Sin(Time.time * 5f) * 0.15f);
             }
         }
     }

@@ -1,0 +1,77 @@
+using System.Collections;
+using UnityEngine;
+
+namespace WhisperOnTheRails.Player
+{
+    // Opening shot: the mail train rolls into the station, whistles, and Pip hops off onto the platform.
+    // So the player sees where the game ends: back on this train before midnight.
+    public sealed class TrainArrival : MonoBehaviour
+    {
+        [SerializeField] private Transform train;
+        [SerializeField] private Transform door;
+        [SerializeField] private GameObject pip;
+        [SerializeField] private AudioSource audioSource;
+        [SerializeField] private AudioClip whistle;
+        [SerializeField] private ParticleSystem steam;
+        [SerializeField] private float rollDistance = 14f;
+        [SerializeField] private float rollTime = 2.4f;
+        [SerializeField] private float hopTime = 0.45f;
+
+        private IEnumerator Start()
+        {
+            if (train == null || pip == null)
+                yield break;
+
+            var motor = pip.GetComponent<PipMotor>();
+            var input = pip.GetComponent<PipInput>();
+            var body = pip.GetComponent<Rigidbody2D>();
+            SpriteRenderer[] sprites = pip.GetComponentsInChildren<SpriteRenderer>();
+            Vector3 pipEnd = pip.transform.position;
+            Vector3 trainEnd = train.position;
+
+            SetControl(motor, input, body, false);
+            foreach (SpriteRenderer s in sprites)
+                s.enabled = false;
+            train.position = trainEnd - new Vector3(rollDistance, 0f, 0f);
+            if (steam != null)
+                steam.Play();
+
+            // Waits for the intro cards: they stop time, this uses scaled time.
+            for (float t = 0f; t < rollTime; t += Time.deltaTime)
+            {
+                float k = 1f - Mathf.Pow(1f - t / rollTime, 3f); // ease out: the train brakes
+                train.position = Vector3.Lerp(trainEnd - new Vector3(rollDistance, 0f, 0f), trainEnd, k);
+                yield return null;
+            }
+            train.position = trainEnd;
+            if (audioSource != null && whistle != null)
+                audioSource.PlayOneShot(whistle);
+            yield return new WaitForSeconds(0.4f);
+
+            Vector3 pipStart = door != null ? door.position : pipEnd;
+            foreach (SpriteRenderer s in sprites)
+                s.enabled = true;
+            for (float t = 0f; t < hopTime; t += Time.deltaTime)
+            {
+                float k = t / hopTime;
+                pip.transform.position = Vector3.Lerp(pipStart, pipEnd, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.6f;
+                yield return null;
+            }
+            pip.transform.position = pipEnd;
+            SetControl(motor, input, body, true);
+        }
+
+        private static void SetControl(PipMotor motor, PipInput input, Rigidbody2D body, bool on)
+        {
+            if (motor != null)
+                motor.enabled = on;
+            if (input != null)
+                input.enabled = on;
+            if (body != null)
+            {
+                body.linearVelocity = Vector2.zero;
+                body.simulated = on;
+            }
+        }
+    }
+}

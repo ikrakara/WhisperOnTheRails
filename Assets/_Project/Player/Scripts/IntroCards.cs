@@ -19,6 +19,7 @@ namespace WhisperOnTheRails.Player
             [TextArea] public string body;
             public Sprite left;
             public Sprite right;
+            public Sprite middle;
         }
 
         [SerializeField] private Page[] pages;
@@ -28,6 +29,8 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private TMP_Text footer;
         [SerializeField] private Image leftImage;
         [SerializeField] private Image rightImage;
+        [SerializeField] private Image middleImage;
+        [SerializeField, Tooltip("Word next to the SPACE key: next / start")] private TMP_Text nextLabel;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip pageSound;
         [SerializeField] private float popTime = 0.28f;
@@ -69,10 +72,17 @@ namespace WhisperOnTheRails.Player
             Page page = pages[i];
             title.text = page.title;
             body.text = page.body;
-            footer.text = (i + 1) + " / " + pages.Length + "      " +
-                (i == pages.Length - 1 ? "Press SPACE to start!" : "Press SPACE");
+            footer.text = (i + 1) + " / " + pages.Length;
+            if (nextLabel != null)
+                nextLabel.text = i == pages.Length - 1 ? "to start!" : "next";
             SetImage(leftImage, page.left);
             SetImage(rightImage, page.right);
+            SetImage(middleImage, page.middle);
+            float side = page.middle != null ? 290f : 180f;
+            if (leftImage != null)
+                leftImage.rectTransform.anchoredPosition = new Vector2(-side, leftImage.rectTransform.anchoredPosition.y);
+            if (rightImage != null)
+                rightImage.rectTransform.anchoredPosition = new Vector2(side, rightImage.rectTransform.anchoredPosition.y);
         }
 
         private static void SetImage(Image image, Sprite sprite)

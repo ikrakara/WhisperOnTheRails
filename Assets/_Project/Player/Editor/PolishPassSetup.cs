@@ -16,7 +16,7 @@ namespace WhisperOnTheRails.PlayerEditor
     {
         private const string Sprites = "Assets/_Project/Proto/Sprites/";
         private static readonly string[] NewSprites =
-            { "panel_parchment", "panel_dark", "envelope_empty", "envelope_full", "ear", "train_icon", "moon", "keycap", "track_strip", "wave", "map_dot" };
+            { "panel_parchment", "panel_dark", "envelope_empty", "envelope_full", "ear", "train_icon", "moon", "keycap", "track_strip", "wave", "map_dot", "arrow_keys" };
 
         private static readonly Color Ink = new Color(0.25f, 0.17f, 0.12f);
 
@@ -58,7 +58,8 @@ namespace WhisperOnTheRails.PlayerEditor
                         t.gameObject.SetActive(false);
 
             BuildTopBar(hud, game, onDelivery, onTick, sfx);
-            BuildWaves(pip);
+            BuildEar(hud, pip.GetComponent<PipNoise>());
+            RemoveWaves(pip);
             BuildMinimap(hud, pip);
             GuardHouseWithHazel();
             BuildPrompt(hud, pip);
@@ -113,8 +114,6 @@ namespace WhisperOnTheRails.PlayerEditor
 
             TMP_Text banner = Label("Banner", hud, new Vector2(0.5f, 0.66f), Vector2.zero, new Vector2(1400f, 110f), 60, new Color(1f, 0.85f, 0.35f));
             banner.fontStyle = FontStyles.Bold;
-            banner.outlineWidth = 0.25f;
-            banner.outlineColor = new Color32(40, 20, 30, 255);
             banner.gameObject.SetActive(false);
             PipPrototypeSetup.Set(top, "banner", banner);
             foreach (Light2D light in Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None))
@@ -122,23 +121,45 @@ namespace WhisperOnTheRails.PlayerEditor
                     PipPrototypeSetup.Set(top, "globalLight", light);
         }
 
+        // Noise meter: ear icon, five rising bars (like a volume icon) and one word.
         private static void BuildEar(Transform hud, PipNoise noise)
         {
-            RectTransform panel = Panel("EarPanel", hud, "panel_dark", new Vector2(1f, 1f), new Vector2(-30f, -20f), new Vector2(360f, 96f));
-            RectTransform ear = Box("Ear", panel, new Vector2(0f, 0.5f), new Vector2(50f, 0f), new Vector2(52f, 60f));
+            RectTransform panel = Panel("EarPanel", hud, "panel_dark", new Vector2(1f, 1f), new Vector2(-24f, -20f), new Vector2(330f, 128f));
+            RectTransform ear = Box("Ear", panel, new Vector2(0f, 0.5f), new Vector2(48f, 14f), new Vector2(50f, 58f));
             var earImage = ear.gameObject.AddComponent<Image>();
             earImage.sprite = Spr("ear");
-            TMP_Text caption = Label("Caption", panel, new Vector2(0f, 0.5f), new Vector2(225f, 18f), new Vector2(240f, 30f), 20, new Color(0.85f, 0.82f, 0.95f));
-            caption.text = "How loud is Pip?";
-            caption.alignment = TextAlignmentOptions.MidlineLeft;
-            TMP_Text label = Label("Label", panel, new Vector2(0f, 0.5f), new Vector2(225f, -14f), new Vector2(240f, 36f), 26, Color.white);
+
+            var bars = new Image[5];
+            for (int i = 0; i < 5; i++)
+            {
+                float h = 16f + i * 11f;
+                RectTransform bar = Box("Bar" + i, panel, new Vector2(0f, 0.5f), new Vector2(112f + i * 36f, -6f + h / 2f), new Vector2(26f, h));
+                bar.pivot = new Vector2(0.5f, 0.5f);
+                bars[i] = bar.gameObject.AddComponent<Image>();
+                bars[i].sprite = Spr("keycap");
+                bars[i].type = Image.Type.Sliced;
+                bars[i].pixelsPerUnitMultiplier = 4f;
+            }
+
+            TMP_Text label = Label("Label", panel, new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(310f, 30f), 24, Color.white);
             label.fontStyle = FontStyles.Bold;
-            label.alignment = TextAlignmentOptions.MidlineLeft;
 
             var meter = panel.gameObject.AddComponent<EarMeter>();
             PipPrototypeSetup.Set(meter, "noise", noise);
             PipPrototypeSetup.Set(meter, "ear", earImage);
             PipPrototypeSetup.Set(meter, "label", label);
+            PipPrototypeSetup.SetArray(meter, "bars", bars);
+        }
+
+        private static void Segment(RectTransform track, float from, float to, Color color)
+        {
+            var seg = new GameObject("Segment", typeof(RectTransform)).GetComponent<RectTransform>();
+            seg.SetParent(track, false);
+            seg.anchorMin = new Vector2(from, 0f);
+            seg.anchorMax = new Vector2(to, 1f);
+            seg.offsetMin = new Vector2(1f, 0f);
+            seg.offsetMax = new Vector2(-1f, 0f);
+            seg.gameObject.AddComponent<Image>().color = color;
         }
 
         private static void BuildPrompt(Transform hud, GameObject pip)
@@ -195,7 +216,19 @@ namespace WhisperOnTheRails.PlayerEditor
             Image left = Box("Left", card, new Vector2(0.5f, 0.5f), new Vector2(-180f, 70f), new Vector2(260f, 220f)).gameObject.AddComponent<Image>();
             Image right = Box("Right", card, new Vector2(0.5f, 0.5f), new Vector2(180f, 70f), new Vector2(260f, 220f)).gameObject.AddComponent<Image>();
             TMP_Text body = Label("Body", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -145f), new Vector2(980f, 180f), 38, Ink);
-            TMP_Text footer = Label("Footer", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -285f), new Vector2(900f, 44f), 28, new Color(0.55f, 0.2f, 0.25f));
+            Image middle = Box("Middle", card, new Vector2(0.5f, 0.5f), new Vector2(0f, 70f), new Vector2(240f, 210f)).gameObject.AddComponent<Image>();
+            TMP_Text footer = Label("Footer", card, new Vector2(0.5f, 0.5f), new Vector2(-440f, -282f), new Vector2(160f, 44f), 26, new Color(0.55f, 0.4f, 0.3f));
+            RectTransform key = Box("SpaceKey", card, new Vector2(0.5f, 0.5f), new Vector2(-40f, -280f), new Vector2(190f, 62f));
+            var keyImage = key.gameObject.AddComponent<Image>();
+            keyImage.sprite = Spr("keycap");
+            keyImage.type = Image.Type.Sliced;
+            keyImage.pixelsPerUnitMultiplier = 1.6f;
+            TMP_Text keyText = Label("Text", key, new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), new Vector2(180f, 50f), 30, new Color(0.22f, 0.14f, 0.32f));
+            keyText.text = "SPACE";
+            keyText.fontStyle = FontStyles.Bold;
+            TMP_Text nextLabel = Label("Next", card, new Vector2(0.5f, 0.5f), new Vector2(170f, -282f), new Vector2(200f, 44f), 32, new Color(0.55f, 0.2f, 0.25f));
+            nextLabel.fontStyle = FontStyles.Bold;
+            nextLabel.alignment = TextAlignmentOptions.MidlineLeft;
             footer.fontStyle = FontStyles.Bold;
 
             var cards = root.gameObject.AddComponent<IntroCards>();
@@ -205,8 +238,8 @@ namespace WhisperOnTheRails.PlayerEditor
                      "Pip is a little hedgehog postman.\nTonight is the Lantern Festival in the Whisper Woods.",
                      Art("Pip/pip_idle_1"), Spr("envelope_full")),
                 MakePage("Deliver 3 invitations",
-                     "Follow the yellow arrow to each mailbox.\nStand still and press E. The shy friend will come to you.",
-                     Spr("mailbox"), Art("Mino/mino_walk_1")),
+                     "Mino the squirrel, Grandpa Turtle and Mother Owl are waiting.\nFollow the arrow and the lanterns. At each mailbox press E.",
+                     Art("Mino/mino_walk_1"), Art("Owl/owl_awake_1"), Spr("turtle_1")),
                 MakePage("Shh... be quiet!",
                      "Hazel the fox guards the house in the north and steals letters.\nThrow an acorn (Q) far away: she runs to the sound. Then sneak past with C.",
                      Spr("ear"), Art("Hazel/hazel_walk_1")),
@@ -221,6 +254,8 @@ namespace WhisperOnTheRails.PlayerEditor
             PipPrototypeSetup.Set(cards, "footer", footer);
             PipPrototypeSetup.Set(cards, "leftImage", left);
             PipPrototypeSetup.Set(cards, "rightImage", right);
+            PipPrototypeSetup.Set(cards, "middleImage", middle);
+            PipPrototypeSetup.Set(cards, "nextLabel", nextLabel);
             PipPrototypeSetup.Set(cards, "audioSource", sfx);
             PipPrototypeSetup.Set(cards, "pageSound", PipPrototypeSetup.Clip("acorn_pickup"));
             root.SetAsLastSibling();
@@ -247,6 +282,16 @@ namespace WhisperOnTheRails.PlayerEditor
             {
                 float w = Width(k.key);
                 float slot = Slot(k.key);
+                if (k.key == "Arrows")
+                {
+                    RectTransform icon = Box("Key_Move", bar, new Vector2(0.5f, 0.5f), new Vector2(x + slot / 2f, 16f), new Vector2(84f, 57f));
+                    icon.gameObject.AddComponent<Image>().sprite = Spr("arrow_keys");
+                    TMP_Text moveWord = Label("Word_Move", bar, new Vector2(0.5f, 0.5f), new Vector2(x + slot / 2f, -33f), new Vector2(slot + gap, 30f), 22, new Color(1f, 0.9f, 0.6f));
+                    moveWord.text = "Move";
+                    moveWord.fontStyle = FontStyles.Bold;
+                    x += slot + gap;
+                    continue;
+                }
                 RectTransform cap = Box("Key_" + k.word, bar, new Vector2(0.5f, 0.5f), new Vector2(x + slot / 2f, 16f), new Vector2(w, 56f));
                 var img = cap.gameObject.AddComponent<Image>();
                 img.sprite = Spr("keycap");
@@ -264,7 +309,7 @@ namespace WhisperOnTheRails.PlayerEditor
         }
 
         private static float Width(string key) => key.Length <= 1 ? 56f : 34f + key.Length * 15f;
-        private static float Slot(string key) => Mathf.Max(Width(key), 118f);
+        private static float Slot(string key) => key == "Arrows" ? 118f : Mathf.Max(Width(key), 118f);
 
         private static void GrowStationZones()
         {
@@ -290,6 +335,13 @@ namespace WhisperOnTheRails.PlayerEditor
                 light.color = new Color(0.78f, 0.82f, 1f);
                 EditorUtility.SetDirty(light);
             }
+        }
+
+        private static void RemoveWaves(GameObject pip)
+        {
+            Transform old = pip.transform.Find("SoundWaves");
+            if (old != null)
+                Object.DestroyImmediate(old.gameObject);
         }
 
         private static void BuildWaves(GameObject pip)
@@ -373,11 +425,11 @@ namespace WhisperOnTheRails.PlayerEditor
             if (door != null)
                 Marker(markers, layer, door.transform, null, Spr("train_icon"), 3.6f, Color.white, false);
 
-            RectTransform frame = Panel("Minimap", hud, "panel_dark", new Vector2(1f, 1f), new Vector2(-24f, -20f), new Vector2(440f, 312f));
-            TMP_Text title = Label("Title", frame, new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(400f, 30f), 22, new Color(1f, 0.9f, 0.6f));
+            RectTransform frame = Panel("Minimap", hud, "panel_dark", new Vector2(0f, 0f), new Vector2(20f, 16f), new Vector2(360f, 258f));
+            TMP_Text title = Label("Title", frame, new Vector2(0.5f, 1f), new Vector2(0f, -18f), new Vector2(330f, 28f), 20, new Color(1f, 0.9f, 0.6f));
             title.text = "MAP";
             title.fontStyle = FontStyles.Bold;
-            RectTransform view = Box("View", frame, new Vector2(0.5f, 0.5f), new Vector2(0f, -14f), new Vector2(408f, 262f));
+            RectTransform view = Box("View", frame, new Vector2(0.5f, 0.5f), new Vector2(0f, -12f), new Vector2(332f, 213f));
             view.gameObject.AddComponent<RawImage>().texture = rt;
         }
 
@@ -486,8 +538,8 @@ namespace WhisperOnTheRails.PlayerEditor
             }
         }
 
-        private static IntroCards.Page MakePage(string title, string body, Sprite left, Sprite right) =>
-            new IntroCards.Page { title = title, body = body, left = left, right = right };
+        private static IntroCards.Page MakePage(string title, string body, Sprite left, Sprite right, Sprite middle = null) =>
+            new IntroCards.Page { title = title, body = body, left = left, right = right, middle = middle };
 
         private static void SetPages(IntroCards cards, IntroCards.Page[] pages)
         {
@@ -501,6 +553,7 @@ namespace WhisperOnTheRails.PlayerEditor
                 p.FindPropertyRelative("body").stringValue = pages[i].body;
                 p.FindPropertyRelative("left").objectReferenceValue = pages[i].left;
                 p.FindPropertyRelative("right").objectReferenceValue = pages[i].right;
+                p.FindPropertyRelative("middle").objectReferenceValue = pages[i].middle;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
         }

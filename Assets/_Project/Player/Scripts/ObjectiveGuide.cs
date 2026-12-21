@@ -4,8 +4,8 @@ using WhisperOnTheRails.Delivery;
 
 namespace WhisperOnTheRails.Player
 {
-    // Tells the player where to go: the objective line at the top and an arrow on the screen edge
-    // that points to the nearest station whose invitation is not delivered yet.
+    // Tells the player where to go: the objective line at the top and an arrow that points to the
+    // next station in story order (village, stream, grove), then to the train.
     public sealed class ObjectiveGuide : MonoBehaviour
     {
         [SerializeField] private Transform player;
@@ -14,6 +14,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private RectTransform arrow;
         [SerializeField] private TMP_Text objectiveText;
         [SerializeField] private float edgePadding = 70f;
+        [SerializeField, Tooltip("Who lives at each station, same order as stations")] private string[] recipientNames;
 
         private void LateUpdate()
         {
@@ -21,23 +22,15 @@ namespace WhisperOnTheRails.Player
                 return;
 
             Transform target = null;
-            float best = float.MaxValue;
-            int delivered = 0;
-            foreach (StationZone zone in stations)
+            string who = null;
+            for (int i = 0; i < stations.Length; i++)
             {
-                if (zone == null || zone.Station == null)
+                StationZone zone = stations[i];
+                if (zone == null || zone.Station == null || zone.Station.IsDelivered)
                     continue;
-                if (zone.Station.IsDelivered)
-                {
-                    delivered++;
-                    continue;
-                }
-                float d = (zone.transform.position - player.position).sqrMagnitude;
-                if (d < best)
-                {
-                    best = d;
-                    target = zone.transform;
-                }
+                target = zone.transform;
+                who = recipientNames != null && i < recipientNames.Length ? recipientNames[i] : null;
+                break;
             }
 
             bool allDone = target == null;
@@ -45,7 +38,7 @@ namespace WhisperOnTheRails.Player
                 target = train;
             if (objectiveText != null)
                 objectiveText.text = !allDone
-                    ? "Follow the arrow to the next mailbox, then press E"
+                    ? "Next: " + (who ?? "the next mailbox") + "  (follow the arrow, press E)"
                     : "All invitations delivered! Hurry back to the train!";
 
             UpdateArrow(target);
