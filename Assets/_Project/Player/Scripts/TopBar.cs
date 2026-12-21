@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 using WhisperOnTheRails.Core;
 
@@ -21,6 +22,13 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip whistle;
         [SerializeField] private float warnSeconds = 30f;
+        [SerializeField, Tooltip("Big message in the middle of the screen")] private TMP_Text banner;
+        [SerializeField, Tooltip("The night gets darker as midnight comes")] private Light2D globalLight;
+        [SerializeField] private float nightIntensity = 0.45f;
+
+        private float dayIntensity = -1f;
+        private bool saidMinute;
+        private float bannerUntil;
 
         private int delivered;
         private int secondsLeft = -1;
@@ -34,8 +42,10 @@ namespace WhisperOnTheRails.Player
                 onDeliveryCompleted.Raised += OnDelivered;
             if (onTimerTick != null)
                 onTimerTick.Raised += OnTick;
-            foreach (Image e in envelopes)
-                e.sprite = emptyEnvelope;
+            if (envelopes != null)
+                foreach (Image e in envelopes)
+                    if (e != null)
+                        e.sprite = emptyEnvelope;
         }
 
         private void OnDisable()
@@ -56,6 +66,16 @@ namespace WhisperOnTheRails.Player
         }
 
         private void OnTick(int seconds) => secondsLeft = seconds;
+
+        private void ShowBanner(string text)
+        {
+            if (audioSource != null && whistle != null)
+                audioSource.PlayOneShot(whistle);
+            if (banner == null)
+                return;
+            banner.text = text;
+            bannerUntil = Time.unscaledTime + 3f;
+        }
 
         private void Update()
         {
@@ -79,11 +99,29 @@ namespace WhisperOnTheRails.Player
 
             bool allDone = game != null && game.AllDelivered;
             bool late = left <= warnSeconds;
-            if (late && !warned)
+            if (globalLight != null)
+            {
+                if (dayIntensity < 0f)
+                    dayIntensity = globalLight.intensity;
+                globalLight.intensity = Mathf.Lerp(dayIntensity, nightIntensity, progress);
+            }
+
+            if (!allDone && left <= 60f && !saidMinute && secondsLeft >= 0)
+            {
+                saidMinute = true;
+                ShowBanner("1 minute left! The train leaves at midnight!");
+            }
+            if (late && !warned && secondsLeft >= 0)
             {
                 warned = true;
-                if (audioSource != null && whistle != null)
-                    audioSource.PlayOneShot(whistle);
+                ShowBanner(allDone ? "Run to the train!" : "30 seconds! The train is leaving!");
+            }
+            if (banner != null)
+            {
+                bool on = Time.unscaledTime < bannerUntil;
+                banner.gameObject.SetActive(on);
+                if (on)
+                    banner.transform.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 8f) * 0.05f);
             }
 
             if (label == null)

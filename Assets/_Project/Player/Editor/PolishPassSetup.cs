@@ -16,7 +16,7 @@ namespace WhisperOnTheRails.PlayerEditor
     {
         private const string Sprites = "Assets/_Project/Proto/Sprites/";
         private static readonly string[] NewSprites =
-            { "panel_parchment", "panel_dark", "envelope_empty", "envelope_full", "ear", "train_icon", "moon", "keycap", "track_strip" };
+            { "panel_parchment", "panel_dark", "envelope_empty", "envelope_full", "ear", "train_icon", "moon", "keycap", "track_strip", "wave", "map_dot" };
 
         private static readonly Color Ink = new Color(0.25f, 0.17f, 0.12f);
 
@@ -34,7 +34,7 @@ namespace WhisperOnTheRails.PlayerEditor
                 return;
             }
             Transform hud = hudGo.transform;
-            foreach (string n in new[] { "TopBar", "EarPanel", "PromptPanel", "IntroCards", "KeyBar" })
+            foreach (string n in new[] { "TopBar", "EarPanel", "PromptPanel", "IntroCards", "KeyBar", "Minimap", "Banner" })
             {
                 Transform old = hud.Find(n);
                 if (old != null)
@@ -58,7 +58,9 @@ namespace WhisperOnTheRails.PlayerEditor
                         t.gameObject.SetActive(false);
 
             BuildTopBar(hud, game, onDelivery, onTick, sfx);
-            BuildEar(hud, pip.GetComponent<PipNoise>());
+            BuildWaves(pip);
+            BuildMinimap(hud, pip);
+            GuardHouseWithHazel();
             BuildPrompt(hud, pip);
             BuildCards(hud, sfx);
             UpdateHints(hud);
@@ -74,26 +76,26 @@ namespace WhisperOnTheRails.PlayerEditor
 
         private static void BuildTopBar(Transform hud, GameStateManager game, IntEventChannel onDelivery, IntEventChannel onTick, AudioSource sfx)
         {
-            RectTransform bar = Panel("TopBar", hud, "panel_parchment", new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(640f, 165f));
+            RectTransform bar = Panel("TopBar", hud, "panel_parchment", new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(720f, 175f));
             var envelopes = new Image[3];
             for (int i = 0; i < 3; i++)
             {
-                RectTransform e = Box("Envelope" + i, bar, new Vector2(0.5f, 1f), new Vector2(-80f + 80f * i, -42f), new Vector2(60f, 45f));
+                RectTransform e = Box("Envelope" + i, bar, new Vector2(0.5f, 1f), new Vector2(-95f + 95f * i, -44f), new Vector2(76f, 57f));
                 envelopes[i] = e.gameObject.AddComponent<Image>();
                 envelopes[i].sprite = Spr("envelope_empty");
             }
 
-            RectTransform track = Box("Track", bar, new Vector2(0.5f, 1f), new Vector2(-20f, -98f), new Vector2(470f, 16f));
+            RectTransform track = Box("Track", bar, new Vector2(0.5f, 1f), new Vector2(-25f, -106f), new Vector2(540f, 20f));
             var trackImage = track.gameObject.AddComponent<Image>();
             trackImage.sprite = Spr("track_strip");
             trackImage.type = Image.Type.Tiled;
             trackImage.pixelsPerUnitMultiplier = 0.5f;
-            RectTransform train = Box("TrainIcon", track, new Vector2(0.5f, 0.5f), new Vector2(-235f, 12f), new Vector2(56f, 32f));
+            RectTransform train = Box("TrainIcon", track, new Vector2(0.5f, 0.5f), new Vector2(-270f, 14f), new Vector2(72f, 41f));
             train.gameObject.AddComponent<Image>().sprite = Spr("train_icon");
-            RectTransform moon = Box("Moon", bar, new Vector2(0.5f, 1f), new Vector2(255f, -92f), new Vector2(40f, 40f));
+            RectTransform moon = Box("Moon", bar, new Vector2(0.5f, 1f), new Vector2(295f, -100f), new Vector2(52f, 52f));
             moon.gameObject.AddComponent<Image>().sprite = Spr("moon");
 
-            TMP_Text label = Label("Label", bar, new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(600f, 36f), 26, Ink);
+            TMP_Text label = Label("Label", bar, new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(680f, 38f), 28, Ink);
             label.fontStyle = FontStyles.Bold;
 
             var top = bar.gameObject.AddComponent<TopBar>();
@@ -108,6 +110,16 @@ namespace WhisperOnTheRails.PlayerEditor
             PipPrototypeSetup.Set(top, "label", label);
             PipPrototypeSetup.Set(top, "audioSource", sfx);
             PipPrototypeSetup.Set(top, "whistle", PipPrototypeSetup.Clip("whistle"));
+
+            TMP_Text banner = Label("Banner", hud, new Vector2(0.5f, 0.66f), Vector2.zero, new Vector2(1400f, 110f), 60, new Color(1f, 0.85f, 0.35f));
+            banner.fontStyle = FontStyles.Bold;
+            banner.outlineWidth = 0.25f;
+            banner.outlineColor = new Color32(40, 20, 30, 255);
+            banner.gameObject.SetActive(false);
+            PipPrototypeSetup.Set(top, "banner", banner);
+            foreach (Light2D light in Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None))
+                if (light.lightType == Light2D.LightType.Global)
+                    PipPrototypeSetup.Set(top, "globalLight", light);
         }
 
         private static void BuildEar(Transform hud, PipNoise noise)
@@ -196,10 +208,10 @@ namespace WhisperOnTheRails.PlayerEditor
                      "Follow the yellow arrow to each mailbox.\nStand still and press E. The shy friend will come to you.",
                      Spr("mailbox"), Art("Mino/mino_walk_1")),
                 MakePage("Shh... be quiet!",
-                     "Sound lights up the dark forest, but Hazel the fox hears it and chases you.\nHold C to sneak. Press Q to throw an acorn and trick her.",
+                     "Hazel the fox guards the house in the north and steals letters.\nThrow an acorn (Q) far away: she runs to the sound. Then sneak past with C.",
                      Spr("ear"), Art("Hazel/hazel_walk_1")),
                 MakePage("Catch the night train!",
-                     "The little train at the top of the screen runs toward the moon.\nDeliver everything and get back on the mail train before it leaves!",
+                     "Watch the little train at the top: when it reaches the moon, the mail train leaves.\nDeliver all 3 letters and get back on board in time!",
                      Spr("mail_train"), Spr("moon")),
             };
             SetPages(cards, pages);
@@ -278,6 +290,173 @@ namespace WhisperOnTheRails.PlayerEditor
                 light.color = new Color(0.78f, 0.82f, 1f);
                 EditorUtility.SetDirty(light);
             }
+        }
+
+        private static void BuildWaves(GameObject pip)
+        {
+            Transform old = pip.transform.Find("SoundWaves");
+            if (old != null)
+                Object.DestroyImmediate(old.gameObject);
+            var root = new GameObject("SoundWaves").transform;
+            root.SetParent(pip.transform, false);
+            root.localPosition = new Vector3(0.45f, 0.75f, 0f);
+            var waves = new SpriteRenderer[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var go = new GameObject("Wave" + i);
+                go.transform.SetParent(root, false);
+                go.transform.localPosition = new Vector3(0.16f * i, 0f, 0f);
+                go.transform.localScale = Vector3.one * (1f + 0.25f * i);
+                waves[i] = go.AddComponent<SpriteRenderer>();
+                waves[i].sprite = Spr("wave");
+                waves[i].sortingLayerName = "Overlay";
+                waves[i].material = UnlitMaterial();
+            }
+            var sw = root.gameObject.AddComponent<SoundWaves>();
+            PipPrototypeSetup.Set(sw, "noise", pip.GetComponent<PipNoise>());
+            PipPrototypeSetup.SetArray(sw, "waves", waves);
+        }
+
+        // A second camera sees the whole forest plus big icons on the "Minimap" layer; the main camera skips that layer.
+        private static void BuildMinimap(Transform hud, GameObject pip)
+        {
+            int layer = EnsureLayer("Minimap");
+            GameObject oldCam = GameObject.Find("MinimapCamera");
+            if (oldCam != null)
+                Object.DestroyImmediate(oldCam);
+            GameObject oldMarkers = GameObject.Find("MinimapMarkers");
+            if (oldMarkers != null)
+                Object.DestroyImmediate(oldMarkers);
+
+            const string rtPath = "Assets/_Project/Player/Data/MinimapRT.renderTexture";
+            var rt = AssetDatabase.LoadAssetAtPath<RenderTexture>(rtPath);
+            if (rt == null)
+            {
+                rt = new RenderTexture(420, 270, 16) { filterMode = FilterMode.Point };
+                AssetDatabase.CreateAsset(rt, rtPath);
+            }
+
+            var camGo = new GameObject("MinimapCamera");
+            camGo.transform.position = new Vector3(-2f, 0f, -10f);
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 20.5f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.08f, 0.1f, 0.12f);
+            cam.cullingMask = ~(1 << LayerMask.NameToLayer("UI"));
+            cam.targetTexture = rt;
+            cam.depth = -10f;
+            var data = camGo.AddComponent<UniversalAdditionalCameraData>();
+            data.renderPostProcessing = false;
+
+            if (Camera.main != null)
+            {
+                Camera.main.cullingMask &= ~(1 << layer);
+                EditorUtility.SetDirty(Camera.main);
+            }
+
+            var markers = new GameObject("MinimapMarkers").transform;
+            foreach (StationZone zone in Object.FindObjectsByType<StationZone>(FindObjectsSortMode.None))
+            {
+                Marker(markers, layer, zone.transform, zone.Station, Spr("map_dot"), 5f, new Color(1f, 0.85f, 0.2f), true);
+                Marker(markers, layer, zone.transform, zone.Station, Spr("envelope_full"), 3.6f, Color.white, true);
+            }
+            Marker(markers, layer, pip.transform, null, Spr("map_dot"), 3.4f, new Color(0.4f, 0.85f, 1f), false);
+            Marker(markers, layer, pip.transform, null, Art("Pip/pip_idle_1"), 2.6f, Color.white, false);
+            GameObject hazel = GameObject.Find("Hazel");
+            if (hazel != null)
+            {
+                Marker(markers, layer, hazel.transform, null, Spr("map_dot"), 3.4f, new Color(1f, 0.3f, 0.3f), false);
+                Marker(markers, layer, hazel.transform, null, Art("Hazel/hazel_walk_1"), 2.6f, Color.white, false);
+            }
+            GameObject door = GameObject.Find("Door");
+            if (door != null)
+                Marker(markers, layer, door.transform, null, Spr("train_icon"), 3.6f, Color.white, false);
+
+            RectTransform frame = Panel("Minimap", hud, "panel_dark", new Vector2(1f, 1f), new Vector2(-24f, -20f), new Vector2(440f, 312f));
+            TMP_Text title = Label("Title", frame, new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(400f, 30f), 22, new Color(1f, 0.9f, 0.6f));
+            title.text = "MAP";
+            title.fontStyle = FontStyles.Bold;
+            RectTransform view = Box("View", frame, new Vector2(0.5f, 0.5f), new Vector2(0f, -14f), new Vector2(408f, 262f));
+            view.gameObject.AddComponent<RawImage>().texture = rt;
+        }
+
+        private static void Marker(Transform parent, int layer, Transform target, StationId station, Sprite sprite, float size, Color color, bool pulse)
+        {
+            var go = new GameObject("Marker_" + target.name);
+            go.layer = layer;
+            go.transform.SetParent(parent, false);
+            go.transform.position = target.position;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = color;
+            sr.sortingLayerName = "Overlay";
+            sr.sortingOrder = 1000 + parent.childCount;
+            sr.material = UnlitMaterial();
+            if (sprite != null)
+            {
+                float s = size / Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y);
+                go.transform.localScale = Vector3.one * s;
+            }
+            var marker = go.AddComponent<MinimapMarker>();
+            PipPrototypeSetup.Set(marker, "target", target);
+            PipPrototypeSetup.Set(marker, "station", station);
+            PipPrototypeSetup.Set(marker, "icon", sr);
+            PipPrototypeSetup.Set(marker, "pulse", pulse);
+        }
+
+        // Hazel now patrols in front of the north house, so the acorn has a clear job: lure her away.
+        private static void GuardHouseWithHazel()
+        {
+            var points = new[] { new Vector2(1f, 9.5f), new Vector2(11f, 9.5f), new Vector2(11f, 6.5f), new Vector2(1f, 6.5f) };
+            for (int i = 0; i < points.Length; i++)
+            {
+                GameObject wp = GameObject.Find("Waypoint_" + (i + 1));
+                if (wp != null)
+                {
+                    wp.transform.position = points[i];
+                    EditorUtility.SetDirty(wp.transform);
+                }
+            }
+            GameObject hazel = GameObject.Find("Hazel");
+            if (hazel != null)
+            {
+                hazel.transform.position = points[0];
+                EditorUtility.SetDirty(hazel.transform);
+            }
+        }
+
+        private static int EnsureLayer(string name)
+        {
+            int existing = LayerMask.NameToLayer(name);
+            if (existing >= 0)
+                return existing;
+            var tags = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+            SerializedProperty layers = tags.FindProperty("layers");
+            for (int i = 8; i < layers.arraySize; i++)
+            {
+                SerializedProperty l = layers.GetArrayElementAtIndex(i);
+                if (string.IsNullOrEmpty(l.stringValue))
+                {
+                    l.stringValue = name;
+                    tags.ApplyModifiedPropertiesWithoutUndo();
+                    return i;
+                }
+            }
+            Debug.LogError("[Polish] No free layer for " + name);
+            return 0;
+        }
+
+        private static Material UnlitMaterial()
+        {
+            const string path = "Assets/_Project/Player/Data/SpriteUnlit.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default"));
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            return mat;
         }
 
         // ---------- helpers ----------

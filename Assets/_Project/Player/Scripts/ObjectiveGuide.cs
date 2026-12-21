@@ -63,9 +63,18 @@ namespace WhisperOnTheRails.Player
 
             Vector3 vp = cam.WorldToViewportPoint(target.position);
             bool onScreen = vp.x > 0.05f && vp.x < 0.95f && vp.y > 0.08f && vp.y < 0.92f;
-            arrow.gameObject.SetActive(!onScreen);
+            arrow.gameObject.SetActive(true);
             if (onScreen)
+            {
+                // Target visible: the arrow bobs above it and points down.
+                var area = (RectTransform)arrow.parent;
+                Vector2 screen = cam.WorldToScreenPoint(target.position + Vector3.up * 2.2f);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(area, screen, null, out Vector2 local);
+                arrow.anchoredPosition = local + Vector2.up * (Mathf.Sin(Time.unscaledTime * 5f) * 12f);
+                arrow.localRotation = Quaternion.Euler(0f, 0f, -90f);
+                arrow.localScale = Vector3.one;
                 return;
+            }
 
             var canvas = (RectTransform)arrow.parent;
             Vector2 half = canvas.rect.size * 0.5f - new Vector2(edgePadding, edgePadding);
