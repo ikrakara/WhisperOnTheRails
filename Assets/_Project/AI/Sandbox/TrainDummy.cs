@@ -4,7 +4,7 @@ using WhisperOnTheRails.Core;
 
 namespace WhisperOnTheRails.AI
 {
-    // Keyboard-driven test train for Sandbox_Sema only; drives TrainRuntimeState without registering on TrainAnchor.
+    // Keyboard-driven test player for Sandbox_Sema only (WASD move, Q station, Space jump, H horn, V whisper).
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(TrainRuntimeState))]
     public sealed class TrainDummy : MonoBehaviour, IDamageable
@@ -15,10 +15,16 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private float fakeJumpDuration = 0.6f;
         [SerializeField] private StationId testStation;
         [SerializeField] private VoidEventChannel onHorn;
+        [SerializeField, Tooltip("Optional: when set, moving makes footsteps and V whispers, like Pip.")]
+        private NoiseEventChannel onNoise;
+        [SerializeField] private float footstepRadius = 3f;
+        [SerializeField] private float whisperRadius = 2.5f;
+        [SerializeField] private float noiseInterval = 0.5f;
 
         private Vector2 inputVector;
         private float jumpTimer;
         private bool stoppedAtStation;
+        private float nextNoiseAt;
 
         private void Awake()
         {
@@ -68,6 +74,14 @@ namespace WhisperOnTheRails.AI
                     trainState.SetAirborne(false);
             }
 
+            if (onNoise != null && Time.time >= nextNoiseAt)
+            {
+                if (inputVector.sqrMagnitude > 0.01f)
+                    EmitNoise(footstepRadius, NoiseKind.Footstep);
+                else if (kb.vKey.isPressed)
+                    EmitNoise(whisperRadius, NoiseKind.Whisper);
+            }
+
             if (kb.hKey.wasPressedThisFrame)
             {
                 trainState.SetHornActive(true);
@@ -79,6 +93,12 @@ namespace WhisperOnTheRails.AI
         private void FixedUpdate()
         {
             body.MovePosition(body.position + inputVector * moveSpeed * Time.fixedDeltaTime);
+        }
+
+        private void EmitNoise(float radius, NoiseKind kind)
+        {
+            nextNoiseAt = Time.time + noiseInterval;
+            onNoise.Raise(new NoiseEvent(transform.position, radius, kind, gameObject));
         }
 
         public void TakeDamage(int amount)

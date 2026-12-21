@@ -18,8 +18,10 @@ namespace WhisperOnTheRails.AI
         private ShyHideState hideState;
         private ShyApproachState approachState;
 
-        private float lastHeardTime;
+        private float lastHeardTime = -100f;
         private float lastHornTime = -100f;
+        private float lastScareTime = -100f;
+        private float lastWhisperTime = -100f;
         private bool delivered;
 
         public bool IsAtStation => approachPoint != null && data != null &&
@@ -56,6 +58,8 @@ namespace WhisperOnTheRails.AI
                 stationId.RegisterRecipient(this);
             if (onHorn != null)
                 onHorn.Raised += HandleHorn;
+            if (perception != null)
+                perception.NoiseHeard += HandleNoise;
         }
 
         protected override void OnDisable()
@@ -64,6 +68,8 @@ namespace WhisperOnTheRails.AI
                 stationId.UnregisterRecipient(this);
             if (onHorn != null)
                 onHorn.Raised -= HandleHorn;
+            if (perception != null)
+                perception.NoiseHeard -= HandleNoise;
             base.OnDisable();
         }
 
@@ -113,9 +119,61 @@ namespace WhisperOnTheRails.AI
 
             lastHornTime = Time.time;
             lastHeardTime = Time.time;
+            lastScareTime = Time.time;
             if (stateMachine.CurrentState != hideState)
                 ChangeState(hideState);
         }
+
+        // contract-v4: Run, Dash, AcornLand and a footstep closer than footstepScareDistance scare Mino;
+        // a whisper lures it; any other noise only makes it alert.
+        private void HandleNoise(NoiseEvent noise)
+        {
+            if (delivered || data == null)
+                return;
+
+            lastHeardTime = Time.time;
+            if (noise.Kind == NoiseKind.Whisper)
+            {
+                lastWhisperTime = Time.time;
+                return;
+            }
+
+            if (!IsScary(noise))
+                return;
+
+            lastScareTime = Time.time;
+            if (stateMachine.CurrentState != null && stateMachine.CurrentState != hideState)
+                ChangeState(hideState);
+        }
+
+        private bool IsScary(NoiseEvent noise)
+        {
+            switch (noise.Kind)
+            {
+                case NoiseKind.Run:
+                case NoiseKind.Dash:
+                case NoiseKind.AcornLand:
+                    return true;
+                case NoiseKind.Footstep:
+                    return Vector2.Distance(transform.position, noise.Position) < data.footstepScareDistance;
+                default:
+                    return false;
+            }
+        }
+
+        public bool UsesNoise => perception != null && perception.UsesNoise;
+
+        // Old mode only: polls the train's noise radius. In noise mode the events above do the work.
+        public void Listen()
+        {
+            if (!UsesNoise && IsTrainHeard())
+                MarkHeard();
+        }
+
+        public bool HeardJustNow => Time.time - lastHeardTime < 0.5f;
+
+        // Hiding ends after this much silence; in noise mode only scary noises count.
+        public float LastScareTime => UsesNoise ? lastScareTime : lastHeardTime;
 
         public bool IsStoppedAtMyStation =>
             perception != null && perception.IsTrainStoppedAt(stationId);
@@ -123,14 +181,21 @@ namespace WhisperOnTheRails.AI
         public bool HasRecentHorn =>
             data != null && (Time.time - lastHornTime < data.quietTimeBeforeApproach);
 
+        // Noise mode never reads the player's speed (contract-v4).
         public bool ShouldHide =>
             data != null &&
-            ((IsTrainVisible() && Train != null && Train.CurrentSpeed > data.hideSpeedThreshold) || HasRecentHorn);
+            (HasRecentHorn ||
+             (UsesNoise
+                ? Time.time - lastScareTime < 0.25f
+                : IsTrainVisible() && Train != null && Train.CurrentSpeed > data.hideSpeedThreshold));
 
         public bool ShouldApproach =>
             data != null &&
             IsStoppedAtMyStation &&
-            !HasRecentHorn;
+            !HasRecentHorn &&
+            (!UsesNoise ||
+             (Time.time - lastScareTime >= data.quietTimeBeforeApproach &&
+              Time.time - lastWhisperTime <= data.whisperLureTime));
 
         public bool ShouldForget =>
             data != null &&

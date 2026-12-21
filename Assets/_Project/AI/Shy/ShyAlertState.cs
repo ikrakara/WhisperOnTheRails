@@ -17,8 +17,7 @@ namespace WhisperOnTheRails.AI
 
         public void Tick()
         {
-            if (npc.IsTrainHeard())
-                npc.MarkHeard();
+            npc.Listen();
 
             if (npc.ShouldHide)
                 npc.ChangeStateToHide();

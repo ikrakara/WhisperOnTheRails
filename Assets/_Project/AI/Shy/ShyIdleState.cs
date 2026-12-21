@@ -20,7 +20,8 @@ namespace WhisperOnTheRails.AI
             if (npc.HasDelivered)
                 return;
 
-            if (npc.IsTrainHeard() || npc.IsStoppedAtMyStation)
+            npc.Listen();
+            if (npc.HeardJustNow || npc.IsStoppedAtMyStation)
             {
                 npc.MarkHeard();
                 npc.ChangeStateToAlert();
