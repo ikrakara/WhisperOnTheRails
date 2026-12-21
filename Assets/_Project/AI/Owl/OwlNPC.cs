@@ -113,7 +113,7 @@ namespace WhisperOnTheRails.AI
         {
             TrainRuntimeState player = perception.Train;
             if (onNoise != null && player != null)
-                onNoise.Raise(new NoiseEvent(player.Position, data.owlAlarmRadius, NoiseKind.Run, gameObject));
+                onNoise.Raise(new NoiseEvent(player.Position, data.owlAlarmRadius, NoiseKind.OwlAlarm, gameObject));
             if (onOwlAlarm != null)
                 onOwlAlarm.Raise();
         }

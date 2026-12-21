@@ -124,7 +124,7 @@ namespace WhisperOnTheRails.AI
                 ChangeState(hideState);
         }
 
-        // contract-v4: Run, Dash, AcornLand and a footstep closer than footstepScareDistance scare Mino;
+        // contract-v4: Run, Dash, AcornLand, OwlAlarm and a footstep closer than footstepScareDistance scare Mino;
         // a whisper lures it; any other noise only makes it alert.
         private void HandleNoise(NoiseEvent noise)
         {
@@ -153,6 +153,7 @@ namespace WhisperOnTheRails.AI
                 case NoiseKind.Run:
                 case NoiseKind.Dash:
                 case NoiseKind.AcornLand:
+                case NoiseKind.OwlAlarm:
                     return true;
                 case NoiseKind.Footstep:
                     return Vector2.Distance(transform.position, noise.Position) < data.footstepScareDistance;
