@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -134,7 +135,8 @@ namespace WhisperOnTheRails.DebugTools
             {
                 return;
             }
-            string line = $"SPEED {train.CurrentSpeed:0.0}   NOISE {train.NoiseRadius:0.0}";
+            // Invariant culture: a decimal point on every PC (a Turkish Windows would otherwise print "0,0").
+            string line = string.Format(CultureInfo.InvariantCulture, "SPEED {0:0.0}   NOISE {1:0.0}", train.CurrentSpeed, train.NoiseRadius);
             if (train.IsAirborne) { line += "   AIRBORNE"; }
             if (train.IsInvulnerable) { line += "   INVULNERABLE"; }
             if (trainJump != null && trainJump.ShowJumpBuffered) { line += "   JUMP BUFFERED"; }
