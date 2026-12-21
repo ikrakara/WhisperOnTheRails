@@ -41,7 +41,7 @@ namespace WhisperOnTheRails.Player
 
             if (objectiveText != null)
                 objectiveText.text = target != null
-                    ? "Invitations " + delivered + "/" + stations.Length + "   Follow the arrow, then wait quietly at the sign"
+                    ? "Invitations " + delivered + "/" + stations.Length + "   Follow the arrow, stand still at the mailbox and whisper (F)"
                     : "All invitations delivered!";
 
             UpdateArrow(target);
