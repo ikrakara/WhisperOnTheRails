@@ -119,6 +119,144 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &39981080
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 39981084}
+  - component: {fileID: 39981083}
+  - component: {fileID: 39981082}
+  - component: {fileID: 39981081}
+  m_Layer: 7
+  m_Name: Owl
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &39981081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 39981080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9806e2ffab82b3e4c845c6c3ffecf069, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.AI.OwlNPC
+  data: {fileID: 11400000, guid: 5f56ba3292f946941ba9271065107449, type: 2}
+  perception: {fileID: 39981082}
+  debugRegistry: {fileID: 11400000, guid: a8532115946f6594cbd12f099f09be72, type: 2}
+  onNoise: {fileID: 11400000, guid: b80b1ffed25e0134d9a94e1ae7a7aa22, type: 2}
+  onOwlAlarm: {fileID: 0}
+  body: {fileID: 39981083}
+  sleepFrames:
+  - {fileID: 21300000, guid: c1f1db93342ef0746b7a146c9d7bad24, type: 3}
+  - {fileID: 21300000, guid: f1d94421ebd1af648bc13d6e7f827e30, type: 3}
+  awakeFrames:
+  - {fileID: 21300000, guid: e436b5d9cef4cf14ba209f271ce58605, type: 3}
+  - {fileID: 21300000, guid: ce2716a7250e7a64ba183be571340bb8, type: 3}
+  alarmFrames:
+  - {fileID: 21300000, guid: 9430c74a994f24847aaf4dc654c72755, type: 3}
+  - {fileID: 21300000, guid: 46fd05430572ae94db1fed7caafb29d8, type: 3}
+  framesPerSecond: 3
+--- !u!114 &39981082
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 39981080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb44a187b68aa334baf1fc3d7f6c9723, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.AI.NPCPerception
+  anchor: {fileID: 11400000, guid: 0d2bd15e0b2ebcf4ab00b7c0a4fefdfa, type: 2}
+  sightMask:
+    serializedVersion: 2
+    m_Bits: 320
+  onNoise: {fileID: 11400000, guid: b80b1ffed25e0134d9a94e1ae7a7aa22, type: 2}
+--- !u!212 &39981083
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 39981080}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: c1f1db93342ef0746b7a146c9d7bad24, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+--- !u!4 &39981084
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 39981080}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 10.5, y: -6.5, z: 0}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &44855379
 GameObject:
   m_ObjectHideFlags: 0
@@ -308,6 +446,7 @@ MonoBehaviour:
   sightMask:
     serializedVersion: 2
     m_Bits: 320
+  onNoise: {fileID: 11400000, guid: b80b1ffed25e0134d9a94e1ae7a7aa22, type: 2}
 --- !u!114 &312026655
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -501,6 +640,7 @@ MonoBehaviour:
   sightMask:
     serializedVersion: 2
     m_Bits: 320
+  onNoise: {fileID: 11400000, guid: b80b1ffed25e0134d9a94e1ae7a7aa22, type: 2}
 --- !u!114 &410717477
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1635,6 +1775,10 @@ MonoBehaviour:
   fakeJumpDuration: 0.6
   testStation: {fileID: 11400000, guid: 2b8e2ca5d117cfc4d92fc171a70d559f, type: 2}
   onHorn: {fileID: 11400000, guid: d6ef36c376d0bfb4191afb762bbc6f8b, type: 2}
+  onNoise: {fileID: 11400000, guid: b80b1ffed25e0134d9a94e1ae7a7aa22, type: 2}
+  footstepRadius: 3
+  whisperRadius: 2.5
+  noiseInterval: 0.5
 --- !u!50 &1232733588
 Rigidbody2D:
   serializedVersion: 5
@@ -10765,9 +10909,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.AI.SandboxTestRunner
   mino: {fileID: 410717475}
   hazel: {fileID: 312026653}
+  owl: {fileID: 39981081}
   trainDummy: {fileID: 1232733587}
   train: {fileID: 1232733589}
   onHorn: {fileID: 11400000, guid: d6ef36c376d0bfb4191afb762bbc6f8b, type: 2}
+  onNoise: {fileID: 11400000, guid: b80b1ffed25e0134d9a94e1ae7a7aa22, type: 2}
   trainSpeed: 4
   parkPosition: {x: 0, y: -200, z: 0}
 --- !u!4 &2036480395
@@ -10802,3 +10948,4 @@ SceneRoots:
   - {fileID: 1276867366}
   - {fileID: 1302689531}
   - {fileID: 2036480395}
+  - {fileID: 39981084}

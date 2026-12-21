@@ -50,6 +50,7 @@ namespace WhisperOnTheRails.AI
             if (Time.time >= fleeUntil && (!hasFleeTarget || npc.ArrivedAtTarget))
             {
                 npc.ClearHornTarget();
+                npc.ConsumeNoiseRequest(); // noises heard while fleeing are old news
                 npc.ChangeToPatrol();
             }
         }
