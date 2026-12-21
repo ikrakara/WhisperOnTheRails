@@ -18,6 +18,7 @@ namespace WhisperOnTheRails.Player
         private TrainRuntimeState state;
         private PipNoise noise;
         private PipHiding hiding;
+        private PipMotor motor;
         private int visibleLayerIndex;
         private int hiddenLayerIndex;
 
@@ -26,6 +27,7 @@ namespace WhisperOnTheRails.Player
             state = GetComponent<TrainRuntimeState>();
             noise = GetComponent<PipNoise>();
             hiding = GetComponent<PipHiding>();
+            motor = GetComponent<PipMotor>();
             visibleLayerIndex = LayerMask.NameToLayer(visibleLayer);
             hiddenLayerIndex = LayerMask.NameToLayer(hiddenLayer);
         }
@@ -33,6 +35,7 @@ namespace WhisperOnTheRails.Player
         private void Update()
         {
             state.SetSpeed(noise.SteadyRadius);
+            state.SetAirborne(motor.IsAirborne); // the AI cannot bite Pip in the air
 
             int layer = hiding.IsHidden ? hiddenLayerIndex : visibleLayerIndex;
             if (layer >= 0 && gameObject.layer != layer)

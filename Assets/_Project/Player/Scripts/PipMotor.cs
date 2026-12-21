@@ -10,6 +10,7 @@ namespace WhisperOnTheRails.Player
     public sealed class PipMotor : MonoBehaviour
     {
         [SerializeField] private PipData data;
+        [SerializeField] private PipWater water;
 
         private Rigidbody2D body;
         private PipInput input;
@@ -18,15 +19,24 @@ namespace WhisperOnTheRails.Player
         private float nextDashAt;
         private float bumpEndsAt;
         private Vector2 dashDirection;
+        private float hopBufferedUntil = -1f;
+        private float airborneUntil;
+        private float nextHopAt;
+        private bool wasAirborne;
 
         public PipData Data => data;
         public PipState State { get; private set; } = PipState.Idle;
         public Vector2 Facing { get; private set; } = Vector2.right;
         public Vector2 Velocity => body.linearVelocity;
         public bool IsStunned => State == PipState.Bump;
+        public bool IsAirborne => Time.time < airborneUntil;
+        // 0..1 progress of the current hop, 0 on the ground.
+        public float HopProgress => IsAirborne ? 1f - (airborneUntil - Time.time) / data.hopDuration : 0f;
 
         public event Action<PipState> StateChanged;
         public event Action Dashed;
+        public event Action Hopped;
+        public event Action Landed;
         public event Action<Vector2, float> Bumped; // contact point, hit speed
 
         private void Awake()
@@ -40,6 +50,13 @@ namespace WhisperOnTheRails.Player
             // Input is read in Update (every frame), physics happens in FixedUpdate.
             if (input.DashPressed)
                 dashBufferedUntil = Time.time + data.dashBufferTime;
+            if (input.HopPressed)
+                hopBufferedUntil = Time.time + data.hopBufferTime; // jump buffering
+            if (wasAirborne && !IsAirborne)
+            {
+                wasAirborne = false;
+                Landed?.Invoke();
+            }
 
             if (input.Move.sqrMagnitude > 0.01f && State != PipState.Dash && State != PipState.Bump)
                 Facing = input.Move.normalized;
@@ -68,6 +85,17 @@ namespace WhisperOnTheRails.Player
                 }
                 body.linearVelocity = dashDirection * data.runSpeed;
                 SetState(PipState.Idle);
+            }
+
+            // Hop: allowed on solid ground, or within coyote time after leaving it.
+            bool groundOk = water == null || water.CanTakeOff;
+            if (hopBufferedUntil >= now && !IsAirborne && now >= nextHopAt && groundOk && State != PipState.Bump)
+            {
+                airborneUntil = now + data.hopDuration;
+                nextHopAt = airborneUntil + data.hopCooldown;
+                hopBufferedUntil = -1f;
+                wasAirborne = true;
+                Hopped?.Invoke();
             }
 
             if (dashBufferedUntil >= now && now >= nextDashAt)
@@ -101,6 +129,8 @@ namespace WhisperOnTheRails.Player
                 maxSpeed = data.walkSpeed;
             }
 
+            if (water != null)
+                maxSpeed *= water.SpeedMultiplier;
             Vector2 desired = move * maxSpeed;
             Vector2 current = body.linearVelocity;
             float rate;

@@ -11,6 +11,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip throwClip;
         [SerializeField] private AudioClip pickupClip;
+        [SerializeField, Tooltip("Small ring shown where the next acorn will land")] private Transform aimMarker;
 
         private PipMotor motor;
         private PipInput input;
@@ -32,13 +33,26 @@ namespace WhisperOnTheRails.Player
 
         private void Update()
         {
+            Vector2 origin = transform.position;
+            Vector2 aim = input.AimPoint(origin, motor.Data.throwDistance) ?? origin + motor.Facing * motor.Data.throwDistance;
+            if (aimMarker != null)
+            {
+                bool show = Count > 0 && (aim - origin).sqrMagnitude >= 1f;
+                aimMarker.gameObject.SetActive(show);
+                if (show)
+                    aimMarker.position = aim;
+            }
+
             if (!input.ThrowPressed || Count <= 0 || motor.IsStunned || acornPrefab == null)
                 return;
 
             PipData data = motor.Data;
-            Vector2 start = (Vector2)transform.position + motor.Facing * 0.4f;
+            Vector2 target = aim;
+            if ((target - origin).sqrMagnitude < 1f)
+                target = origin + motor.Facing * data.throwDistance;
+            Vector2 start = origin + (target - origin).normalized * 0.4f;
             Acorn acorn = Instantiate(acornPrefab, start, Quaternion.identity);
-            acorn.Launch(motor.Facing, data.throwDistance, data.throwFlightTime, data.acornNoise, gameObject);
+            acorn.Launch(target, data.throwFlightTime, data.acornNoise, gameObject);
             Count--;
             CountChanged?.Invoke(Count);
             Play(throwClip);
