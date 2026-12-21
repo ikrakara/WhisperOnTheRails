@@ -1,6 +1,6 @@
 namespace WhisperOnTheRails.AI
 {
-    // Cycles patrol waypoints via A* until the train is seen or the horn sounds.
+    // Cycles patrol waypoints via A* until the player is seen, a noise is heard or the horn sounds.
     public sealed class EnemyPatrolState : IState
     {
         private readonly EnemyNPC npc;
@@ -29,6 +29,12 @@ namespace WhisperOnTheRails.AI
             {
                 npc.LastSeenTime = UnityEngine.Time.time;
                 npc.ChangeToChase();
+                return;
+            }
+
+            if (npc.HasNoiseToInvestigate)
+            {
+                npc.ChangeToInvestigate();
                 return;
             }
 

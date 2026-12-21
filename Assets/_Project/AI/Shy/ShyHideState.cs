@@ -24,8 +24,7 @@ namespace WhisperOnTheRails.AI
 
         public void Tick()
         {
-            if (npc.IsTrainHeard())
-                npc.MarkHeard();
+            npc.Listen();
 
             if (!reachedHidePoint && npc.ArrivedAtTarget)
             {
@@ -41,7 +40,7 @@ namespace WhisperOnTheRails.AI
                 return;
             }
 
-            if (reachedHidePoint && Time.time - npc.LastHeardTime >= npc.Data.hideSilenceTime)
+            if (reachedHidePoint && Time.time - npc.LastScareTime >= npc.Data.hideSilenceTime)
             {
                 npc.SetHiddenState(false);
                 npc.ChangeStateToAlert();

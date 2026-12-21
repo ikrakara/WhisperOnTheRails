@@ -31,5 +31,23 @@ namespace WhisperOnTheRails.Data
         [Min(0f)] public float attackCooldown = 2f;
         [Min(0f)] public float fleeHideTime = 3f;
         [Min(1)] public int chaseSearchRings = 3;
+
+        [Header("Noise (contract-v4)")]
+        [Tooltip("Mino hides from a normal footstep only when it is closer than this.")]
+        [Min(0f)] public float footstepScareDistance = 2f;
+        [Tooltip("Mino approaches the station only if it heard a whisper this recently.")]
+        [Min(0f)] public float whisperLureTime = 3f;
+        [Tooltip("Hazel looks around this long at the place of a noise before patrolling again.")]
+        [Min(0f)] public float investigateLookTime = 1.5f;
+        [Tooltip("Hazel ignores a noise older than this when she gets back to patrol.")]
+        [Min(0f)] public float noiseRequestLifetime = 1.5f;
+
+        [Header("Owl")]
+        [Tooltip("How long the owl stays awake and looks around after a noise.")]
+        [Min(0f)] public float owlAwakeTime = 4f;
+        [Tooltip("Radius of the alarm screech; it is a noise event at the player's position.")]
+        [Min(0f)] public float owlAlarmRadius = 10f;
+        [Tooltip("How long the owl stays in alarm before it can calm down.")]
+        [Min(0f)] public float owlAlarmTime = 2f;
     }
 }

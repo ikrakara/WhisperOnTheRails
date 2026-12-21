@@ -1,22 +1,55 @@
+using System;
 using UnityEngine;
 using WhisperOnTheRails.Core;
 
 namespace WhisperOnTheRails.AI
 {
     // Evaluates hearing, line-of-sight visibility and station stop state from TrainAnchor.
+    // With an OnNoise channel assigned the NPC hears only noise events (contract-v4);
+    // without one it falls back to the old TrainRuntimeState.NoiseRadius check (sandbox train).
     public sealed class NPCPerception : MonoBehaviour
     {
         [SerializeField] private TrainAnchor anchor;
         [SerializeField] private LayerMask sightMask;
+        [SerializeField, Tooltip("Core/Events/OnNoise. When set, hearing uses noise events only.")]
+        private NoiseEventChannel onNoise;
 
         private int trainLayer;
 
         public bool HasTrainAnchor => anchor != null;
+        public bool UsesNoise => onNoise != null;
+
+        // Raised for every noise this NPC can hear (inside the noise radius, not made by itself).
+        public event Action<NoiseEvent> NoiseHeard;
+        public float LastNoiseTime { get; private set; } = -100f;
+        public NoiseEvent LastNoise { get; private set; }
 
         private void Awake()
         {
             trainLayer = LayerMask.NameToLayer("Train");
             RayEnd = transform.position;
+        }
+
+        private void OnEnable()
+        {
+            if (onNoise != null)
+                onNoise.Raised += HandleNoise;
+        }
+
+        private void OnDisable()
+        {
+            if (onNoise != null)
+                onNoise.Raised -= HandleNoise;
+        }
+
+        private void HandleNoise(NoiseEvent noise)
+        {
+            if (noise.Source == gameObject || !noise.IsHeardAt(transform.position))
+                return;
+
+            LastNoise = noise;
+            LastNoiseTime = Time.time;
+            NoiseHeard?.Invoke(noise);
         }
 
         public Vector3 RayEnd { get; private set; }
@@ -26,6 +59,9 @@ namespace WhisperOnTheRails.AI
 
         public bool CanHearTrain()
         {
+            if (UsesNoise)
+                return Time.time - LastNoiseTime < 0.5f;
+
             TrainRuntimeState train = Train;
             if (train == null)
                 return false;

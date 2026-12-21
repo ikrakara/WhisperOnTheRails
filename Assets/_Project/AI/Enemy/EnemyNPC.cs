@@ -17,6 +17,7 @@ namespace WhisperOnTheRails.AI
         private EnemyChaseState chaseState;
         private EnemyAttackState attackState;
         private EnemyFleeState fleeState;
+        private EnemyInvestigateState investigateState;
 
         private int waypointIndex;
         private float lastSeenTime;
@@ -24,6 +25,9 @@ namespace WhisperOnTheRails.AI
         private float nextAttackAllowed;
         private bool hornRequested;
         private bool fleeToHornPoint;
+        private bool noiseRequested;
+        private float noiseRequestTime = -100f;
+        private Vector2 noisePosition;
 
         public NPCData Data => data;
         public int WaypointIndex => waypointIndex;
@@ -39,6 +43,11 @@ namespace WhisperOnTheRails.AI
         public bool CanSeeTrainNow => IsTrainVisible();
         public bool HasLostSight => data != null && (Time.time - lastSeenTime >= data.loseSightTime);
         public bool AttackReady => Time.time >= nextAttackAllowed;
+
+        // A fresh noise Hazel should go and check (never Whisper, contract-v4).
+        public bool HasNoiseToInvestigate =>
+            noiseRequested && data != null && Time.time - noiseRequestTime <= data.noiseRequestLifetime;
+        public Vector2 NoisePosition => noisePosition;
 
         public Transform CurrentWaypoint =>
             patrolWaypoints != null && patrolWaypoints.Length > 0
@@ -59,6 +68,7 @@ namespace WhisperOnTheRails.AI
             chaseState = new EnemyChaseState(this);
             attackState = new EnemyAttackState(this);
             fleeState = new EnemyFleeState(this);
+            investigateState = new EnemyInvestigateState(this);
         }
 
         protected override void OnEnable()
@@ -66,12 +76,16 @@ namespace WhisperOnTheRails.AI
             base.OnEnable();
             if (onHorn != null)
                 onHorn.Raised += HandleHorn;
+            if (perception != null)
+                perception.NoiseHeard += HandleNoise;
         }
 
         protected override void OnDisable()
         {
             if (onHorn != null)
                 onHorn.Raised -= HandleHorn;
+            if (perception != null)
+                perception.NoiseHeard -= HandleNoise;
             base.OnDisable();
         }
 
@@ -123,6 +137,18 @@ namespace WhisperOnTheRails.AI
                 fleeState.Retarget();
         }
 
+        private void HandleNoise(NoiseEvent noise)
+        {
+            if (noise.Kind == NoiseKind.Whisper)
+                return;
+
+            noiseRequested = true;
+            noiseRequestTime = Time.time;
+            noisePosition = noise.Position;
+        }
+
+        public void ConsumeNoiseRequest() => noiseRequested = false;
+        public void ChangeToInvestigate() => ChangeState(investigateState);
         public void ConsumeHornRequest() => hornRequested = false;
         public void ClearHornTarget() => fleeToHornPoint = false;
         public void ChangeToPatrol() => ChangeState(patrolState);
@@ -141,7 +167,17 @@ namespace WhisperOnTheRails.AI
             if (Train == null || data == null || grid == null || !grid.IsBuilt)
                 return false;
 
-            Vector3Int trainCell = grid.WorldToCell(Train.Position);
+            return FindWalkableNear(Train.Position, out target);
+        }
+
+        // Closest walkable cell (to Hazel) around a point, searched ring by ring.
+        public bool FindWalkableNear(Vector2 point, out Vector3 target)
+        {
+            target = Vector3.zero;
+            if (data == null || grid == null || !grid.IsBuilt)
+                return false;
+
+            Vector3Int trainCell = grid.WorldToCell(point);
             for (int ring = 0; ring <= data.chaseSearchRings; ring++)
             {
                 float bestDistSqr = float.MaxValue;
