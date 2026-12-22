@@ -131,8 +131,13 @@ namespace WhisperOnTheRails.Player
         private void OnDashed() => Emit(motor.Data.dashNoise, NoiseKind.Dash);
 
         // Public so bushes and other objects can make Pip "noisy".
+        [SerializeField, Tooltip("Level-wide loudness: 1 on grass, higher on crunchy snow (L2)")]
+        private float levelLoudness = 1f;
+
         public void Emit(float radius, NoiseKind kind)
         {
+            if (kind == NoiseKind.Footstep || kind == NoiseKind.Run || kind == NoiseKind.Dash)
+                radius *= levelLoudness;
             if (kind != NoiseKind.Whisper)
                 Loudness = Mathf.Max(Loudness, Mathf.Clamp01(radius / motor.Data.runNoise));
             if (onNoise != null)

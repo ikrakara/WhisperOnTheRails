@@ -178,16 +178,44 @@ namespace WhisperOnTheRails.PlayerEditor
             RectTransform health = Panel("HealthPanel", hud, "panel_dark", new Vector2(0f, 1f), new Vector2(20f, -20f), new Vector2(400f, 64f));
             health.SetAsFirstSibling();
             Icon(health, "HeartIcon", "heart", new Vector2(38f, -32f), new Vector2(42f, 38f));
+            // Own pink bar driven by the same durability events; the old rail HUD bar is hidden.
+            MonoBehaviour hudController = null;
+            if (uiCanvas != null)
+                foreach (MonoBehaviour mb in uiCanvas.GetComponentsInChildren<MonoBehaviour>(true))
+                    if (mb.GetType().Name == "HudController")
+                        hudController = mb;
             if (uiCanvas != null)
                 foreach (Transform t in uiCanvas.GetComponentsInChildren<Transform>(true))
                     if (t.name == "DurabilityBar")
-                    {
-                        var bar = (RectTransform)t;
-                        bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(0f, 1f);
-                        bar.anchoredPosition = new Vector2(20f + 72f, -20f - 32f + 13f);
-                        bar.sizeDelta = new Vector2(300f, 26f);
-                        EditorUtility.SetDirty(bar);
-                    }
+                        t.gameObject.SetActive(false);
+            RectTransform track = Box("Track", health, new Vector2(0f, 0.5f), new Vector2(72f, 0f), new Vector2(304f, 26f));
+            track.pivot = new Vector2(0f, 0.5f);
+            track.anchoredPosition = new Vector2(72f, 0f);
+            track.gameObject.AddComponent<Image>().color = new Color(0.12f, 0.08f, 0.14f);
+            var fill = new GameObject("Fill", typeof(RectTransform)).GetComponent<RectTransform>();
+            fill.SetParent(track, false);
+            fill.anchorMin = Vector2.zero;
+            fill.anchorMax = Vector2.one;
+            fill.offsetMin = new Vector2(3f, 3f);
+            fill.offsetMax = new Vector2(-3f, -3f);
+            var fillImage = fill.gameObject.AddComponent<Image>();
+            fillImage.color = new Color(1f, 0.38f, 0.48f);
+            var healthBar = health.gameObject.AddComponent<HealthBar>();
+            if (hudController != null)
+            {
+                var so = new SerializedObject(hudController);
+                PipPrototypeSetup.Set(healthBar, "onDurabilityChanged", so.FindProperty("onDurabilityChanged").objectReferenceValue);
+                PipPrototypeSetup.Set(healthBar, "onDamaged", so.FindProperty("onDamaged").objectReferenceValue);
+            }
+            var pipState = Object.FindFirstObjectByType<TrainRuntimeState>();
+            if (pipState != null)
+            {
+                SerializedProperty d = new SerializedObject(pipState).FindProperty("data");
+                if (d != null)
+                    PipPrototypeSetup.Set(healthBar, "data", d.objectReferenceValue);
+            }
+            PipPrototypeSetup.Set(healthBar, "fill", fill);
+            PipPrototypeSetup.Set(healthBar, "fillImage", fillImage);
 
             // Acorns: a second, smaller panel under it.
             var acorns = hud.Find("Acorns") as RectTransform;
