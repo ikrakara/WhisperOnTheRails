@@ -4,15 +4,18 @@ using WhisperOnTheRails.Delivery;
 
 namespace WhisperOnTheRails.Player
 {
-    // Tells the player where to go: the objective line at the top and an arrow on the screen edge
-    // that points to the nearest station whose invitation is not delivered yet.
+    // Tells the player where to go: the objective line at the top and an arrow that points to the
+    // next station in story order (village, stream, grove), then to the train.
     public sealed class ObjectiveGuide : MonoBehaviour
     {
         [SerializeField] private Transform player;
         [SerializeField] private StationZone[] stations;
+        [SerializeField, Tooltip("Train door: the goal after the last delivery")] private Transform train;
         [SerializeField] private RectTransform arrow;
         [SerializeField] private TMP_Text objectiveText;
         [SerializeField] private float edgePadding = 70f;
+        [SerializeField, Tooltip("Off when the minimap shows the way")] private bool showArrow;
+        [SerializeField, Tooltip("Who lives at each station, same order as stations")] private string[] recipientNames;
 
         private void LateUpdate()
         {
@@ -20,29 +23,24 @@ namespace WhisperOnTheRails.Player
                 return;
 
             Transform target = null;
-            float best = float.MaxValue;
-            int delivered = 0;
-            foreach (StationZone zone in stations)
+            string who = null;
+            for (int i = 0; i < stations.Length; i++)
             {
-                if (zone == null || zone.Station == null)
+                StationZone zone = stations[i];
+                if (zone == null || zone.Station == null || zone.Station.IsDelivered)
                     continue;
-                if (zone.Station.IsDelivered)
-                {
-                    delivered++;
-                    continue;
-                }
-                float d = (zone.transform.position - player.position).sqrMagnitude;
-                if (d < best)
-                {
-                    best = d;
-                    target = zone.transform;
-                }
+                target = zone.transform;
+                who = recipientNames != null && i < recipientNames.Length ? recipientNames[i] : null;
+                break;
             }
 
+            bool allDone = target == null;
+            if (allDone)
+                target = train;
             if (objectiveText != null)
-                objectiveText.text = target != null
-                    ? "Invitations " + delivered + "/" + stations.Length + "   Follow the arrow, stand still at the mailbox and whisper (F)"
-                    : "All invitations delivered!";
+                objectiveText.text = !allDone
+                    ? "<color=#FFD36B>NEXT:</color>  " + (who ?? "the next mailbox")
+                    : "<color=#FFD36B>NEXT:</color>  Back to the train!";
 
             UpdateArrow(target);
         }
@@ -50,7 +48,7 @@ namespace WhisperOnTheRails.Player
         private void UpdateArrow(Transform target)
         {
             Camera cam = Camera.main;
-            if (arrow == null || cam == null || target == null)
+            if (arrow == null || cam == null || target == null || !showArrow)
             {
                 if (arrow != null)
                     arrow.gameObject.SetActive(false);
@@ -59,9 +57,18 @@ namespace WhisperOnTheRails.Player
 
             Vector3 vp = cam.WorldToViewportPoint(target.position);
             bool onScreen = vp.x > 0.05f && vp.x < 0.95f && vp.y > 0.08f && vp.y < 0.92f;
-            arrow.gameObject.SetActive(!onScreen);
+            arrow.gameObject.SetActive(true);
             if (onScreen)
+            {
+                // Target visible: the arrow bobs above it and points down.
+                var area = (RectTransform)arrow.parent;
+                Vector2 screen = cam.WorldToScreenPoint(target.position + Vector3.up * 2.2f);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(area, screen, null, out Vector2 local);
+                arrow.anchoredPosition = local + Vector2.up * (Mathf.Sin(Time.unscaledTime * 5f) * 12f);
+                arrow.localRotation = Quaternion.Euler(0f, 0f, -90f);
+                arrow.localScale = Vector3.one;
                 return;
+            }
 
             var canvas = (RectTransform)arrow.parent;
             Vector2 half = canvas.rect.size * 0.5f - new Vector2(edgePadding, edgePadding);

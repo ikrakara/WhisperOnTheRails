@@ -156,6 +156,7 @@ Payloads are frozen: changing a channel's class breaks its asset.
 | `OnStateChanged` | GameStateEventChannel | GameState | new game state |
 | `OnNpcAttackStarted` | VoidEventChannel | void | an NPC attack windup started (Hazel; raised in EnemyAttackState.Enter) |
 | `OnNoise` | NoiseEventChannel | NoiseEvent | a noise in the world (see below) |
+| `OnPlayerBoardedTrain` | VoidEventChannel | void | Pip boarded the mail train after the last delivery; ends a forest level when `LevelData.returnToTrain` is on |
 
 `NoiseEvent { Vector2 Position; float Radius; NoiseKind Kind; GameObject Source; }`, helper `IsHeardAt(position)`.
 `NoiseKind`: Footstep, Run, Dash, Whisper, AcornLand, Bush, OwlAlarm.
@@ -275,4 +276,4 @@ Pip carries `TrainRuntimeState`, so the AI keeps reading the player only through
 | contract-v1 | 2026-12-19 | Initial contract | |
 | contract-v2 | 2026-12-20 | Section 10: temporary RecipientDummy exception in L1/L2 until L1_World/L2_World are in | Sema Nur Yagci |
 | contract-v3 | 2026-12-20 | Section 7 and 9: OnNpcAttackStarted channel for Hazel's squeak at the start of the attack windup | Sema Nur Yagci |
-| contract-v4 | 2026-12-22 | New direction (Pip on foot): Player/Proto/Art/Characters/Pip ownership, OnNoise channel and NoiseEvent, section 5b (Pip through TrainRuntimeState, IsHidden) | |
+| contract-v4 | 2026-12-22 | New direction (Pip on foot): Player/Proto/Art/Characters/Pip ownership, OnNoise channel and NoiseEvent, section 5b (Pip through TrainRuntimeState, IsHidden), OnPlayerBoardedTrain and LevelData.returnToTrain | |

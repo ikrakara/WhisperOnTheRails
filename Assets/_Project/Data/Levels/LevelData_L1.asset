@@ -18,3 +18,5 @@ MonoBehaviour:
   pickupBonusSeconds: 10
   nextSceneName: L2
   mainMenuSceneName: MainMenu
+  returnToTrain: 1
+  firstSceneName: L1

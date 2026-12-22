@@ -16,9 +16,12 @@ namespace WhisperOnTheRails.Core
         [SerializeField] private IntEventChannel onDeliveryCompleted;
         [SerializeField] private IntEventChannel onDurabilityChanged;
         [SerializeField] private IntEventChannel onTimerTick;
+        [SerializeField, Tooltip("Core/SharedAssets/Channels/OnPlayerBoardedTrain (forest levels: the level ends when Pip boards the train)")]
+        private VoidEventChannel onPlayerBoardedTrain;
 
         private InputAction pauseAction;
         private GameState state = GameState.Playing;
+        private bool allDelivered;
 
         public GameState State => state;
         public LevelData Level => level;
@@ -43,6 +46,7 @@ namespace WhisperOnTheRails.Core
             if (onDeliveryCompleted != null) { onDeliveryCompleted.Raised += HandleDeliveryCompleted; }
             if (onDurabilityChanged != null) { onDurabilityChanged.Raised += HandleDurabilityChanged; }
             if (onTimerTick != null) { onTimerTick.Raised += HandleTimerTick; }
+            if (onPlayerBoardedTrain != null) { onPlayerBoardedTrain.Raised += HandleBoardedTrain; }
         }
 
         private void OnDisable()
@@ -50,6 +54,7 @@ namespace WhisperOnTheRails.Core
             if (onDeliveryCompleted != null) { onDeliveryCompleted.Raised -= HandleDeliveryCompleted; }
             if (onDurabilityChanged != null) { onDurabilityChanged.Raised -= HandleDurabilityChanged; }
             if (onTimerTick != null) { onTimerTick.Raised -= HandleTimerTick; }
+            if (onPlayerBoardedTrain != null) { onPlayerBoardedTrain.Raised -= HandleBoardedTrain; }
         }
 
         private void Start()
@@ -122,6 +127,26 @@ namespace WhisperOnTheRails.Core
             {
                 return;
             }
+            allDelivered = true;
+            if (level.returnToTrain)
+            {
+                return; // the level ends when the player boards the train
+            }
+            CompleteLevel();
+        }
+
+        public bool AllDelivered => allDelivered;
+
+        private void HandleBoardedTrain()
+        {
+            if (state == GameState.Playing && allDelivered)
+            {
+                CompleteLevel();
+            }
+        }
+
+        private void CompleteLevel()
+        {
             ChangeState(string.IsNullOrEmpty(level.nextSceneName) ? GameState.Victory : GameState.LevelComplete);
         }
 

@@ -29,7 +29,7 @@ namespace WhisperOnTheRails.Player
         private void OnAcornsChanged(int count)
         {
             if (acornText != null)
-                acornText.text = "Acorns " + count;
+                acornText.text = "x " + count;
         }
 
         private void Update()

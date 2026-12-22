@@ -45,6 +45,11 @@ MonoBehaviour:
   dashDuration: 0.14
   dashCooldown: 0.45
   dashBufferTime: 0.15
+  hopDuration: 0.45
+  hopHeight: 0.5
+  hopCooldown: 0.1
+  hopBufferTime: 0.15
+  coyoteTime: 0.12
   bumpMinSpeed: 4
   bumpBounce: 0.45
   bumpStunTime: 0.18
@@ -61,4 +66,4 @@ MonoBehaviour:
   startAcorns: 3
   throwDistance: 6
   throwFlightTime: 0.55
-  acornNoise: 5
+  acornNoise: 8

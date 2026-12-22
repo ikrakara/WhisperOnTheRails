@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed7ffa07fa995a8489f596bd18f27835, type: 3}
   m_Name: LevelData_L2
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Core.LevelData
-  displayName: Mushroom Forest
-  deliveryGoal: 4
-  timeLimit: 210
+  displayName: Midnight Snow
+  deliveryGoal: 3
+  timeLimit: 150
   pickupBonusSeconds: 10
   nextSceneName: 
   mainMenuSceneName: MainMenu
+  returnToTrain: 1
+  firstSceneName: L1
