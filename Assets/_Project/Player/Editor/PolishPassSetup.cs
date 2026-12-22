@@ -375,7 +375,7 @@ namespace WhisperOnTheRails.PlayerEditor
                      Art("Pip/pip_idle_1"), Spr("envelope_full"), null, Spr("hint_move")),
                 MakePage("Deliver 3 invitations",
                      "Mino the squirrel, Grandpa Turtle and Mother Owl are waiting.\nFollow the arrow and the lanterns. At each mailbox press E.",
-                     Art("Mino/mino_walk_1"), Art("Owl/owl_awake_1"), Spr("turtle_1"), Spr("hint_give")),
+                     Art("Mino/mino_walk_1"), Art("Owl/owl_awake_1"), Art("Turtle/turtle_walk_1"), Spr("hint_give")),
                 MakePage("Shh... be quiet!",
                      "Hazel the fox guards the house in the north and steals letters.\nThrow an acorn (Q) far away: she runs to the sound. Then sneak past with C.",
                      Spr("ear"), Art("Hazel/hazel_walk_1"), null, Spr("hint_sneak")),
@@ -479,31 +479,6 @@ namespace WhisperOnTheRails.PlayerEditor
             Transform old = pip.transform.Find("SoundWaves");
             if (old != null)
                 Object.DestroyImmediate(old.gameObject);
-        }
-
-        private static void BuildWaves(GameObject pip)
-        {
-            Transform old = pip.transform.Find("SoundWaves");
-            if (old != null)
-                Object.DestroyImmediate(old.gameObject);
-            var root = new GameObject("SoundWaves").transform;
-            root.SetParent(pip.transform, false);
-            root.localPosition = new Vector3(0.45f, 0.75f, 0f);
-            var waves = new SpriteRenderer[3];
-            for (int i = 0; i < 3; i++)
-            {
-                var go = new GameObject("Wave" + i);
-                go.transform.SetParent(root, false);
-                go.transform.localPosition = new Vector3(0.16f * i, 0f, 0f);
-                go.transform.localScale = Vector3.one * (1f + 0.25f * i);
-                waves[i] = go.AddComponent<SpriteRenderer>();
-                waves[i].sprite = Spr("wave");
-                waves[i].sortingLayerName = "Overlay";
-                waves[i].material = UnlitMaterial();
-            }
-            var sw = root.gameObject.AddComponent<SoundWaves>();
-            PipPrototypeSetup.Set(sw, "noise", pip.GetComponent<PipNoise>());
-            PipPrototypeSetup.SetArray(sw, "waves", waves);
         }
 
         // A second camera sees the whole forest plus big icons on the "Minimap" layer; the main camera skips that layer.

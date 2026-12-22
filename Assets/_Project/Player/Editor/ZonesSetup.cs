@@ -15,7 +15,6 @@ namespace WhisperOnTheRails.PlayerEditor
     public static class ZonesSetup
     {
         private const string Root = "Zones";
-        private const float StreamMinX = -14f, StreamMaxX = -11f;
 
         [MenuItem("Tools/WhisperOnTheRails/Proto/Build Level Zones")]
         public static void Run()
@@ -76,75 +75,6 @@ namespace WhisperOnTheRails.PlayerEditor
             PipPrototypeSetup.Set(zone, "zoneName", title);
             PipPrototypeSetup.Set(zone, "tip", tip);
             PipPrototypeSetup.Set(zone, "banner", banner);
-        }
-
-        // The bridge is gone: the gap becomes water with three stepping stones and two broken stubs.
-        private static void BreakBridge(Transform root)
-        {
-            GameObject bridge = GameObject.Find("Bridge");
-            if (bridge == null)
-                return;
-            Vector3 c = bridge.transform.position;
-            float h = bridge.GetComponent<SpriteRenderer>() != null ? bridge.GetComponent<SpriteRenderer>().size.y : 2.4f;
-            bridge.SetActive(false);
-
-            var water = new GameObject("GapWater");
-            water.transform.SetParent(root, false);
-            water.transform.position = c;
-            water.layer = LayerMask.NameToLayer("Obstacle");
-            var r = water.AddComponent<SpriteRenderer>();
-            r.sprite = PipPrototypeSetup.LoadSprite("water");
-            r.drawMode = SpriteDrawMode.Tiled;
-            r.size = new Vector2(StreamMaxX - StreamMinX, h);
-            r.sortingOrder = -31796; // above the dirt path, so the water does not stop where the sand starts
-            var box = water.AddComponent<BoxCollider2D>();
-            box.isTrigger = true;
-            box.size = new Vector2(StreamMaxX - StreamMinX - 0.4f, h);
-            water.AddComponent<WaterZone>();
-
-            foreach (float x in new[] { -13.3f, -12.5f, -11.7f })
-            {
-                var stone = new GameObject("Stone");
-                stone.transform.SetParent(root, false);
-                stone.transform.position = new Vector3(x, c.y + (x == -12.5f ? 0.25f : -0.1f), 0f);
-                var sr = stone.AddComponent<SpriteRenderer>();
-                sr.sprite = PipPrototypeSetup.LoadSprite("stone");
-                sr.sortingOrder = -31790;
-                var circle = stone.AddComponent<CircleCollider2D>();
-                circle.isTrigger = true;
-                circle.radius = 0.45f;
-                stone.AddComponent<SafeGround>();
-            }
-            foreach (float x in new[] { StreamMinX - 0.1f, StreamMaxX + 0.1f })
-            {
-                var stub = new GameObject("BrokenBridge");
-                stub.transform.SetParent(root, false);
-                stub.transform.position = new Vector3(x, c.y, 0f);
-                stub.transform.rotation = Quaternion.Euler(0f, 0f, x < c.x ? -8f : 8f);
-                var sr = stub.AddComponent<SpriteRenderer>();
-                sr.sprite = PipPrototypeSetup.LoadSprite("bridge");
-                sr.drawMode = SpriteDrawMode.Tiled;
-                sr.size = new Vector2(0.9f, h * 0.8f);
-                sr.color = new Color(0.75f, 0.65f, 0.6f);
-                sr.sortingOrder = -31780;
-            }
-        }
-
-        // Soft foam-and-sand edges along both banks, so water blends into the ground.
-        private static void Shores(Transform root)
-        {
-            foreach (float x in new[] { StreamMinX, StreamMaxX })
-            {
-                var go = new GameObject("Shore");
-                go.transform.SetParent(root, false);
-                go.transform.position = new Vector3(x + (x == StreamMinX ? -0.05f : 0.05f), 0f, 0f);
-                var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = PipPrototypeSetup.LoadSprite("shore");
-                sr.drawMode = SpriteDrawMode.Tiled;
-                sr.size = new Vector2(0.6f, 40f);
-                sr.flipX = x == StreamMinX;
-                sr.sortingOrder = -31794;
-            }
         }
 
         private static void Darkness(Transform root, Vector2 center, Vector2 size)
@@ -419,7 +349,7 @@ namespace WhisperOnTheRails.PlayerEditor
 
         private static void ImportSprites()
         {
-            foreach (string n in new[] { "turtle_1", "turtle_2", "sign", "soft_rect", "sign_village", "sign_stream", "sign_grove", "tag_mino", "tag_turtle", "tag_owl", "shore", "tag_board" })
+            foreach (string n in new[] { "soft_rect", "sign_village", "sign_stream", "sign_grove", "tag_mino", "tag_turtle", "tag_owl", "tag_board" })
             {
                 var importer = (TextureImporter)AssetImporter.GetAtPath("Assets/_Project/Proto/Sprites/" + n + ".png");
                 if (importer == null)
