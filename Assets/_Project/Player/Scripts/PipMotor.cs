@@ -11,6 +11,7 @@ namespace WhisperOnTheRails.Player
     {
         [SerializeField] private PipData data;
         [SerializeField] private PipWater water;
+        [SerializeField, Tooltip("Ice and deep snow (optional)")] private PipTerrain terrain;
 
         private Rigidbody2D body;
         private PipInput input;
@@ -131,6 +132,8 @@ namespace WhisperOnTheRails.Player
 
             if (water != null)
                 maxSpeed *= water.SpeedMultiplier;
+            if (terrain != null)
+                maxSpeed *= terrain.SpeedMultiplier;
             Vector2 desired = move * maxSpeed;
             Vector2 current = body.linearVelocity;
             float rate;
@@ -144,6 +147,8 @@ namespace WhisperOnTheRails.Player
             {
                 rate = data.runSpeed / data.decelerationTime;
             }
+            if (terrain != null)
+                rate *= terrain.Grip; // on ice Pip speeds up, turns and stops slowly: he slides
             body.linearVelocity = Vector2.MoveTowards(current, desired, rate * dt);
             SetState(target);
         }

@@ -173,12 +173,15 @@ namespace WhisperOnTheRails.PlayerEditor
                 return;
             var so = new SerializedObject(cards);
             SerializedProperty pages = so.FindProperty("pages");
-            pages.arraySize = 2;
+            pages.arraySize = 3;
             Page(pages.GetArrayElementAtIndex(0), "Chapter 2: Midnight Snow",
-                "The first snow is falling and it crunches: every step is louder!\nThree more invitations, and the train leaves sooner tonight.",
+                "Snow fell and the forest changed: the houses are in new places!\nSnow crunches, so every step is louder, and the train leaves sooner.",
                 Art("Pip/pip_idle_1"), Spr("moon"), null, null);
-            Page(pages.GetArrayElementAtIndex(1), "The foxes are hungry",
-                "Two foxes now, one even near the village, and two owls.\nSneak, hide in bushes and throw acorns to lure them away.",
+            Page(pages.GetArrayElementAtIndex(1), "Ice and snowdrifts",
+                "The brook and the pond are frozen: on ice Pip slides and can't stop fast!\nSnowdrifts slow him down, but he can hide inside them.",
+                Spr("ice_pond"), Spr("snowdrift"), null, null);
+            Page(pages.GetArrayElementAtIndex(2), "The foxes are hungry",
+                "Two foxes and two owls tonight. The pine wall has one narrow gap, right next to Hazel's burrow.\nSneak, hide and throw acorns to lure them away.",
                 Art("Hazel/hazel_walk_1"), Spr("ear"), null, Spr("hint_sneak"));
             so.ApplyModifiedPropertiesWithoutUndo();
         }
