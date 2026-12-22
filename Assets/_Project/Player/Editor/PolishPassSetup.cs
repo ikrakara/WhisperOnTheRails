@@ -600,6 +600,8 @@ namespace WhisperOnTheRails.PlayerEditor
         // Hazel now patrols in front of the north house, so the acorn has a clear job: lure her away.
         private static void GuardHouseWithHazel()
         {
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "L1")
+                return; // L2 keeps Sema's own placement
             var points = new[] { new Vector2(1f, 9.5f), new Vector2(11f, 9.5f), new Vector2(11f, 6.5f), new Vector2(1f, 6.5f) };
             for (int i = 0; i < points.Length; i++)
             {

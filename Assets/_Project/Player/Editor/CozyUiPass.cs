@@ -20,6 +20,16 @@ namespace WhisperOnTheRails.PlayerEditor
         {
             ImportSprites();
             EditorSceneManager.SaveOpenScenes();
+            const string prefabPath = "Assets/_Project/UI/Prefabs/SettingsPanel.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null)
+            {
+                GameObject pr = PrefabUtility.LoadPrefabContents(prefabPath);
+                var prRect = (RectTransform)pr.transform;
+                prRect.sizeDelta = new Vector2(600f, 220f);
+                LayoutRows(prRect);
+                PrefabUtility.SaveAsPrefabAsset(pr, prefabPath);
+                PrefabUtility.UnloadPrefabContents(pr);
+            }
             foreach (string name in new[] { "MainMenu", "L1", "L2" })
             {
                 string path = "Assets/_Project/Scenes/" + name + ".unity";
@@ -103,7 +113,7 @@ namespace WhisperOnTheRails.PlayerEditor
                 if (t.name == "ControlsCard")
                     t.gameObject.SetActive(false);
                 if (t.name == "SettingsPanel" && t.parent == root)
-                    Place(t, new Vector2(0f, 1f), new Vector2(30f, -30f), new Vector2(560f, 210f));
+                    Place(t, new Vector2(0f, 1f), new Vector2(30f, -30f), new Vector2(600f, 230f));
             }
 
             Transform quit = root.Find("QuitButton");
@@ -229,6 +239,73 @@ namespace WhisperOnTheRails.PlayerEditor
                 }
                 foreach (Button b in t.GetComponentsInChildren<Button>(true))
                     StyleButton(b, 30);
+                LayoutRows((RectTransform)t);
+            }
+        }
+
+        private static void Record(Object o)
+        {
+            if (o != null && PrefabUtility.IsPartOfPrefabInstance(o))
+                PrefabUtility.RecordPrefabInstancePropertyModifications(o);
+        }
+
+        // One row per slider: label on the left, slider on the right, nothing overlaps.
+        private static void LayoutRows(RectTransform panel)
+        {
+            foreach (LayoutGroup g in panel.GetComponentsInChildren<LayoutGroup>(true))
+                g.enabled = false;
+            foreach (ContentSizeFitter f in panel.GetComponentsInChildren<ContentSizeFitter>(true))
+                f.enabled = false;
+
+            var sliders = new System.Collections.Generic.List<Slider>();
+            var labels = new System.Collections.Generic.List<Graphic>();
+            foreach (string row in new[] { "Music", "Sfx" })
+            {
+                Transform sl = FindDeep(panel, row + "Slider");
+                Transform lb = FindDeep(panel, row + "Label");
+                if (sl != null && sl.GetComponent<Slider>() != null)
+                    sliders.Add(sl.GetComponent<Slider>());
+                if (lb != null && lb.GetComponent<Graphic>() != null)
+                    labels.Add(lb.GetComponent<Graphic>());
+            }
+            sliders.Sort((a, b) => b.transform.position.y.CompareTo(a.transform.position.y));
+            labels.Sort((a, b) => b.transform.position.y.CompareTo(a.transform.position.y));
+
+            float w = panel.sizeDelta.x;
+            float rowGap = 80f;
+            float top = (sliders.Count - 1) * rowGap * 0.5f;
+            float labelW = 130f;
+            float left = -w * 0.5f + 75f;
+            float sliderLeft = left + labelW + 15f;
+            float sliderRight = w * 0.5f - 70f;
+
+            for (int i = 0; i < sliders.Count; i++)
+            {
+                float y = top - i * rowGap;
+                Transform s = sliders[i].transform;
+                Place(s, new Vector2(0.5f, 0.5f), new Vector2((sliderLeft + sliderRight) * 0.5f, y), new Vector2(sliderRight - sliderLeft, 34f));
+                Record(s);
+                if (i < labels.Count)
+                {
+                    Graphic l = labels[i];
+                    Place(l.transform, new Vector2(0.5f, 0.5f), new Vector2(left + labelW * 0.5f, y), new Vector2(labelW, 60f));
+                    l.color = Ink;
+                    if (l is TMP_Text tmp)
+                    {
+                        tmp.fontSize = 32;
+                        tmp.enableAutoSizing = false;
+                        tmp.fontStyle = FontStyles.Bold;
+                        tmp.alignment = TextAlignmentOptions.MidlineLeft;
+                    }
+                    else if (l is Text txt)
+                    {
+                        txt.fontSize = 32;
+                        txt.fontStyle = FontStyle.Bold;
+                        txt.alignment = TextAnchor.MiddleLeft;
+                    }
+                    Record(l);
+                    Record(l.transform);
+                }
             }
         }
 

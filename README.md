@@ -40,12 +40,12 @@ lure enemies away, and get back on the train before it leaves.
 ## Levels
 - **L1 Lantern Woods**: three sections with rising difficulty: Lantern Village (safe, learn to deliver),
   Willow Stream (stepping stones, water is slow and noisy), Whisper Grove (dark, Hazel on guard, a sleeping owl).
-- **L2 Midnight Snow**: the same woods at midnight in the first snow: darker, less time, more enemies.
+- **L2 Midnight Snow**: the same woods at midnight in the first snow: darker night, 2:30 instead of 3:00, steps are 35% louder on crunchy snow, a second Hazel near the village and a second owl.
 
 ## Features mapped to the rubric (2D track)
 | Criterion | What we built | Where |
 |---|---|---|
-| NPC and enemy AI (25) | **Hazel** (enemy): Patrol, Investigate (noise), Chase, Attack (steals a letter), Flee to burrow. **Mino / Turtle / Mother Owl** (shy recipients): Idle, Alert, Hide, Approach. **Owl**: Sleep, Awake, Alarm (alerts Hazel). Detection: range + line of sight with `Physics2D.Raycast`, plus hearing through noise events. Grid A* pathfinding around obstacles. All values in `NPCData` ScriptableObjects | `Assets/_Project/AI`, `Data/NPC` |
+| NPC and enemy AI (25) | **Hazel** (enemy): Patrol, Investigate (noise), Chase, Attack (steals a letter), Flee to burrow. **Mino / Turtle / Mother Owl** (shy recipients): Idle, Alert, Hide, Approach. **Owl**: Sleep, Awake, Alarm (alerts Hazel). Detection: range + line of sight with `Physics2D.Raycast`, plus hearing through noise events. Grid A* pathfinding around obstacles. All values in `NPCData` ScriptableObjects. Debug: press F1 in game for the AI overlay (state, sight ray, A* path); scene `Level/Sandbox_Sema` + T runs 16 automated AI checks | `Assets/_Project/AI`, `Data/NPC` |
 | Player control and game feel (15) | New Input System, acceleration curve, **coyote time** and **hop buffer**, dash buffer, screen shake, squash and stretch, dust and noise rings, wading in water, controls explained in game (cards, key bar) | `Player/Scripts/PipMotor.cs`, `PipInput.cs`, `PipData.asset` |
 | Core loop and game state (10) | Clear goal, win (board the train) and lose (time out / health), main menu, pause, game over, restart, next level, central `GameStateManager` | `Core/Runtime/GameStateManager.cs`, `UI` |
 | Level design (10) | Two levels; L1 has three sections with rising difficulty; ground built on a **Tilemap**; guided by the lantern path, signs and the minimap | `Scenes/L1.unity`, `Scenes/L2.unity`, `Player/Editor/ZonesSetup.cs` |
@@ -54,7 +54,7 @@ lure enemies away, and get back on the train before it leaves.
 | Visuals and animation (7) | Animator with transitions for Pip (idle, walk, run, sneak, hop, dash, hit); NPC frame animation; particles for dust, steam, hearts, falling leaves and snow; URP 2D lights and post-processing | `Art/Characters`, `Player/Data` |
 | Audio (5) | Music, ambience and sound effects for steps (per surface), hop, dash, splash, whisper, acorns, delivery and train whistle; volume sliders in the settings menu | `Audio` |
 | Code architecture (7) | Small single-purpose components, ScriptableObject data and event channels between systems, interfaces (`IStationRecipient`, `IInteractable`), meaningful Git history through feature branches and pull requests | whole project |
-| Build, stability and performance (5) | Windows standalone build, no Console errors, checked with the Profiler | `Builds/` (not in Git) |
+| Build, stability and performance (5) | Windows standalone build, no Console errors | `Builds/` (not in Git) |
 
 ## Credits
 | Asset | Author / source | License |
