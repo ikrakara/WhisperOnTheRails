@@ -397,6 +397,7 @@ GameObject:
   - component: {fileID: 312026654}
   - component: {fileID: 312026653}
   - component: {fileID: 312026659}
+  - component: {fileID: 312026660}
   m_Layer: 7
   m_Name: Hazel
   m_TagString: Untagged
@@ -580,6 +581,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.AI.SpriteFacing
   target: {fileID: 312026657}
   minStep: 0.002
+--- !u!114 &312026660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 312026652}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 464e8ba741ed5ea4d80cad0526bca93a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.AI.SpriteFrameAnimator
+  body: {fileID: 312026657}
+  npc: {fileID: 312026653}
+  walkFrames:
+  - {fileID: 21300000, guid: 2618201dd529cc842a9334de472c7c0e, type: 3}
+  - {fileID: 21300000, guid: dd8948bea4ff3644ca14056f59f921c7, type: 3}
+  hideFrame: {fileID: 0}
+  attackFrames:
+  - {fileID: 21300000, guid: ff368723c6682a04f858a6b3b261b479, type: 3}
+  - {fileID: 21300000, guid: e61a8b2777a6d9d4395b33d11a461e68, type: 3}
+  walkFps: 7
+  attackFps: 8
 --- !u!1 &410717474
 GameObject:
   m_ObjectHideFlags: 0
@@ -595,6 +619,7 @@ GameObject:
   - component: {fileID: 410717476}
   - component: {fileID: 410717475}
   - component: {fileID: 410717481}
+  - component: {fileID: 410717482}
   m_Layer: 7
   m_Name: Mino
   m_TagString: Untagged
@@ -774,6 +799,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.AI.SpriteFacing
   target: {fileID: 410717479}
   minStep: 0.002
+--- !u!114 &410717482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 410717474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 464e8ba741ed5ea4d80cad0526bca93a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.AI.SpriteFrameAnimator
+  body: {fileID: 410717479}
+  npc: {fileID: 410717475}
+  walkFrames:
+  - {fileID: 21300000, guid: 1c17fd1ff78c2b14a8d9c03f1f496613, type: 3}
+  - {fileID: 21300000, guid: fd340627b2ecfd3468fe74e19693cf0a, type: 3}
+  hideFrame: {fileID: 21300000, guid: 0c82ab401331860438a37056d1d9fa57, type: 3}
+  attackFrames: []
+  walkFps: 6
+  attackFps: 8
 --- !u!1 &508314234
 GameObject:
   m_ObjectHideFlags: 0
