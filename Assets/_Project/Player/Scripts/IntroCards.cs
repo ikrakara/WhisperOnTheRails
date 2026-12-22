@@ -20,6 +20,7 @@ namespace WhisperOnTheRails.Player
             public Sprite left;
             public Sprite right;
             public Sprite middle;
+            [Tooltip("Picture of the keys for this page (e.g. the E key)")] public Sprite keys;
         }
 
         [SerializeField] private Page[] pages;
@@ -30,6 +31,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private Image leftImage;
         [SerializeField] private Image rightImage;
         [SerializeField] private Image middleImage;
+        [SerializeField] private Image keysImage;
         [SerializeField, Tooltip("Word next to the SPACE key: next / start")] private TMP_Text nextLabel;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip pageSound;
@@ -78,6 +80,7 @@ namespace WhisperOnTheRails.Player
             SetImage(leftImage, page.left);
             SetImage(rightImage, page.right);
             SetImage(middleImage, page.middle);
+            SetImage(keysImage, page.keys);
             float side = page.middle != null ? 290f : 180f;
             if (leftImage != null)
                 leftImage.rectTransform.anchoredPosition = new Vector2(-side, leftImage.rectTransform.anchoredPosition.y);

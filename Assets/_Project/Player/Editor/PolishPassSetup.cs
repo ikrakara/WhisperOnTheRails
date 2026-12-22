@@ -16,7 +16,7 @@ namespace WhisperOnTheRails.PlayerEditor
     {
         private const string Sprites = "Assets/_Project/Proto/Sprites/";
         private static readonly string[] NewSprites =
-            { "panel_parchment", "panel_dark", "envelope_empty", "envelope_full", "ear", "train_icon", "moon", "keycap", "track_strip", "wave", "map_dot", "arrow_keys" };
+            { "panel_parchment", "panel_dark", "envelope_empty", "envelope_full", "ear", "train_icon", "moon", "keycap", "track_strip", "map_dot", "arrow_keys", "hint_move", "hint_give", "hint_sneak", "map_house" };
 
         private static readonly Color Ink = new Color(0.25f, 0.17f, 0.12f);
 
@@ -34,7 +34,7 @@ namespace WhisperOnTheRails.PlayerEditor
                 return;
             }
             Transform hud = hudGo.transform;
-            foreach (string n in new[] { "TopBar", "EarPanel", "PromptPanel", "IntroCards", "KeyBar", "Minimap", "Banner" })
+            foreach (string n in new[] { "TopBar", "EarPanel", "PromptPanel", "IntroCards", "KeyBar", "Minimap", "Banner", "ObjectivePanel" })
             {
                 Transform old = hud.Find(n);
                 if (old != null)
@@ -63,6 +63,8 @@ namespace WhisperOnTheRails.PlayerEditor
             BuildMinimap(hud, pip);
             GuardHouseWithHazel();
             BuildPrompt(hud, pip);
+            BuildStatus(hud, uiCanvas);
+            Hide(hud, "GuideArrow");
             BuildCards(hud, sfx);
             UpdateHints(hud);
             GrowStationZones();
@@ -77,27 +79,29 @@ namespace WhisperOnTheRails.PlayerEditor
 
         private static void BuildTopBar(Transform hud, GameStateManager game, IntEventChannel onDelivery, IntEventChannel onTick, AudioSource sfx)
         {
-            RectTransform bar = Panel("TopBar", hud, "panel_parchment", new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(720f, 175f));
+            RectTransform bar = Panel("TopBar", hud, "panel_parchment", new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(820f, 180f));
             var envelopes = new Image[3];
             for (int i = 0; i < 3; i++)
             {
-                RectTransform e = Box("Envelope" + i, bar, new Vector2(0.5f, 1f), new Vector2(-95f + 95f * i, -44f), new Vector2(76f, 57f));
+                RectTransform e = Box("Envelope" + i, bar, new Vector2(0.5f, 1f), new Vector2(-180f + 95f * i, -46f), new Vector2(76f, 57f));
                 envelopes[i] = e.gameObject.AddComponent<Image>();
                 envelopes[i].sprite = Spr("envelope_empty");
             }
 
-            RectTransform track = Box("Track", bar, new Vector2(0.5f, 1f), new Vector2(-25f, -106f), new Vector2(540f, 20f));
+            RectTransform track = Box("Track", bar, new Vector2(0.5f, 1f), new Vector2(-95f, -108f), new Vector2(480f, 20f));
             var trackImage = track.gameObject.AddComponent<Image>();
             trackImage.sprite = Spr("track_strip");
             trackImage.type = Image.Type.Tiled;
             trackImage.pixelsPerUnitMultiplier = 0.5f;
-            RectTransform train = Box("TrainIcon", track, new Vector2(0.5f, 0.5f), new Vector2(-270f, 14f), new Vector2(72f, 41f));
+            RectTransform train = Box("TrainIcon", track, new Vector2(0.5f, 0.5f), new Vector2(-240f, 14f), new Vector2(72f, 41f));
             train.gameObject.AddComponent<Image>().sprite = Spr("train_icon");
-            RectTransform moon = Box("Moon", bar, new Vector2(0.5f, 1f), new Vector2(295f, -100f), new Vector2(52f, 52f));
+            RectTransform moon = Box("Moon", bar, new Vector2(0.5f, 1f), new Vector2(190f, -102f), new Vector2(52f, 52f));
             moon.gameObject.AddComponent<Image>().sprite = Spr("moon");
 
-            TMP_Text label = Label("Label", bar, new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(680f, 38f), 28, Ink);
+            TMP_Text label = Label("Label", bar, new Vector2(0.5f, 0f), new Vector2(-95f, 18f), new Vector2(480f, 40f), 30, Ink);
             label.fontStyle = FontStyles.Bold;
+            TMP_Text timeText = Label("Time", bar, new Vector2(0.5f, 0.5f), new Vector2(305f, -10f), new Vector2(180f, 90f), 64, Ink);
+            timeText.fontStyle = FontStyles.Bold;
 
             var top = bar.gameObject.AddComponent<TopBar>();
             PipPrototypeSetup.Set(top, "onDeliveryCompleted", onDelivery);
@@ -109,6 +113,7 @@ namespace WhisperOnTheRails.PlayerEditor
             PipPrototypeSetup.Set(top, "track", track);
             PipPrototypeSetup.Set(top, "trainIcon", train);
             PipPrototypeSetup.Set(top, "label", label);
+            PipPrototypeSetup.Set(top, "timeText", timeText);
             PipPrototypeSetup.Set(top, "audioSource", sfx);
             PipPrototypeSetup.Set(top, "whistle", PipPrototypeSetup.Clip("whistle"));
 
@@ -162,6 +167,89 @@ namespace WhisperOnTheRails.PlayerEditor
             seg.gameObject.AddComponent<Image>().color = color;
         }
 
+        // Top left: one panel with a heart + health bar and an acorn icon + count,
+        // and the objective line on its own panel with a letter icon.
+        private static void BuildStatus(Transform hud, GameObject uiCanvas)
+        {
+            var acorns = hud.Find("Acorns") as RectTransform;
+            if (acorns != null)
+            {
+                foreach (string n in new[] { "HeartIcon", "AcornIcon" })
+                {
+                    Transform old = acorns.Find(n);
+                    if (old != null)
+                        Object.DestroyImmediate(old.gameObject);
+                }
+                acorns.anchorMin = acorns.anchorMax = acorns.pivot = new Vector2(0f, 1f);
+                acorns.anchoredPosition = new Vector2(20f, -20f);
+                acorns.sizeDelta = new Vector2(400f, 132f);
+                var bg = acorns.GetComponent<Image>();
+                bg.sprite = Spr("panel_dark");
+                bg.type = Image.Type.Sliced;
+                bg.pixelsPerUnitMultiplier = 1.6f;
+                bg.color = Color.white;
+                Icon(acorns, "HeartIcon", "heart", new Vector2(42f, -38f), new Vector2(44f, 40f));
+                Icon(acorns, "AcornIcon", "acorn", new Vector2(42f, -92f), new Vector2(46f, 46f));
+                var text = acorns.Find("Text") as RectTransform;
+                if (text != null)
+                {
+                    text.anchorMin = text.anchorMax = text.pivot = new Vector2(0f, 1f);
+                    text.anchoredPosition = new Vector2(78f, -70f);
+                    text.sizeDelta = new Vector2(300f, 44f);
+                    var t = text.GetComponent<TMP_Text>();
+                    t.alignment = TextAlignmentOptions.MidlineLeft;
+                    t.fontSize = 36;
+                    t.fontStyle = FontStyles.Bold;
+                    t.color = new Color(1f, 0.9f, 0.6f);
+                    t.text = "x 3";
+                }
+            }
+            if (uiCanvas != null)
+                foreach (Transform t in uiCanvas.GetComponentsInChildren<Transform>(true))
+                    if (t.name == "DurabilityBar")
+                    {
+                        var bar = (RectTransform)t;
+                        bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(0f, 1f);
+                        bar.anchoredPosition = new Vector2(86f, -26f);
+                        bar.sizeDelta = new Vector2(310f, 26f);
+                        foreach (Image img in bar.GetComponentsInChildren<Image>(true))
+                        {
+                            bool isFill = img.name.ToLower().Contains("fill");
+                            img.color = isFill ? new Color(1f, 0.38f, 0.48f) : new Color(0.12f, 0.08f, 0.14f, 1f);
+                            EditorUtility.SetDirty(img);
+                        }
+                        EditorUtility.SetDirty(bar);
+                    }
+
+            var objective = hud.Find("Objective") as RectTransform;
+            if (objective != null)
+            {
+                RectTransform panel = Panel("ObjectivePanel", hud, "panel_dark", new Vector2(0f, 1f), new Vector2(20f, -160f), new Vector2(520f, 64f));
+                panel.SetSiblingIndex(objective.GetSiblingIndex());
+                Icon(panel, "LetterIcon", "envelope_full", new Vector2(40f, -32f), new Vector2(46f, 34f));
+                objective.anchorMin = objective.anchorMax = objective.pivot = new Vector2(0f, 1f);
+                objective.anchoredPosition = new Vector2(88f, -167f);
+                objective.sizeDelta = new Vector2(440f, 50f);
+                var t = objective.GetComponent<TMP_Text>();
+                t.textWrappingMode = TextWrappingModes.NoWrap;
+                t.enableAutoSizing = true;
+                t.fontSizeMin = 22;
+                t.fontSizeMax = 32;
+                t.fontSize = 32;
+                t.fontStyle = FontStyles.Bold;
+                t.color = Color.white;
+            }
+        }
+
+        private static void Icon(Transform parent, string name, string sprite, Vector2 position, Vector2 size)
+        {
+            RectTransform r = Box(name, parent, new Vector2(0f, 1f), position, size);
+            r.pivot = new Vector2(0.5f, 0.5f);
+            var img = r.gameObject.AddComponent<Image>();
+            img.sprite = Spr(sprite);
+            img.preserveAspect = true;
+        }
+
         private static void BuildPrompt(Transform hud, GameObject pip)
         {
             RectTransform panel = Panel("PromptPanel", hud, "panel_dark", new Vector2(0.5f, 0f), new Vector2(0f, 135f), new Vector2(940f, 80f));
@@ -213,10 +301,11 @@ namespace WhisperOnTheRails.PlayerEditor
             RectTransform card = Panel("Card", root, "panel_parchment", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100f, 680f));
             TMP_Text title = Label("Title", card, new Vector2(0.5f, 0.5f), new Vector2(0f, 260f), new Vector2(1000f, 80f), 60, new Color(0.55f, 0.2f, 0.25f));
             title.fontStyle = FontStyles.Bold;
-            Image left = Box("Left", card, new Vector2(0.5f, 0.5f), new Vector2(-180f, 70f), new Vector2(260f, 220f)).gameObject.AddComponent<Image>();
-            Image right = Box("Right", card, new Vector2(0.5f, 0.5f), new Vector2(180f, 70f), new Vector2(260f, 220f)).gameObject.AddComponent<Image>();
-            TMP_Text body = Label("Body", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -145f), new Vector2(980f, 180f), 38, Ink);
-            Image middle = Box("Middle", card, new Vector2(0.5f, 0.5f), new Vector2(0f, 70f), new Vector2(240f, 210f)).gameObject.AddComponent<Image>();
+            Image left = Box("Left", card, new Vector2(0.5f, 0.5f), new Vector2(-180f, 95f), new Vector2(240f, 190f)).gameObject.AddComponent<Image>();
+            Image right = Box("Right", card, new Vector2(0.5f, 0.5f), new Vector2(180f, 95f), new Vector2(240f, 190f)).gameObject.AddComponent<Image>();
+            TMP_Text body = Label("Body", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -170f), new Vector2(980f, 130f), 34, Ink);
+            Image keysImage = Box("Keys", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -55f), new Vector2(700f, 70f)).gameObject.AddComponent<Image>();
+            Image middle = Box("Middle", card, new Vector2(0.5f, 0.5f), new Vector2(0f, 95f), new Vector2(230f, 180f)).gameObject.AddComponent<Image>();
             TMP_Text footer = Label("Footer", card, new Vector2(0.5f, 0.5f), new Vector2(-440f, -282f), new Vector2(160f, 44f), 26, new Color(0.55f, 0.4f, 0.3f));
             RectTransform key = Box("SpaceKey", card, new Vector2(0.5f, 0.5f), new Vector2(-40f, -280f), new Vector2(190f, 62f));
             var keyImage = key.gameObject.AddComponent<Image>();
@@ -236,13 +325,13 @@ namespace WhisperOnTheRails.PlayerEditor
             {
                 MakePage("Meet Pip!",
                      "Pip is a little hedgehog postman.\nTonight is the Lantern Festival in the Whisper Woods.",
-                     Art("Pip/pip_idle_1"), Spr("envelope_full")),
+                     Art("Pip/pip_idle_1"), Spr("envelope_full"), null, Spr("hint_move")),
                 MakePage("Deliver 3 invitations",
                      "Mino the squirrel, Grandpa Turtle and Mother Owl are waiting.\nFollow the arrow and the lanterns. At each mailbox press E.",
-                     Art("Mino/mino_walk_1"), Art("Owl/owl_awake_1"), Spr("turtle_1")),
+                     Art("Mino/mino_walk_1"), Art("Owl/owl_awake_1"), Spr("turtle_1"), Spr("hint_give")),
                 MakePage("Shh... be quiet!",
                      "Hazel the fox guards the house in the north and steals letters.\nThrow an acorn (Q) far away: she runs to the sound. Then sneak past with C.",
-                     Spr("ear"), Art("Hazel/hazel_walk_1")),
+                     Spr("ear"), Art("Hazel/hazel_walk_1"), null, Spr("hint_sneak")),
                 MakePage("Catch the night train!",
                      "Watch the little train at the top: when it reaches the moon, the mail train leaves.\nDeliver all 3 letters and get back on board in time!",
                      Spr("mail_train"), Spr("moon")),
@@ -255,6 +344,7 @@ namespace WhisperOnTheRails.PlayerEditor
             PipPrototypeSetup.Set(cards, "leftImage", left);
             PipPrototypeSetup.Set(cards, "rightImage", right);
             PipPrototypeSetup.Set(cards, "middleImage", middle);
+            PipPrototypeSetup.Set(cards, "keysImage", keysImage);
             PipPrototypeSetup.Set(cards, "nextLabel", nextLabel);
             PipPrototypeSetup.Set(cards, "audioSource", sfx);
             PipPrototypeSetup.Set(cards, "pageSound", PipPrototypeSetup.Clip("acorn_pickup"));
@@ -410,8 +500,8 @@ namespace WhisperOnTheRails.PlayerEditor
             var markers = new GameObject("MinimapMarkers").transform;
             foreach (StationZone zone in Object.FindObjectsByType<StationZone>(FindObjectsSortMode.None))
             {
-                Marker(markers, layer, zone.transform, zone.Station, Spr("map_dot"), 5f, new Color(1f, 0.85f, 0.2f), true);
-                Marker(markers, layer, zone.transform, zone.Station, Spr("envelope_full"), 3.6f, Color.white, true);
+                Marker(markers, layer, zone.transform, zone.Station, Spr("map_dot"), 7f, new Color(1f, 0.85f, 0.2f, 0.85f), true);
+                Marker(markers, layer, zone.transform, zone.Station, Spr("map_house"), 5f, Color.white, false);
             }
             Marker(markers, layer, pip.transform, null, Spr("map_dot"), 3.4f, new Color(0.4f, 0.85f, 1f), false);
             Marker(markers, layer, pip.transform, null, Art("Pip/pip_idle_1"), 2.6f, Color.white, false);
@@ -538,8 +628,8 @@ namespace WhisperOnTheRails.PlayerEditor
             }
         }
 
-        private static IntroCards.Page MakePage(string title, string body, Sprite left, Sprite right, Sprite middle = null) =>
-            new IntroCards.Page { title = title, body = body, left = left, right = right, middle = middle };
+        private static IntroCards.Page MakePage(string title, string body, Sprite left, Sprite right, Sprite middle = null, Sprite keys = null) =>
+            new IntroCards.Page { title = title, body = body, left = left, right = right, middle = middle, keys = keys };
 
         private static void SetPages(IntroCards cards, IntroCards.Page[] pages)
         {
@@ -554,6 +644,7 @@ namespace WhisperOnTheRails.PlayerEditor
                 p.FindPropertyRelative("left").objectReferenceValue = pages[i].left;
                 p.FindPropertyRelative("right").objectReferenceValue = pages[i].right;
                 p.FindPropertyRelative("middle").objectReferenceValue = pages[i].middle;
+                p.FindPropertyRelative("keys").objectReferenceValue = pages[i].keys;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
         }

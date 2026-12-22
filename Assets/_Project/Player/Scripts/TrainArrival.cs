@@ -15,7 +15,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private ParticleSystem steam;
         [SerializeField] private float rollDistance = 14f;
         [SerializeField] private float rollTime = 2.4f;
-        [SerializeField] private float hopTime = 0.45f;
+        [SerializeField] private float stepTime = 1f;
 
         private IEnumerator Start()
         {
@@ -48,13 +48,17 @@ namespace WhisperOnTheRails.Player
                 audioSource.PlayOneShot(whistle);
             yield return new WaitForSeconds(0.4f);
 
+            // Pip steps out of the door and walks down onto the platform right in front of it.
             Vector3 pipStart = door != null ? door.position : pipEnd;
+            if (door != null)
+                pipEnd = new Vector3(door.position.x, pipEnd.y, pipEnd.z);
             foreach (SpriteRenderer s in sprites)
                 s.enabled = true;
-            for (float t = 0f; t < hopTime; t += Time.deltaTime)
+            for (float t = 0f; t < stepTime; t += Time.deltaTime)
             {
-                float k = t / hopTime;
-                pip.transform.position = Vector3.Lerp(pipStart, pipEnd, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.6f;
+                float k = Mathf.SmoothStep(0f, 1f, t / stepTime);
+                float bob = Mathf.Abs(Mathf.Sin(k * Mathf.PI * 3f)) * 0.08f; // three small steps
+                pip.transform.position = Vector3.Lerp(pipStart, pipEnd, k) + Vector3.up * bob;
                 yield return null;
             }
             pip.transform.position = pipEnd;

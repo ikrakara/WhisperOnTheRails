@@ -14,6 +14,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private RectTransform arrow;
         [SerializeField] private TMP_Text objectiveText;
         [SerializeField] private float edgePadding = 70f;
+        [SerializeField, Tooltip("Off when the minimap shows the way")] private bool showArrow;
         [SerializeField, Tooltip("Who lives at each station, same order as stations")] private string[] recipientNames;
 
         private void LateUpdate()
@@ -38,8 +39,8 @@ namespace WhisperOnTheRails.Player
                 target = train;
             if (objectiveText != null)
                 objectiveText.text = !allDone
-                    ? "Next: " + (who ?? "the next mailbox") + "  (follow the arrow, press E)"
-                    : "All invitations delivered! Hurry back to the train!";
+                    ? "<color=#FFD36B>NEXT:</color>  " + (who ?? "the next mailbox")
+                    : "<color=#FFD36B>NEXT:</color>  Back to the train!";
 
             UpdateArrow(target);
         }
@@ -47,7 +48,7 @@ namespace WhisperOnTheRails.Player
         private void UpdateArrow(Transform target)
         {
             Camera cam = Camera.main;
-            if (arrow == null || cam == null || target == null)
+            if (arrow == null || cam == null || target == null || !showArrow)
             {
                 if (arrow != null)
                     arrow.gameObject.SetActive(false);

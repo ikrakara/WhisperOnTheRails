@@ -7,7 +7,8 @@ using WhisperOnTheRails.Core;
 namespace WhisperOnTheRails.Player
 {
     // Top of the screen: one envelope per invitation and the train clock.
-    // The little train runs toward the moon; when it gets there the mail train leaves.
+    // Texts change only when an event arrives (OnTimerTick once a second, OnDeliveryCompleted);
+    // Update only plays small animations (envelope pop, banner pulse, night fade).
     public sealed class TopBar : MonoBehaviour
     {
         [SerializeField] private IntEventChannel onDeliveryCompleted;
@@ -19,6 +20,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private RectTransform track;
         [SerializeField] private RectTransform trainIcon;
         [SerializeField] private TMP_Text label;
+        [SerializeField, Tooltip("Big clock next to the moon")] private TMP_Text timeText;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip whistle;
         [SerializeField] private float warnSeconds = 30f;
@@ -26,15 +28,21 @@ namespace WhisperOnTheRails.Player
         [SerializeField, Tooltip("The night gets darker as midnight comes")] private Light2D globalLight;
         [SerializeField] private float nightIntensity = 0.45f;
 
-        private float dayIntensity = -1f;
-        private bool saidMinute;
-        private float bannerUntil;
+        private static readonly Color Ink = new Color(0.25f, 0.17f, 0.12f);
+        private static readonly Color Warn = new Color(0.85f, 0.15f, 0.15f);
 
         private int delivered;
-        private int secondsLeft = -1;
+        private float progress;
+        private float dayIntensity = -1f;
+        private bool saidMinute;
         private bool warned;
+        private bool late;
+        private float bannerUntil;
         private float popUntil;
         private int popIndex = -1;
+
+        private float Limit => game != null && game.Level != null ? game.Level.timeLimit : 180f;
+        private bool AllDone => game != null && game.AllDelivered;
 
         private void OnEnable()
         {
@@ -46,6 +54,7 @@ namespace WhisperOnTheRails.Player
                 foreach (Image e in envelopes)
                     if (e != null)
                         e.sprite = emptyEnvelope;
+            OnTick(Mathf.RoundToInt(Limit));
         }
 
         private void OnDisable()
@@ -63,9 +72,45 @@ namespace WhisperOnTheRails.Player
                 envelopes[i].sprite = i < delivered ? fullEnvelope : emptyEnvelope;
             popIndex = delivered - 1;
             popUntil = Time.unscaledTime + 0.5f;
+            RefreshLabel();
         }
 
-        private void OnTick(int seconds) => secondsLeft = seconds;
+        private void OnTick(int seconds)
+        {
+            float left = Mathf.Max(0, seconds);
+            progress = 1f - Mathf.Clamp01(left / Limit);
+            late = left <= warnSeconds;
+
+            if (track != null && trainIcon != null)
+            {
+                float w = track.rect.width;
+                trainIcon.anchoredPosition = new Vector2(-w / 2f + w * progress, trainIcon.anchoredPosition.y);
+            }
+            if (timeText != null)
+            {
+                timeText.text = Mathf.FloorToInt(left / 60f) + ":" + Mathf.FloorToInt(left % 60f).ToString("00");
+                timeText.color = late ? Warn : Ink;
+            }
+            if (!AllDone && left <= 60f && !saidMinute && seconds < Limit)
+            {
+                saidMinute = true;
+                ShowBanner("1 minute left! The train leaves at midnight!");
+            }
+            if (late && !warned)
+            {
+                warned = true;
+                ShowBanner(AllDone ? "Run to the train!" : "30 seconds! The train is leaving!");
+            }
+            RefreshLabel();
+        }
+
+        private void RefreshLabel()
+        {
+            if (label == null)
+                return;
+            label.text = AllDone ? "Back to the train!" : late ? "The train leaves soon!" : "The train leaves in";
+            label.color = late ? Warn : Ink;
+        }
 
         private void ShowBanner(string text)
         {
@@ -75,20 +120,12 @@ namespace WhisperOnTheRails.Player
                 return;
             banner.text = text;
             bannerUntil = Time.unscaledTime + 3f;
+            banner.gameObject.SetActive(true);
         }
 
+        // Animations only, no text updates here.
         private void Update()
         {
-            float limit = game != null && game.Level != null ? game.Level.timeLimit : 180f;
-            float left = secondsLeft < 0 ? limit : secondsLeft;
-            float progress = 1f - Mathf.Clamp01(left / limit);
-
-            if (track != null && trainIcon != null)
-            {
-                float w = track.rect.width;
-                trainIcon.anchoredPosition = new Vector2(-w / 2f + w * progress, trainIcon.anchoredPosition.y);
-            }
-
             for (int i = 0; i < envelopes.Length; i++)
             {
                 float s = 1f;
@@ -97,46 +134,24 @@ namespace WhisperOnTheRails.Player
                 envelopes[i].rectTransform.localScale = Vector3.one * s;
             }
 
-            bool allDone = game != null && game.AllDelivered;
-            bool late = left <= warnSeconds;
             if (globalLight != null)
             {
                 if (dayIntensity < 0f)
                     dayIntensity = globalLight.intensity;
-                globalLight.intensity = Mathf.Lerp(dayIntensity, nightIntensity, progress);
+                float target = Mathf.Lerp(dayIntensity, nightIntensity, progress);
+                globalLight.intensity = Mathf.MoveTowards(globalLight.intensity, target, Time.deltaTime * 0.05f);
             }
 
-            if (!allDone && left <= 60f && !saidMinute && secondsLeft >= 0)
+            if (banner != null && banner.gameObject.activeSelf)
             {
-                saidMinute = true;
-                ShowBanner("1 minute left! The train leaves at midnight!");
-            }
-            if (late && !warned && secondsLeft >= 0)
-            {
-                warned = true;
-                ShowBanner(allDone ? "Run to the train!" : "30 seconds! The train is leaving!");
-            }
-            if (banner != null)
-            {
-                bool on = Time.unscaledTime < bannerUntil;
-                banner.gameObject.SetActive(on);
-                if (on)
+                if (Time.unscaledTime >= bannerUntil)
+                    banner.gameObject.SetActive(false);
+                else
                     banner.transform.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 8f) * 0.05f);
             }
 
-            if (label == null)
-                return;
-            int m = Mathf.FloorToInt(left / 60f);
-            int sec = Mathf.FloorToInt(left % 60f);
-            string time = m + ":" + sec.ToString("00");
-            if (allDone)
-                label.text = "Back to the train!  " + time;
-            else if (late)
-                label.text = "The train leaves soon!  " + time;
-            else
-                label.text = "Invitations " + delivered + "/" + envelopes.Length + "    Train leaves in " + time;
-            label.color = late ? Color.Lerp(new Color(1f, 0.45f, 0.4f), Color.white, Mathf.PingPong(Time.unscaledTime * 2f, 1f))
-                               : new Color(0.25f, 0.17f, 0.12f);
+            if (late && timeText != null)
+                timeText.transform.localScale = Vector3.one * (1f + Mathf.PingPong(Time.unscaledTime * 2f, 0.12f));
         }
     }
 }

@@ -3,6 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using WhisperOnTheRails.Core;
 using WhisperOnTheRails.Delivery;
 using WhisperOnTheRails.Player;
 
@@ -32,11 +33,13 @@ namespace WhisperOnTheRails.PlayerEditor
             Transform root = new GameObject(Root).transform;
 
             TMP_Text banner = ZoneBanner(hudGo.transform);
-            BreakBridge(root);
+            GameObject bridge = FindInactive("Bridge");
+            if (bridge != null)
+                bridge.SetActive(true);
             Zone(root, "1 Lantern Village", new Rect(-30f, -20f, 16f, 40f), banner,
                 "Lantern Village", "The mail train waits until midnight.\nFind Mino the squirrel and press E!");
             Zone(root, "2 Willow Stream", new Rect(-14f, -20f, 44f, 24f), banner,
-                "Willow Stream", "The bridge is broken! Hop over the stones with SPACE.\nWater is slow and noisy.");
+                "Willow Stream", "Cross the bridge, or hop over the stones with SPACE.\nWalking in water is slow and noisy.");
             Zone(root, "3 Whisper Grove", new Rect(-10f, 4f, 40f, 16f), banner,
                 "Whisper Grove", "Hazel guards this dark grove. Sneak with C,\nor throw an acorn with Q to lure her away.");
             Darkness(root, new Vector2(10f, 12.5f), new Vector2(46f, 19f));
@@ -46,6 +49,7 @@ namespace WhisperOnTheRails.PlayerEditor
             Tag("Mino_1", "tag_mino");
             Tag("Mino_3", "tag_turtle");
             Tag("Mino_2", "tag_owl");
+            GroundTilemap();
             LanternPath(root);
             Arrival();
             Recipients();
@@ -92,7 +96,7 @@ namespace WhisperOnTheRails.PlayerEditor
             r.sprite = PipPrototypeSetup.LoadSprite("water");
             r.drawMode = SpriteDrawMode.Tiled;
             r.size = new Vector2(StreamMaxX - StreamMinX, h);
-            r.sortingOrder = -31850;
+            r.sortingOrder = -31796; // above the dirt path, so the water does not stop where the sand starts
             var box = water.AddComponent<BoxCollider2D>();
             box.isTrigger = true;
             box.size = new Vector2(StreamMaxX - StreamMinX - 0.4f, h);
@@ -123,6 +127,23 @@ namespace WhisperOnTheRails.PlayerEditor
                 sr.size = new Vector2(0.9f, h * 0.8f);
                 sr.color = new Color(0.75f, 0.65f, 0.6f);
                 sr.sortingOrder = -31780;
+            }
+        }
+
+        // Soft foam-and-sand edges along both banks, so water blends into the ground.
+        private static void Shores(Transform root)
+        {
+            foreach (float x in new[] { StreamMinX, StreamMaxX })
+            {
+                var go = new GameObject("Shore");
+                go.transform.SetParent(root, false);
+                go.transform.position = new Vector3(x + (x == StreamMinX ? -0.05f : 0.05f), 0f, 0f);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = PipPrototypeSetup.LoadSprite("shore");
+                sr.drawMode = SpriteDrawMode.Tiled;
+                sr.size = new Vector2(0.6f, 40f);
+                sr.flipX = x == StreamMinX;
+                sr.sortingOrder = -31794;
             }
         }
 
@@ -170,6 +191,33 @@ namespace WhisperOnTheRails.PlayerEditor
             sr.sortingLayerName = "Overlay";
             sr.sortingOrder = 300;
             sr.sharedMaterial = Unlit();
+        }
+
+        // The visible forest floor is the NavGrid Tilemap (one grass tile per cell), the same map the AI uses.
+        private static void GroundTilemap()
+        {
+            var tile = AssetDatabase.LoadAssetAtPath<UnityEngine.Tilemaps.Tile>("Assets/_Project/Player/Data/NavTile.asset");
+            GameObject nav = GameObject.Find("NavGrid");
+            if (tile == null || nav == null)
+                return;
+            tile.sprite = PipPrototypeSetup.LoadSprite("ground_grass");
+            tile.color = Color.white;
+            EditorUtility.SetDirty(tile);
+            var renderer = nav.GetComponentInChildren<UnityEngine.Tilemaps.TilemapRenderer>(true);
+            if (renderer != null)
+            {
+                renderer.enabled = true;
+                renderer.sortingOrder = -32000;
+                EditorUtility.SetDirty(renderer);
+            }
+            var map = nav.GetComponentInChildren<UnityEngine.Tilemaps.Tilemap>(true);
+            if (map != null)
+                map.RefreshAllTiles();
+            GameObject world = GameObject.Find("World");
+            Transform ground = world != null ? world.transform.Find("Ground") : null;
+            if (ground != null && ground.GetComponent<SpriteRenderer>() != null)
+                ground.GetComponent<SpriteRenderer>().enabled = false;
+            AssetDatabase.SaveAssets();
         }
 
         // Warm lanterns from the train to each house in story order: the layout shows the way.
@@ -225,6 +273,30 @@ namespace WhisperOnTheRails.PlayerEditor
                 PipPrototypeSetup.Set(arrival, "steam", so.FindProperty("steam").objectReferenceValue);
             }
             PipPrototypeSetup.Set(arrival, "whistle", PipPrototypeSetup.Clip("whistle"));
+
+            Transform door = train.transform.Find("Door");
+            if (door == null)
+                return;
+            Transform oldBeacon = door.Find("Beacon");
+            if (oldBeacon != null)
+                Object.DestroyImmediate(oldBeacon.gameObject);
+            var beacon = new GameObject("Beacon");
+            beacon.transform.SetParent(door, false);
+            beacon.transform.localPosition = new Vector3(0f, 2.4f, 0f);
+            var sr = beacon.AddComponent<SpriteRenderer>();
+            sr.sprite = PipPrototypeSetup.LoadSprite("tag_board");
+            sr.sortingLayerName = "Overlay";
+            sr.sortingOrder = 320;
+            sr.sharedMaterial = Unlit();
+            var glow = new GameObject("Glow").AddComponent<Light2D>();
+            glow.transform.SetParent(beacon.transform, false);
+            glow.lightType = Light2D.LightType.Point;
+            glow.pointLightOuterRadius = 3.5f;
+            glow.color = new Color(1f, 0.85f, 0.4f);
+            var bb = beacon.AddComponent<BoardingBeacon>();
+            PipPrototypeSetup.Set(bb, "game", Object.FindFirstObjectByType<GameStateManager>());
+            PipPrototypeSetup.Set(bb, "sign", sr);
+            PipPrototypeSetup.Set(bb, "glow", glow);
         }
 
         // Station 3 is Grandpa Turtle (slow), station 2 is Mother Owl; both stay ShyNPC recipients.
@@ -274,7 +346,7 @@ namespace WhisperOnTheRails.PlayerEditor
             PipPrototypeSetup.SetArray(guide, "stations", new Object[] { s1, s3, s2 });
             var so = new SerializedObject(guide);
             SerializedProperty names = so.FindProperty("recipientNames");
-            string[] values = { "Mino in Lantern Village", "Grandpa Turtle across Willow Stream", "Mother Owl in Whisper Grove" };
+            string[] values = { "Mino (Lantern Village)", "Grandpa Turtle (Willow Stream)", "Mother Owl (Whisper Grove)" };
             names.arraySize = values.Length;
             for (int i = 0; i < values.Length; i++)
                 names.GetArrayElementAtIndex(i).stringValue = values[i];
@@ -311,6 +383,14 @@ namespace WhisperOnTheRails.PlayerEditor
             return text;
         }
 
+        private static GameObject FindInactive(string name)
+        {
+            foreach (Transform t in Resources.FindObjectsOfTypeAll<Transform>())
+                if (t.name == name && t.gameObject.scene.IsValid())
+                    return t.gameObject;
+            return null;
+        }
+
         private static StationZone Station(string name)
         {
             GameObject go = GameObject.Find(name);
@@ -325,14 +405,14 @@ namespace WhisperOnTheRails.PlayerEditor
 
         private static void ImportSprites()
         {
-            foreach (string n in new[] { "turtle_1", "turtle_2", "sign", "soft_rect", "sign_village", "sign_stream", "sign_grove", "tag_mino", "tag_turtle", "tag_owl" })
+            foreach (string n in new[] { "turtle_1", "turtle_2", "sign", "soft_rect", "sign_village", "sign_stream", "sign_grove", "tag_mino", "tag_turtle", "tag_owl", "shore", "tag_board" })
             {
                 var importer = (TextureImporter)AssetImporter.GetAtPath("Assets/_Project/Proto/Sprites/" + n + ".png");
                 if (importer == null)
                     continue;
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
-                importer.spritePixelsPerUnit = n == "soft_rect" || n.StartsWith("sign_") ? 64f : n.StartsWith("tag_") ? 48f : 32f;
+                importer.spritePixelsPerUnit = n == "soft_rect" || n.StartsWith("sign_") ? 64f : n == "tag_board" ? 64f : n.StartsWith("tag_") ? 48f : 32f;
                 importer.filterMode = n == "soft_rect" ? FilterMode.Bilinear : FilterMode.Point;
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
                 importer.mipmapEnabled = false;
