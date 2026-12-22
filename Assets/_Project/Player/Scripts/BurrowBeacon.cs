@@ -42,7 +42,7 @@ namespace WhisperOnTheRails.Player
             if (stolen > lastStolen && banner != null)
             {
                 banner.text = "<size=120%>Hazel stole a letter!</size>\n<size=60%>Get it back at her burrow: the red dot on the map</size>";
-                banner.gameObject.SetActive(true);
+                banner.transform.parent.gameObject.SetActive(true);
                 hideBannerAt = Time.time + bannerTime;
             }
             lastStolen = stolen;
@@ -58,7 +58,7 @@ namespace WhisperOnTheRails.Player
             {
                 hideBannerAt = 0f;
                 if (banner != null)
-                    banner.gameObject.SetActive(false);
+                    banner.transform.parent.gameObject.SetActive(false);
             }
             if (sign != null && sign.enabled)
                 sign.transform.localPosition = signBase + Vector3.up * Mathf.Abs(Mathf.Sin(Time.time * 4f)) * 0.3f;

@@ -22,7 +22,7 @@ namespace WhisperOnTheRails.Player
                 return;
             shown = true;
             banner.text = "<size=120%>" + zoneName + "</size>\n<size=60%>" + tip + "</size>";
-            banner.gameObject.SetActive(true);
+            banner.transform.parent.gameObject.SetActive(true);
             hideAt = Time.time + showTime;
         }
 
@@ -32,7 +32,7 @@ namespace WhisperOnTheRails.Player
             {
                 hideAt = 0f;
                 if (banner != null)
-                    banner.gameObject.SetActive(false);
+                    banner.transform.parent.gameObject.SetActive(false);
             }
         }
     }

@@ -381,12 +381,19 @@ namespace WhisperOnTheRails.PlayerEditor
             if (old != null)
                 Object.DestroyImmediate(old.gameObject);
             RectTransform rect = PipPrototypeSetup.UiRect("ZoneBanner", hud, new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(1400f, 200f));
-            var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
-            text.fontSize = 64;
+            // A dark rounded backing so the message reads on any background.
+            var back = PipPrototypeSetup.UiRect("Back", rect, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1300f, 190f));
+            var backImage = back.gameObject.AddComponent<UnityEngine.UI.Image>();
+            backImage.sprite = PipPrototypeSetup.LoadSprite("panel_dark");
+            backImage.type = UnityEngine.UI.Image.Type.Sliced;
+            backImage.pixelsPerUnitMultiplier = 1.6f;
+            var label = PipPrototypeSetup.UiRect("Text", rect, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1260f, 180f));
+            var text = label.gameObject.AddComponent<TextMeshProUGUI>();
+            text.fontSize = 56;
             text.fontStyle = FontStyles.Bold;
             text.alignment = TextAlignmentOptions.Center;
             text.color = new Color(1f, 0.92f, 0.7f);
-            text.gameObject.SetActive(false);
+            rect.gameObject.SetActive(false);
             return text;
         }
 
