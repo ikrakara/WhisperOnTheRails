@@ -302,22 +302,29 @@ namespace WhisperOnTheRails.PlayerEditor
         // Station 3 is Grandpa Turtle (slow), station 2 is Mother Owl; both stay ShyNPC recipients.
         private static void Recipients()
         {
-            Dress("Mino_3", ArtAt("Proto/Sprites/turtle_1"), "Turtle_NPCData");
+            Dress("Mino_3", null, "Turtle_NPCData"); // Sema's walk animation gives it turtle frames
             Dress("Mino_2", ArtAt("Art/Characters/Owl/owl_awake_1"), null);
         }
 
         private static void Dress(string npcName, Sprite sprite, string dataName)
         {
             GameObject npc = GameObject.Find(npcName);
-            if (npc == null || sprite == null)
+            if (npc == null)
                 return;
-            foreach (Animator a in npc.GetComponentsInChildren<Animator>(true))
-                a.enabled = false;
-            SpriteRenderer sr = npc.GetComponentInChildren<SpriteRenderer>(true);
-            if (sr != null)
+            if (sprite != null)
             {
-                sr.sprite = sprite;
-                EditorUtility.SetDirty(sr);
+                // A fixed look (Mother Owl): no Mino frames from the walk animator.
+                foreach (Animator a in npc.GetComponentsInChildren<Animator>(true))
+                    a.enabled = false;
+                foreach (MonoBehaviour mb in npc.GetComponentsInChildren<MonoBehaviour>(true))
+                    if (mb.GetType().Name == "SpriteFrameAnimator")
+                        mb.enabled = false;
+                SpriteRenderer sr = npc.GetComponentInChildren<SpriteRenderer>(true);
+                if (sr != null)
+                {
+                    sr.sprite = sprite;
+                    EditorUtility.SetDirty(sr);
+                }
             }
             if (dataName == null)
                 return;

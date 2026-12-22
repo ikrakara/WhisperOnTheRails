@@ -42,6 +42,8 @@ namespace WhisperOnTheRails.Player
                     SetPrompt("Hazel stole a letter! Find her burrow to get it back");
                 else if (state != null && state.IsHidden)
                     SetPrompt("Hidden in the bush: Hazel can't see you");
+                else if (motor.State == PipState.Sneak)
+                    SetPrompt("Sneaking: your steps are silent");
                 else
                     SetPrompt(null);
                 return;

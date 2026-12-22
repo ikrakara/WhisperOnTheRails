@@ -16,7 +16,7 @@ namespace WhisperOnTheRails.PlayerEditor
     {
         private const string Sprites = "Assets/_Project/Proto/Sprites/";
         private static readonly string[] NewSprites =
-            { "panel_parchment", "panel_dark", "envelope_empty", "envelope_full", "ear", "train_icon", "moon", "keycap", "track_strip", "map_dot", "arrow_keys", "hint_move", "hint_give", "hint_sneak", "map_house" };
+            { "panel_parchment", "panel_dark", "envelope_empty", "envelope_full", "ear", "train_icon", "moon", "keycap", "track_strip", "map_dot", "arrow_keys", "hint_move", "hint_give", "hint_sneak", "map_house", "tag_burrow" };
 
         private static readonly Color Ink = new Color(0.25f, 0.17f, 0.12f);
 
@@ -65,6 +65,7 @@ namespace WhisperOnTheRails.PlayerEditor
             BuildPrompt(hud, pip);
             BuildStatus(hud, uiCanvas);
             Hide(hud, "GuideArrow");
+            BuildBurrowBeacon(hud, pip);
             BuildCards(hud, sfx);
             UpdateHints(hud);
             GrowStationZones();
@@ -79,28 +80,28 @@ namespace WhisperOnTheRails.PlayerEditor
 
         private static void BuildTopBar(Transform hud, GameStateManager game, IntEventChannel onDelivery, IntEventChannel onTick, AudioSource sfx)
         {
-            RectTransform bar = Panel("TopBar", hud, "panel_parchment", new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(820f, 180f));
+            RectTransform bar = Panel("TopBar", hud, "panel_parchment", new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(820f, 196f));
             var envelopes = new Image[3];
             for (int i = 0; i < 3; i++)
             {
-                RectTransform e = Box("Envelope" + i, bar, new Vector2(0.5f, 1f), new Vector2(-180f + 95f * i, -46f), new Vector2(76f, 57f));
+                RectTransform e = Box("Envelope" + i, bar, new Vector2(0.5f, 1f), new Vector2(-180f + 95f * i, -40f), new Vector2(70f, 52f));
                 envelopes[i] = e.gameObject.AddComponent<Image>();
                 envelopes[i].sprite = Spr("envelope_empty");
             }
 
-            RectTransform track = Box("Track", bar, new Vector2(0.5f, 1f), new Vector2(-95f, -108f), new Vector2(480f, 20f));
+            RectTransform track = Box("Track", bar, new Vector2(0.5f, 1f), new Vector2(-95f, -126f), new Vector2(480f, 18f));
             var trackImage = track.gameObject.AddComponent<Image>();
             trackImage.sprite = Spr("track_strip");
             trackImage.type = Image.Type.Tiled;
             trackImage.pixelsPerUnitMultiplier = 0.5f;
             RectTransform train = Box("TrainIcon", track, new Vector2(0.5f, 0.5f), new Vector2(-240f, 14f), new Vector2(72f, 41f));
             train.gameObject.AddComponent<Image>().sprite = Spr("train_icon");
-            RectTransform moon = Box("Moon", bar, new Vector2(0.5f, 1f), new Vector2(190f, -102f), new Vector2(52f, 52f));
+            RectTransform moon = Box("Moon", bar, new Vector2(0.5f, 1f), new Vector2(190f, -118f), new Vector2(50f, 50f));
             moon.gameObject.AddComponent<Image>().sprite = Spr("moon");
 
-            TMP_Text label = Label("Label", bar, new Vector2(0.5f, 0f), new Vector2(-95f, 18f), new Vector2(480f, 40f), 30, Ink);
+            TMP_Text label = Label("Label", bar, new Vector2(0.5f, 0f), new Vector2(-95f, 14f), new Vector2(480f, 36f), 28, Ink);
             label.fontStyle = FontStyles.Bold;
-            TMP_Text timeText = Label("Time", bar, new Vector2(0.5f, 0.5f), new Vector2(305f, -10f), new Vector2(180f, 90f), 64, Ink);
+            TMP_Text timeText = Label("Time", bar, new Vector2(0.5f, 0.5f), new Vector2(305f, -8f), new Vector2(180f, 90f), 64, Ink);
             timeText.fontStyle = FontStyles.Bold;
 
             var top = bar.gameObject.AddComponent<TopBar>();
@@ -241,6 +242,46 @@ namespace WhisperOnTheRails.PlayerEditor
             }
         }
 
+        private static void BuildBurrowBeacon(Transform hud, GameObject pip)
+        {
+            GameObject burrow = GameObject.Find("Burrow");
+            var bag = pip.GetComponent<LetterBag>();
+            if (burrow == null || bag == null)
+                return;
+            Transform old = burrow.transform.Find("Beacon");
+            if (old != null)
+                Object.DestroyImmediate(old.gameObject);
+            var root = new GameObject("Beacon");
+            root.transform.SetParent(burrow.transform, false);
+            var signGo = new GameObject("Sign");
+            signGo.transform.SetParent(root.transform, false);
+            signGo.transform.localPosition = new Vector3(0f, 1.6f, 0f);
+            var sign = signGo.AddComponent<SpriteRenderer>();
+            sign.sprite = Spr("tag_burrow");
+            sign.sortingLayerName = "Overlay";
+            sign.sortingOrder = 330;
+            sign.sharedMaterial = UnlitMaterial();
+            sign.enabled = false;
+            var dotGo = new GameObject("MapDot");
+            dotGo.layer = LayerMask.NameToLayer("Minimap");
+            dotGo.transform.SetParent(root.transform, false);
+            dotGo.transform.localScale = Vector3.one * 6f;
+            var dot = dotGo.AddComponent<SpriteRenderer>();
+            dot.sprite = Spr("map_dot");
+            dot.color = new Color(1f, 0.2f, 0.25f, 0.9f);
+            dot.sortingLayerName = "Overlay";
+            dot.sortingOrder = 1200;
+            dot.sharedMaterial = UnlitMaterial();
+            dot.enabled = false;
+            var beacon = root.AddComponent<BurrowBeacon>();
+            PipPrototypeSetup.Set(beacon, "bag", bag);
+            PipPrototypeSetup.Set(beacon, "sign", sign);
+            PipPrototypeSetup.Set(beacon, "mapDot", dot);
+            Transform zoneBanner = hud.Find("ZoneBanner");
+            if (zoneBanner != null)
+                PipPrototypeSetup.Set(beacon, "banner", zoneBanner.GetComponent<TMP_Text>());
+        }
+
         private static void Icon(Transform parent, string name, string sprite, Vector2 position, Vector2 size)
         {
             RectTransform r = Box(name, parent, new Vector2(0f, 1f), position, size);
@@ -303,8 +344,8 @@ namespace WhisperOnTheRails.PlayerEditor
             title.fontStyle = FontStyles.Bold;
             Image left = Box("Left", card, new Vector2(0.5f, 0.5f), new Vector2(-180f, 95f), new Vector2(240f, 190f)).gameObject.AddComponent<Image>();
             Image right = Box("Right", card, new Vector2(0.5f, 0.5f), new Vector2(180f, 95f), new Vector2(240f, 190f)).gameObject.AddComponent<Image>();
-            TMP_Text body = Label("Body", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -170f), new Vector2(980f, 130f), 34, Ink);
-            Image keysImage = Box("Keys", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -55f), new Vector2(700f, 70f)).gameObject.AddComponent<Image>();
+            TMP_Text body = Label("Body", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -180f), new Vector2(980f, 120f), 32, Ink);
+            Image keysImage = Box("Keys", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -58f), new Vector2(820f, 96f)).gameObject.AddComponent<Image>();
             Image middle = Box("Middle", card, new Vector2(0.5f, 0.5f), new Vector2(0f, 95f), new Vector2(230f, 180f)).gameObject.AddComponent<Image>();
             TMP_Text footer = Label("Footer", card, new Vector2(0.5f, 0.5f), new Vector2(-440f, -282f), new Vector2(160f, 44f), 26, new Color(0.55f, 0.4f, 0.3f));
             RectTransform key = Box("SpaceKey", card, new Vector2(0.5f, 0.5f), new Vector2(-40f, -280f), new Vector2(190f, 62f));
@@ -613,8 +654,8 @@ namespace WhisperOnTheRails.PlayerEditor
                     continue;
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
-                importer.spritePixelsPerUnit = 32f;
-                importer.filterMode = FilterMode.Point;
+                importer.spritePixelsPerUnit = n == "tag_burrow" ? 64f : 32f;
+                importer.filterMode = n.StartsWith("hint_") ? FilterMode.Bilinear : FilterMode.Point;
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
                 importer.mipmapEnabled = false;
                 importer.alphaIsTransparency = true;
