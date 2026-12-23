@@ -25,10 +25,12 @@ namespace WhisperOnTheRails.Player
         private SpriteRenderer[] carried;
         private int lastCarried;
         private int lastStolen;
+        private float bodyHome; // height of the body on the ground
 
         private void Awake()
         {
             carried = new SpriteRenderer[3];
+            bodyHome = body != null ? body.transform.localPosition.y : 0f;
             for (int i = 0; i < carried.Length; i++)
             {
                 carried[i] = MakeSprite("BackLetter_" + (i + 1), envelope, transform);
@@ -87,6 +89,8 @@ namespace WhisperOnTheRails.Player
             float dir = motor != null && motor.Facing.x < -0.1f ? -1f : 1f;
             bool moving = motor != null && motor.Velocity.sqrMagnitude > 0.2f;
             float bob = moving ? Mathf.Abs(Mathf.Sin(Time.time * 12f)) * 0.05f : 0f;
+            if (body != null)
+                bob += body.transform.localPosition.y - bodyHome; // the letters jump with him
             for (int i = 0; i < carried.Length; i++)
             {
                 SpriteRenderer sr = carried[i];

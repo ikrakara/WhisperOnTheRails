@@ -1,29 +1,25 @@
 using System.Collections;
-using TMPro;
 using UnityEngine;
 using WhisperOnTheRails.Core;
 
 namespace WhisperOnTheRails.Player
 {
-    // Makes a delivery felt: a "Invitation delivered!" popup, a chime and hearts rising from Pip.
+    // Makes a delivery felt: a wooden sign with a stamped letter, a chime and hearts rising from Pip.
     public sealed class DeliveryFeedback : MonoBehaviour
     {
         [SerializeField] private IntEventChannel onDeliveryCompleted;
-        [SerializeField] private TMP_Text popup;
+        [SerializeField] private HudBanner banner;
+        [SerializeField] private Sprite deliveredPicture;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip chime;
         [SerializeField] private Transform player;
         [SerializeField] private Sprite heart;
         [SerializeField] private int heartCount = 7;
 
-        private Coroutine popupRoutine;
-
         private void OnEnable()
         {
             if (onDeliveryCompleted != null)
                 onDeliveryCompleted.Raised += OnDelivered;
-            if (popup != null)
-                popup.gameObject.SetActive(false);
         }
 
         private void OnDisable()
@@ -36,29 +32,11 @@ namespace WhisperOnTheRails.Player
         {
             if (audioSource != null && chime != null)
                 audioSource.PlayOneShot(chime);
-            if (popup != null)
-            {
-                if (popupRoutine != null)
-                    StopCoroutine(popupRoutine);
-                popupRoutine = StartCoroutine(ShowPopup());
-            }
+            if (banner != null)
+                banner.Show(deliveredPicture, "Invitation delivered!");
             if (player != null && heart != null)
                 for (int i = 0; i < heartCount; i++)
                     StartCoroutine(Heart(i));
-        }
-
-        private IEnumerator ShowPopup()
-        {
-            popup.gameObject.SetActive(true);
-            popup.text = "Invitation delivered!";
-            for (float t = 0f; t < 2f; t += Time.unscaledDeltaTime)
-            {
-                float pop = t < 0.2f ? Mathf.Lerp(0.6f, 1.15f, t / 0.2f) : Mathf.Lerp(1.15f, 1f, Mathf.Min(1f, (t - 0.2f) / 0.2f));
-                popup.transform.localScale = Vector3.one * pop;
-                popup.alpha = t < 1.5f ? 1f : 1f - (t - 1.5f) / 0.5f;
-                yield return null;
-            }
-            popup.gameObject.SetActive(false);
         }
 
         private IEnumerator Heart(int index)

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 32141ba897975f10b300cd8998c296bf
+guid: c6d2d56a02a451d3bb0a7cbdaba62344
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6299888790207815776
-    second: keycap_0
+      213: -6270072182535826064
+    second: train_icon_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -52,7 +52,7 @@ TextureImporter:
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 32
-  spriteBorder: {x: 5, y: 5, z: 5, w: 5}
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: keycap_0
+      name: train_icon_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 64
-        height: 64
+        height: 36
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0af9237068c4298a0800000000000000
-      internalID: -6299888790207815776
+      spriteID: 075d4ebf19a3cf8a0800000000000000
+      internalID: -6270072182535826064
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      keycap_0: -6299888790207815776
+      train_icon_0: -6270072182535826064
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
