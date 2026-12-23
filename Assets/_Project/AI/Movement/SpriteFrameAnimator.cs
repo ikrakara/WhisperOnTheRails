@@ -1,19 +1,26 @@
 using UnityEngine;
+using WhisperOnTheRails.Data;
 
 namespace WhisperOnTheRails.AI
 {
-    // Simple frame animation for NPC sprites (no Animator needed):
-    // walking cycles walkFrames, standing shows the first walk frame,
-    // hiding shows hideFrame, Hazel crouches (first attack frame) and lunges on the bite (last one).
-    // walkFps sets the pace, so a slow turtle can use a low value.
+    // Frame animation for NPC sprites (no Animator needed). The pictures come from the NPC's look sheet
+    // (see NpcLook): it breathes when it stands, walks in the direction it goes, hides, and Hazel
+    // crouches (first special frame) and lunges on the bite (second one).
+    // The frame lists below are only used by an NPC without a look sheet.
+    [DefaultExecutionOrder(10)] // after SpriteFacing, which picks the view in the same frame
     public sealed class SpriteFrameAnimator : MonoBehaviour
     {
+        private const float BreathFps = 1.6f;
+
         [SerializeField] private SpriteRenderer body;
         [SerializeField] private NPCBase npc;
         [SerializeField] private Sprite[] walkFrames;
         [SerializeField] private Sprite hideFrame;
         [SerializeField] private Sprite[] attackFrames;
         [SerializeField, Min(0.1f)] private float walkFps = 6f;
+
+        private NpcLook look;
+        private SpriteFacing facing;
 
         // Name of the sprite shown right now (read by the sandbox test).
         public string CurrentFrameName => body != null && body.sprite != null ? body.sprite.name : "";
@@ -22,6 +29,12 @@ namespace WhisperOnTheRails.AI
         {
             if (npc == null)
                 npc = GetComponent<NPCBase>();
+            facing = GetComponent<SpriteFacing>();
+            look = npc != null && body != null ? npc.FindLook(body.sprite) : null;
+            if (look == null)
+                return;
+            body.color = Color.white; // the sheet has the right colours, no tint needed
+            enabled = true;           // Mother Owl had no frames of her own before
         }
 
         private void LateUpdate()
@@ -29,9 +42,21 @@ namespace WhisperOnTheRails.AI
             if (body == null || npc == null)
                 return;
 
-            Sprite next = Pick();
+            Sprite next = look != null ? PickFromLook() : Pick();
             if (next != null && body.sprite != next)
                 body.sprite = next;
+        }
+
+        private bool Walking => npc.Mover != null && npc.Mover.HasPath;
+
+        private Sprite PickFromLook()
+        {
+            NpcView view = facing != null ? facing.View : NpcView.Side;
+            if (npc.IsHiddenNow)
+                return look.Special(view, Frame(BreathFps));
+            if (npc.StateName == "EnemyAttackState")
+                return look.Special(view, npc.IsBitingNow ? 1 : 0);
+            return Walking ? look.Walk(view, Frame(look.walkFps)) : look.Idle(view, Frame(BreathFps));
         }
 
         private Sprite Pick()
@@ -45,13 +70,9 @@ namespace WhisperOnTheRails.AI
             if (walkFrames == null || walkFrames.Length == 0)
                 return null;
 
-            bool walking = npc.Mover != null && npc.Mover.HasPath;
-            return walking ? Cycle(walkFrames, walkFps) : walkFrames[0];
+            return walkFrames[Walking ? Frame(walkFps) % walkFrames.Length : 0];
         }
 
-        private static Sprite Cycle(Sprite[] frames, float fps)
-        {
-            return frames[Mathf.FloorToInt(Time.time * fps) % frames.Length];
-        }
+        private static int Frame(float fps) => Mathf.FloorToInt(Time.time * fps);
     }
 }

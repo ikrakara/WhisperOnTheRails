@@ -16,6 +16,7 @@ namespace WhisperOnTheRails.AI
         private VoidEventChannel onLetterStolen;
         [SerializeField, Tooltip("Letter shown over Hazel's head while she carries a stolen letter.")]
         private SpriteRenderer letterIcon;
+        private const float LetterHeight = 1.1f;
 
         private EnemyPatrolState patrolState;
         private EnemyChaseState chaseState;
@@ -68,6 +69,10 @@ namespace WhisperOnTheRails.AI
         public bool CarryingLetter => carryingLetter;
         public Burrow HomeBurrow => burrow;
         public override bool IsBitingNow => biting;
+        // She keeps her eyes on the player while she crouches and bites.
+        public override Vector2 LookDirection => stateMachine.CurrentState == attackState && Train != null
+            ? (Vector2)Train.Position - (Vector2)transform.position
+            : Vector2.zero;
         public int WaypointCount => patrolWaypoints != null ? patrolWaypoints.Length : 0;
 
         public Transform CurrentWaypoint =>
@@ -327,8 +332,10 @@ namespace WhisperOnTheRails.AI
 
         private void ShowLetter(bool show)
         {
-            if (letterIcon != null)
-                letterIcon.enabled = show;
+            if (letterIcon == null)
+                return;
+            letterIcon.enabled = show;
+            letterIcon.transform.localPosition = new Vector3(0f, LetterHeight, 0f); // above her ears
         }
 
         public void SetAttackCooldown()

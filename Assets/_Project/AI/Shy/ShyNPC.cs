@@ -36,6 +36,8 @@ namespace WhisperOnTheRails.AI
         public bool HasDelivered => delivered;
         public bool IsDelivered => stationId != null && stationId.IsDelivered;
         public NPCData Data => data;
+        // Standing still, they look at us.
+        public override Vector2 LookDirection => Mover != null && Mover.HasPath ? Vector2.zero : Vector2.down;
 
         public IState IdleState => idleState;
         public IState AlertState => alertState;
