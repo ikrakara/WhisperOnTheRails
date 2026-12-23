@@ -16,6 +16,7 @@ namespace WhisperOnTheRails.AI
         public void Enter()
         {
             npc.LastSeenTime = Time.time;
+            npc.ForgetNoise();
             npc.NextChaseRefresh = 0f;
             hasTarget = false;
         }
