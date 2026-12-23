@@ -10,6 +10,7 @@ namespace WhisperOnTheRails.Player
     public sealed class PipAnimator : MonoBehaviour
     {
         private static readonly int StateParam = Animator.StringToHash("State");
+        private static readonly int[] StepOrder = { 2, 1, 3, 1 }; // left paw, together, right paw, together
         private const int HopState = 7; // the Animator's hop, next to the PipState numbers
 
         [SerializeField] private Animator animator;
@@ -107,7 +108,7 @@ namespace WhisperOnTheRails.Player
             bool walking = motor.Velocity.sqrMagnitude > 0.1f && (terrain == null || !terrain.IsSliding);
             float rate = verticalStepRate * Mathf.Clamp(motor.Velocity.magnitude / 3.2f, 0.6f, 1.7f);
             stepClock = walking ? stepClock + rate * Time.deltaTime : 0f;
-            int step = walking ? 2 + Mathf.FloorToInt(stepClock) % 2 : 1;
+            int step = walking ? StepOrder[Mathf.FloorToInt(stepClock) % StepOrder.Length] : 1;
             VerticalFrame = (view == View.Down ? "pip_down_" : "pip_up_") + step;
         }
 

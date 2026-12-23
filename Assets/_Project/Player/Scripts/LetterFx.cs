@@ -22,6 +22,8 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private Vector2 backOffset = new Vector2(-0.22f, 0.32f);
         [SerializeField] private float flyTime = 0.7f;
 
+        private const float BagSide = 0.43f; // how far the bag hangs beside him, seen from the front or behind
+
         private SpriteRenderer[] carried;
         private PipAnimator look;
         private int lastCarried;
@@ -101,14 +103,16 @@ namespace WhisperOnTheRails.Player
                     continue;
                 bool front = look != null && look.FacesCamera;
                 bool behind = look != null && look.FacesAway;
-                float x = front || behind ? (i - 1) * 0.12f * dir : (backOffset.x - i * 0.05f) * dir;
-                float y = front ? 0.62f : behind ? 0.58f : backOffset.y + i * 0.09f; // they stick out of his bag
+                // They stick out of his bag: on his back from the side, at his left or right from the front and behind.
+                float bagX = front ? -BagSide : behind ? BagSide : backOffset.x;
+                float x = (bagX + (behind ? i : -i) * 0.05f) * dir;
+                float y = backOffset.y + i * 0.09f;
                 sr.transform.localPosition = new Vector3(x, y + bob, 0f);
                 sr.transform.localRotation = Quaternion.Euler(0f, 0f, (8f - i * 7f) * dir);
                 if (body != null)
                 {
                     sr.sortingLayerID = body.sortingLayerID;
-                    sr.sortingOrder = body.sortingOrder + (front ? -4 : 1) + i;
+                    sr.sortingOrder = body.sortingOrder + 1 + i;
                     sr.color = new Color(1f, 1f, 1f, body.color.a);
                 }
             }

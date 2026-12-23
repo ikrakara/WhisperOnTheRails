@@ -3,6 +3,7 @@ using UnityEngine;
 namespace WhisperOnTheRails.Player
 {
     // Dresses Pip: the Animator picks the frame, then this shows the same frame in the chosen look.
+    [DefaultExecutionOrder(10)] // after PipAnimator, which picks the view in the same frame
     public sealed class PipOutfit : MonoBehaviour
     {
         [SerializeField] private PipOutfitData data;
