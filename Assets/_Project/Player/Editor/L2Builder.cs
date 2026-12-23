@@ -149,7 +149,7 @@ namespace WhisperOnTheRails.PlayerEditor
             sheet.SetSprite(0, PipPrototypeSetup.LoadSprite("map_dot"));
         }
 
-        private static void Night()
+        internal static void Night()
         {
             foreach (Light2D light in Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None))
                 if (light.lightType == Light2D.LightType.Global)
@@ -158,24 +158,30 @@ namespace WhisperOnTheRails.PlayerEditor
                     light.color = new Color(0.7f, 0.78f, 1f);
                     EditorUtility.SetDirty(light);
                 }
+            var noise = Object.FindFirstObjectByType<PipNoise>();
+            if (noise != null)
+                PipPrototypeSetup.Set(noise, "levelLoudness", 1.35f); // snow crunches: steps carry further
             var top = Object.FindFirstObjectByType<TopBar>(FindObjectsInactive.Include);
             if (top != null)
                 PipPrototypeSetup.Set(top, "nightIntensity", 0.32f);
         }
 
-        private static void Cards()
+        internal static void Cards()
         {
             var cards = Object.FindFirstObjectByType<IntroCards>(FindObjectsInactive.Include);
             if (cards == null)
                 return;
             var so = new SerializedObject(cards);
             SerializedProperty pages = so.FindProperty("pages");
-            pages.arraySize = 2;
+            pages.arraySize = 3;
             Page(pages.GetArrayElementAtIndex(0), "Chapter 2: Midnight Snow",
-                "The first snow is falling! Three more invitations,\nand tonight the train leaves sooner.",
+                "Snow crunches: every step is louder.",
                 Art("Pip/pip_idle_1"), Spr("moon"), null, null);
-            Page(pages.GetArrayElementAtIndex(1), "The foxes are hungry",
-                "Hazel brought a friend, and the owl is awake.\nSneak, hide in bushes and throw acorns to lure them away.",
+            Page(pages.GetArrayElementAtIndex(1), "Ice and snowdrifts",
+                "Ice is slippery. Snowdrifts slow Pip down, but hide him.",
+                Spr("ice_pond"), Spr("snowdrift"), null, null);
+            Page(pages.GetArrayElementAtIndex(2), "The foxes are hungry",
+                "Two foxes and two owls tonight. Sneak, hide and throw acorns!",
                 Art("Hazel/hazel_walk_1"), Spr("ear"), null, Spr("hint_sneak"));
             so.ApplyModifiedPropertiesWithoutUndo();
         }

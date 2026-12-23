@@ -39,6 +39,9 @@ namespace WhisperOnTheRails.Player
 
         private CanvasGroup group;
 
+        // Raised when the last card closes and the game starts (the "Shh!" badge listens).
+        public static event Action Finished;
+
         private IEnumerator Start()
         {
             group = GetComponent<CanvasGroup>();
@@ -61,6 +64,7 @@ namespace WhisperOnTheRails.Player
             }
 
             Time.timeScale = 1f;
+            Finished?.Invoke();
             for (float t = 0f; t < 0.3f; t += Time.unscaledDeltaTime)
             {
                 group.alpha = 1f - t / 0.3f;

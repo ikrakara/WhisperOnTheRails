@@ -36,11 +36,11 @@ namespace WhisperOnTheRails.PlayerEditor
             if (bridge != null)
                 bridge.SetActive(true);
             Zone(root, "1 Lantern Village", new Rect(-30f, -20f, 16f, 40f), banner,
-                "Lantern Village", "The mail train waits until midnight.\nFind Mino the squirrel and press E!");
+                "Lantern Village");
             Zone(root, "2 Willow Stream", new Rect(-14f, -20f, 44f, 24f), banner,
-                "Willow Stream", "Cross the bridge, or hop over the stones with SPACE.\nWalking in water is slow and noisy.");
+                "Willow Stream");
             Zone(root, "3 Whisper Grove", new Rect(-10f, 4f, 40f, 16f), banner,
-                "Whisper Grove", "Hazel guards this dark grove. Sneak with C,\nor throw an acorn with Q to lure her away.");
+                "Whisper Grove");
             Darkness(root, new Vector2(10f, 12.5f), new Vector2(46f, 19f));
             Sign(root, new Vector2(-17.5f, -10.5f), "sign_village");
             Sign(root, new Vector2(-16.2f, -0.8f), "sign_stream");
@@ -62,18 +62,17 @@ namespace WhisperOnTheRails.PlayerEditor
 
         // ---------- sections ----------
 
-        private static void Zone(Transform root, string name, Rect area, TMP_Text banner, string title, string tip)
+        private static void Zone(Transform root, string name, Rect area, TMP_Text banner, string title)
         {
             var go = new GameObject("Zone " + name);
             go.transform.SetParent(root, false);
             go.transform.position = area.center;
-            go.layer = 2; // Ignore Raycast: never blocks sight or the AI grid
+            go.layer = LayerMask.NameToLayer("Sensor"); // touches Pip, never blocks sight or the AI grid
             var box = go.AddComponent<BoxCollider2D>();
             box.isTrigger = true;
             box.size = area.size;
             var zone = go.AddComponent<ZoneArea>();
             PipPrototypeSetup.Set(zone, "zoneName", title);
-            PipPrototypeSetup.Set(zone, "tip", tip);
             PipPrototypeSetup.Set(zone, "banner", banner);
         }
 
@@ -202,7 +201,7 @@ namespace WhisperOnTheRails.PlayerEditor
                 PipPrototypeSetup.Set(arrival, "audioSource", so.FindProperty("audioSource").objectReferenceValue);
                 PipPrototypeSetup.Set(arrival, "steam", so.FindProperty("steam").objectReferenceValue);
             }
-            PipPrototypeSetup.Set(arrival, "whistle", PipPrototypeSetup.Clip("whistle"));
+            PipPrototypeSetup.Set(arrival, "arrivalClip", PipPrototypeSetup.Clip("whistle"));
 
             Transform door = train.transform.Find("Door");
             if (door == null)
@@ -299,7 +298,7 @@ namespace WhisperOnTheRails.PlayerEditor
             SerializedProperty page = so.FindProperty("pages").GetArrayElementAtIndex(1);
             page.FindPropertyRelative("title").stringValue = "Deliver 3 invitations";
             page.FindPropertyRelative("body").stringValue =
-                "Mino the squirrel, Grandpa Turtle and Mother Owl are waiting.\nFollow the arrow and the lanterns. At each mailbox press E.";
+                "Follow the lanterns. Press E at a mailbox.";
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -310,14 +309,14 @@ namespace WhisperOnTheRails.PlayerEditor
             Transform old = hud.Find("ZoneBanner");
             if (old != null)
                 Object.DestroyImmediate(old.gameObject);
-            RectTransform rect = PipPrototypeSetup.UiRect("ZoneBanner", hud, new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(1400f, 200f));
+            RectTransform rect = PipPrototypeSetup.UiRect("ZoneBanner", hud, new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(1400f, 200f));
             // A dark rounded backing so the message reads on any background.
-            var back = PipPrototypeSetup.UiRect("Back", rect, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1300f, 190f));
+            var back = PipPrototypeSetup.UiRect("Back", rect, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 96f));
             var backImage = back.gameObject.AddComponent<UnityEngine.UI.Image>();
             backImage.sprite = PipPrototypeSetup.LoadSprite("panel_dark");
             backImage.type = UnityEngine.UI.Image.Type.Sliced;
             backImage.pixelsPerUnitMultiplier = 1.6f;
-            var label = PipPrototypeSetup.UiRect("Text", rect, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1260f, 180f));
+            var label = PipPrototypeSetup.UiRect("Text", rect, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620f, 90f));
             var text = label.gameObject.AddComponent<TextMeshProUGUI>();
             text.fontSize = 56;
             text.fontStyle = FontStyles.Bold;

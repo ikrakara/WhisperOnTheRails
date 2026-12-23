@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace WhisperOnTheRails.Player
 {
     // Noise meter like a volume icon: five bars that light up from small to tall
-    // (green, green, yellow, orange, red) and one word under it.
+    // (green, green, yellow, orange, red) and "LOUD!" under it when Hazel can hear.
     public sealed class EarMeter : MonoBehaviour
     {
         [SerializeField] private PipNoise noise;
@@ -21,6 +21,16 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private float loudAbove = 0.6f;
 
         private float shown;
+        private bool wasLoud;
+
+        // Raised once each time the meter goes into LOUD.
+        public static event System.Action WentLoud;
+
+        private void Start()
+        {
+            if (label != null)
+                label.text = "";
+        }
 
         private void Update()
         {
@@ -33,8 +43,15 @@ namespace WhisperOnTheRails.Player
 
             Color c = lit == 0 ? barColors[0] : barColors[Mathf.Min(lit - 1, barColors.Length - 1)];
             bool loud = shown >= loudAbove;
-            label.text = lit == 0 ? "Silent" : loud ? "LOUD! Hazel hears you" : "Quiet";
-            label.color = c;
+            if (loud != wasLoud)
+            {
+                // The text changes only when the state does, not every frame.
+                label.text = loud ? "LOUD!" : "";
+                label.color = barColors[barColors.Length - 1];
+                if (loud)
+                    WentLoud?.Invoke();
+            }
+            wasLoud = loud;
             if (ear != null)
             {
                 ear.color = c;

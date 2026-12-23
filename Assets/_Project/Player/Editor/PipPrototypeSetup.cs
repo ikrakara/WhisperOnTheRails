@@ -355,13 +355,6 @@ namespace WhisperOnTheRails.PlayerEditor
             Set(spawner, "onNoise", onNoise);
             Set(spawner, "ringPrefab", ringPrefab);
 
-            // Night ambience
-            var ambience = AddAudio(new GameObject("Ambience"), musicGroup);
-            ambience.clip = Clip("ambience_night");
-            ambience.loop = true;
-            ambience.playOnAwake = true;
-            ambience.volume = 0.6f;
-
             BuildHud(pipNoise, thrower);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -554,7 +547,7 @@ namespace WhisperOnTheRails.PlayerEditor
             var footsteps = pip.AddComponent<PipFootsteps>();
             Set(footsteps, "audioSource", audio);
             SetArray(footsteps, "defaultSteps", new Object[] { Clip("step_grass_1"), Clip("step_grass_2"), Clip("step_grass_3") });
-            Set(footsteps, "whisperClip", Clip("whisper"));
+            SetArray(footsteps, "whisperClips", new Object[] { Clip("whisper") });
             var feedback = pip.AddComponent<PipFeedback>();
             Set(feedback, "body", sprite);
             Set(feedback, "dust", dust);
@@ -851,6 +844,7 @@ namespace WhisperOnTheRails.PlayerEditor
                 case bool b: property.boolValue = b; break;
                 case Color c: property.colorValue = c; break;
                 case Rect r: property.rectValue = r; break;
+                case string s: property.stringValue = s; break;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
         }

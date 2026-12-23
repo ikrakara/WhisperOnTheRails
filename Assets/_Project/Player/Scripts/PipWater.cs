@@ -14,6 +14,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private float splashNoise = 5f;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip splashClip;
+        [SerializeField, Tooltip("Seconds between two splash sounds (the clip is longer than a step)")] private float splashSoundGap = 1f;
         [SerializeField] private ParticleSystem splash;
 
         private PipMotor motor;
@@ -21,6 +22,7 @@ namespace WhisperOnTheRails.Player
         private int waterCount;
         private int safeCount;
         private float lastGroundedTime;
+        private float nextSplashSoundAt;
 
         public bool OverWater => waterCount > 0 && safeCount == 0;
         public bool IsWading => OverWater && !motor.IsAirborne && Time.time - lastGroundedTime > motor.Data.coyoteTime;
@@ -61,8 +63,11 @@ namespace WhisperOnTheRails.Player
                 splash.transform.position = transform.position;
                 splash.Emit(8);
             }
-            if (audioSource != null && splashClip != null)
+            if (audioSource != null && splashClip != null && Time.time >= nextSplashSoundAt)
+            {
+                nextSplashSoundAt = Time.time + splashSoundGap;
                 audioSource.PlayOneShot(splashClip, 0.6f);
+            }
         }
 
         private void OnTriggerEnter2D(Collider2D other)

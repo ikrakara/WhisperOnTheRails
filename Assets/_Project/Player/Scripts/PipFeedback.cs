@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.Player
 {
-    // Makes collisions and dashes felt: camera shake, dust, sound and a short white flash.
+    // Makes collisions and dashes felt: camera shake, dust, sound and a short flash. Also plays the hop sound.
     [RequireComponent(typeof(PipMotor))]
     public sealed class PipFeedback : MonoBehaviour
     {
@@ -12,6 +12,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip bumpClip;
         [SerializeField] private AudioClip dashClip;
+        [SerializeField] private AudioClip hopClip;
         [SerializeField] private float bumpShake = 0.18f;
         [SerializeField] private float dashShake = 0.06f;
         [SerializeField] private Color flashColor = new Color(1f, 0.55f, 0.55f, 1f);
@@ -25,12 +26,14 @@ namespace WhisperOnTheRails.Player
         {
             motor.Bumped += OnBumped;
             motor.Dashed += OnDashed;
+            motor.Hopped += OnHopped;
         }
 
         private void OnDisable()
         {
             motor.Bumped -= OnBumped;
             motor.Dashed -= OnDashed;
+            motor.Hopped -= OnHopped;
         }
 
         private void OnBumped(Vector2 point, float strength)
@@ -50,6 +53,8 @@ namespace WhisperOnTheRails.Player
             EmitDust(transform.position, 6);
             Play(dashClip);
         }
+
+        private void OnHopped() => Play(hopClip);
 
         private void EmitDust(Vector2 position, int count)
         {
