@@ -66,7 +66,7 @@ namespace WhisperOnTheRails.AI
             {
                 npc.ClearHornTarget();
                 npc.DropLetterAtBurrow(); // the letter is already kept in the burrow
-                npc.ConsumeNoiseRequest(); // noises heard while fleeing are old news
+                npc.ForgetNoise(); // noises heard while fleeing are old news
                 npc.ChangeToPatrol();
             }
         }

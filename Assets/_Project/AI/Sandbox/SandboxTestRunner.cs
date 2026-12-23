@@ -80,9 +80,16 @@ namespace WhisperOnTheRails.AI
             yield return WaitForState(hazel, "EnemyInvestigateState", 1f, "Hazel goes to check a footstep noise");
 
             yield return WaitForPatrol(15f);
+            yield return CheckAcornBeatsFootstep();
+
+            yield return WaitForPatrol(15f);
+            yield return CheckBlockedWaypoint();
+
+            yield return WaitForPatrol(15f);
             PlaceTrain(ClearSpotNear(hazel.Grid, hazel.transform.position, 3f), 0f);
             yield return WaitForState(hazel, "EnemyChaseState", 3f, "Hazel chases a visible player");
             yield return WaitForState(hazel, "EnemyAttackState", 6f, "Hazel starts the attack windup next to the player");
+            yield return CheckAttackFrames();
             yield return WaitForState(hazel, "EnemyFleeState", 2f, "Hazel flees after the attack");
             Report(hazel.CarryingLetter && hazel.HomeBurrow != null && hazel.HomeBurrow.StoredLetters == 1,
                 "Hazel steals a letter with a landed bite", "letters " + (hazel.HomeBurrow != null ? hazel.HomeBurrow.StoredLetters : -1), "1");
@@ -129,6 +136,70 @@ namespace WhisperOnTheRails.AI
             trainDummy.enabled = true;
             running = false;
             Debug.Log("[TEST] ===== Done: " + passed + " passed, " + failed + " failed =====");
+        }
+
+        // A footstep right after an acorn must not pull Hazel away from the acorn.
+        private IEnumerator CheckAcornBeatsFootstep()
+        {
+            Vector3 acorn = ClearSpotNear(hazel.Grid, hazel.transform.position, 4f);
+            Vector3 away = hazel.transform.position - (acorn - hazel.transform.position).normalized * 2f;
+            Noise(acorn, 8f, NoiseKind.AcornLand);
+            yield return new WaitForSeconds(0.3f);
+            Noise(away, 6f, NoiseKind.Footstep);
+
+            float best = float.MaxValue;
+            float end = Time.time + 5f;
+            while (Time.time < end && best > 0.6f)
+            {
+                best = Mathf.Min(best, Vector2.Distance(hazel.transform.position, acorn));
+                yield return null;
+            }
+            Report(best <= 0.6f, "Hazel goes to the acorn even if she hears a footstep after it",
+                "closest distance " + best.ToString("F1"), "0.6 or less");
+        }
+
+        // Puts the current waypoint outside the map: Hazel must skip it and keep patrolling.
+        private IEnumerator CheckBlockedWaypoint()
+        {
+            Transform waypoint = hazel.CurrentWaypoint;
+            Vector3 original = waypoint.position;
+            waypoint.position = parkPosition;
+            hazel.ChangeToPatrol();
+
+            Vector3 start = hazel.transform.position;
+            float moved = 0f;
+            float end = Time.time + 6f;
+            while (Time.time < end && moved < 1f)
+            {
+                moved = Vector2.Distance(hazel.transform.position, start);
+                yield return null;
+            }
+            waypoint.position = original;
+            Report(moved >= 1f, "Hazel skips a waypoint she cannot reach", "moved " + moved.ToString("F1"), "1 or more");
+        }
+
+        // The attack shows the crouch once, then the lunge once (no flicker).
+        private IEnumerator CheckAttackFrames()
+        {
+            SpriteFrameAnimator frames = hazel.GetComponentInChildren<SpriteFrameAnimator>();
+            if (frames == null)
+                yield break;
+
+            string shown = "";
+            string last = "";
+            float end = Time.time + 2f;
+            yield return null;
+            while (Time.time < end && hazel.StateName == "EnemyAttackState")
+            {
+                if (frames.CurrentFrameName != last)
+                {
+                    last = frames.CurrentFrameName;
+                    shown += (shown.Length > 0 ? " > " : "") + last;
+                }
+                yield return null;
+            }
+            const string expected = "hazel_attack_1 > hazel_attack_2";
+            Report(shown == expected, "Hazel crouches, then lunges (no flicker)", shown, expected);
         }
 
         private void Noise(Vector3 position, float radius, NoiseKind kind)

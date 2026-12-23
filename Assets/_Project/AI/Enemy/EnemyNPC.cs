@@ -33,6 +33,8 @@ namespace WhisperOnTheRails.AI
         private float noiseRequestTime = -100f;
         private Vector2 noisePosition;
         private bool carryingLetter;
+        private float acornFocusUntil;
+        private bool biting;
 
         public NPCData Data => data;
         public int WaypointIndex => waypointIndex;
@@ -55,6 +57,8 @@ namespace WhisperOnTheRails.AI
         public Vector2 NoisePosition => noisePosition;
         public bool CarryingLetter => carryingLetter;
         public Burrow HomeBurrow => burrow;
+        public override bool IsBitingNow => biting;
+        public int WaypointCount => patrolWaypoints != null ? patrolWaypoints.Length : 0;
 
         public Transform CurrentWaypoint =>
             patrolWaypoints != null && patrolWaypoints.Length > 0
@@ -150,12 +154,37 @@ namespace WhisperOnTheRails.AI
             if (noise.Kind == NoiseKind.Whisper)
                 return;
 
+            // An acorn is a lure: for a moment the player's own steps do not replace it as the target.
+            // The owl's alarm still does, and seeing the player still starts a chase.
+            if (noise.Kind == NoiseKind.AcornLand)
+                acornFocusUntil = Time.time + data.acornFocusTime;
+            else if (noise.Kind != NoiseKind.OwlAlarm && Time.time < acornFocusUntil)
+                return;
+
             noiseRequested = true;
             noiseRequestTime = Time.time;
             noisePosition = noise.Position;
         }
 
         public void ConsumeNoiseRequest() => noiseRequested = false;
+
+        // Forgets the last noise and the acorn lure (Hazel has something better to do).
+        public void ForgetNoise()
+        {
+            noiseRequested = false;
+            acornFocusUntil = 0f;
+        }
+
+        public void SetBiting(bool value) => biting = value;
+
+        // Looks the other way while standing at a waypoint; SpriteFacing takes over when she walks.
+        public void TurnAround()
+        {
+            SpriteRenderer body = spriteRoot != null ? spriteRoot.GetComponent<SpriteRenderer>() : null;
+            if (body != null)
+                body.flipX = !body.flipX;
+        }
+
         public void ChangeToInvestigate() => ChangeState(investigateState);
         public void ConsumeHornRequest() => hornRequested = false;
         public void ClearHornTarget() => fleeToHornPoint = false;
