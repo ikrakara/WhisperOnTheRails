@@ -35,6 +35,7 @@ namespace WhisperOnTheRails.AI
         private bool carryingLetter;
         private float acornFocusUntil;
         private bool biting;
+        private float calmUntil;
 
         public NPCData Data => data;
         public int WaypointIndex => waypointIndex;
@@ -49,7 +50,9 @@ namespace WhisperOnTheRails.AI
             Vector2.Distance(transform.position, Train.Position) <= data.attackRange;
         // An acorn has her attention: she ignores the player's noises and sees only what is very close.
         public bool IsLured => Time.time < acornFocusUntil;
-        public bool CanSeeTrainNow => IsTrainVisible() && (!IsLured || PlayerIsVeryClose);
+        public bool CanSeeTrainNow => !IsCalm && IsTrainVisible() && (!IsLured || PlayerIsVeryClose);
+        // Right after a theft she is content: she does not hunt the player for a moment, then she may steal again.
+        public bool IsCalm => Time.time < calmUntil;
         private bool PlayerIsVeryClose => Train != null &&
             Vector2.Distance(transform.position, Train.Position) <= data.luredSightRange;
 
@@ -167,7 +170,7 @@ namespace WhisperOnTheRails.AI
                 acornFocusUntil = Time.time + data.acornFocusTime;
             else if (noise.Kind == NoiseKind.OwlAlarm)
                 EndLure();
-            else if (IsLured)
+            else if (IsLured || IsCalm)
                 return;
 
             noiseRequested = true;
@@ -316,6 +319,8 @@ namespace WhisperOnTheRails.AI
 
         public void DropLetterAtBurrow()
         {
+            if (carryingLetter)
+                calmUntil = Time.time + data.theftCalmTime;
             carryingLetter = false;
             ShowLetter(false);
         }

@@ -35,6 +35,8 @@ namespace WhisperOnTheRails.Data
         [Min(0f)] public float patrolLookTime = 1f;
         [Tooltip("How long the lunge is shown after the bite, before Hazel runs away.")]
         [Min(0f)] public float attackLungeTime = 0.3f;
+        [Tooltip("After bringing a stolen letter home, Hazel leaves the player alone this long (a fair chance to get it back).")]
+        [Min(0f)] public float theftCalmTime = 6f;
         [Tooltip("The bite lands if the player is this close when the crouch ends (she lunges forward).")]
         [Min(0f)] public float biteReach = 2f;
 

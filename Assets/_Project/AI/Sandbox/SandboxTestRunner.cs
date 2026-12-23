@@ -102,6 +102,10 @@ namespace WhisperOnTheRails.AI
 
             PlaceTrain(parkPosition, 0f);
             yield return WaitForPatrol(15f);
+            yield return CheckCalmAfterTheft();
+
+            PlaceTrain(parkPosition, 0f);
+            yield return WaitForPatrol(15f);
             train.SetHornActive(true);
             if (onHorn != null)
                 onHorn.Raise();
@@ -221,6 +225,21 @@ namespace WhisperOnTheRails.AI
             }
             waypoint.position = original;
             Report(moved >= 1f, "Hazel skips a waypoint she cannot reach", "moved " + moved.ToString("F1"), "1 or more");
+        }
+
+        // After a theft Hazel leaves the player alone for a moment, then she hunts again.
+        private IEnumerator CheckCalmAfterTheft()
+        {
+            bool calm = hazel.IsCalm;
+            bool chased = false;
+            while (hazel.IsCalm)
+            {
+                PlaceTrain(ClearSpotNear(hazel.Grid, hazel.transform.position, 3f), 0f);
+                chased |= hazel.StateName == "EnemyChaseState";
+                yield return null;
+            }
+            Report(calm && !chased, "Hazel leaves the player alone right after a theft", "calm " + calm + ", chased " + chased, "calm, no chase");
+            yield return WaitForState(hazel, "EnemyChaseState", 2f, "Hazel hunts again after the calm time");
         }
 
         // The attack shows the crouch once, then the lunge once (no flicker).
