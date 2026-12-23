@@ -28,6 +28,7 @@ namespace WhisperOnTheRails.Player
         private bool wasDown;
         private int lastStolen;
         private float stolenUntil;
+        private string shownPrompt = ""; // what the prompt says now; null = hidden
 
         private void Update()
         {
@@ -114,10 +115,12 @@ namespace WhisperOnTheRails.Player
             return null;
         }
 
+        // Touches the UI only when the message changes, not every frame.
         private void SetPrompt(string text)
         {
-            if (prompt == null)
+            if (prompt == null || text == shownPrompt)
                 return;
+            shownPrompt = text;
             (promptRoot != null ? promptRoot : prompt.gameObject).SetActive(text != null);
             if (text != null)
                 prompt.text = text;

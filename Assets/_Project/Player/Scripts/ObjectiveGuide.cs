@@ -17,32 +17,46 @@ namespace WhisperOnTheRails.Player
         [SerializeField, Tooltip("Off when the minimap shows the way")] private bool showArrow;
         [SerializeField, Tooltip("Who lives at each station, same order as stations")] private string[] recipientNames;
 
+        private const int Train = -1;
+        private int shownTarget = -2; // station index the text shows now; nothing yet
+
         private void LateUpdate()
         {
             if (player == null || stations == null)
                 return;
 
             Transform target = null;
-            string who = null;
+            int index = Train;
             for (int i = 0; i < stations.Length; i++)
             {
                 StationZone zone = stations[i];
                 if (zone == null || zone.Station == null || zone.Station.IsDelivered)
                     continue;
                 target = zone.transform;
-                who = recipientNames != null && i < recipientNames.Length ? recipientNames[i] : null;
+                index = i;
                 break;
             }
 
-            bool allDone = target == null;
-            if (allDone)
+            if (index == Train)
                 target = train;
-            if (objectiveText != null)
-                objectiveText.text = !allDone
-                    ? "<color=#FFD36B>NEXT:</color>  " + (who ?? "the next mailbox")
-                    : "<color=#FFD36B>NEXT:</color>  Back to the train!";
+            if (index != shownTarget)
+            {
+                shownTarget = index;
+                ShowObjective(index);
+            }
 
             UpdateArrow(target);
+        }
+
+        // Called only when the goal changes, not every frame.
+        private void ShowObjective(int index)
+        {
+            if (objectiveText == null)
+                return;
+            string goal = "Back to the train!";
+            if (index != Train)
+                goal = recipientNames != null && index < recipientNames.Length ? recipientNames[index] : "the next mailbox";
+            objectiveText.text = "<color=#FFD36B>NEXT:</color>  " + goal;
         }
 
         private void UpdateArrow(Transform target)
