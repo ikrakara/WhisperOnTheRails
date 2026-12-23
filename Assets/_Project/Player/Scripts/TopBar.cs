@@ -19,8 +19,9 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private Sprite fullEnvelope;
         [SerializeField] private RectTransform track;
         [SerializeField] private RectTransform trainIcon;
+        [SerializeField, Tooltip("Width of the station at the end of the track picture; the train stops before it")] private float stationSpace = 96f;
         [SerializeField] private TMP_Text label;
-        [SerializeField, Tooltip("Big clock next to the moon")] private TMP_Text timeText;
+        [SerializeField, Tooltip("Big clock beside the track")] private TMP_Text timeText;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip whistle;
         [SerializeField] private float warnSeconds = 30f;
@@ -86,9 +87,9 @@ namespace WhisperOnTheRails.Player
 
             if (track != null && trainIcon != null)
             {
-                // The whole train stays on the track: it stops in front of the night station picture.
+                // From the evening on the left to midnight on the right: the train stops in front of the station.
                 float reach = (track.rect.width - trainIcon.rect.width) / 2f;
-                trainIcon.anchoredPosition = new Vector2(Mathf.Lerp(-reach, reach, progress), trainIcon.anchoredPosition.y);
+                trainIcon.anchoredPosition = new Vector2(Mathf.Lerp(-reach + 6f, reach - stationSpace, progress), trainIcon.anchoredPosition.y);
             }
             if (timeText != null)
             {

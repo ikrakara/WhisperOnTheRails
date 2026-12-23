@@ -99,6 +99,13 @@ namespace WhisperOnTheRails.Player
             SetImage(middleImage, page.middle);
             SetImage(keysImage, page.keys);
             float side = page.middle != null ? 290f : 180f;
+            if (middleImage != null)
+            {
+                // A page with only a middle picture shows it big, across the card.
+                bool wide = page.left == null && page.right == null;
+                middleImage.rectTransform.sizeDelta = wide ? new Vector2(800f, 320f) : new Vector2(230f, 180f);
+                middleImage.rectTransform.anchoredPosition = new Vector2(0f, wide ? 50f : 95f);
+            }
             if (leftImage != null)
                 leftImage.rectTransform.anchoredPosition = new Vector2(-side, leftImage.rectTransform.anchoredPosition.y);
             if (rightImage != null)
