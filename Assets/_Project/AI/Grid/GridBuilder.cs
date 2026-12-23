@@ -11,6 +11,8 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private Tilemap groundTilemap;
         [SerializeField] private LayerMask blockingMask;
         [SerializeField] private Vector2 probeSize = new Vector2(0.8f, 0.8f);
+        [SerializeField, Tooltip("Water: the animals do not swim, so Pip can get away over the stones")]
+        private Collider2D[] deepWater;
         [SerializeField] private Transform[] markers;
         [SerializeField] private bool drawGizmos = true;
 
@@ -75,6 +77,10 @@ namespace WhisperOnTheRails.AI
         private bool IsCellFree(Vector3Int cell)
         {
             Vector2 center = groundTilemap.GetCellCenterWorld(cell);
+            if (deepWater != null)
+                foreach (Collider2D water in deepWater)
+                    if (water != null && water.OverlapPoint(center))
+                        return false;
             return Physics2D.OverlapBox(center, probeSize, 0f, filter, overlapHits) == 0;
         }
 

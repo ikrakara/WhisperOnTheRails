@@ -31,26 +31,32 @@ lure enemies away, and get back on the train before it leaves.
 3. Stand at the mailbox and press **E**. Pip whispers and the shy friend comes to take the letter.
 4. Keep the noise meter low. Hazel hears loud steps, steals a letter if she catches Pip and runs to her
    burrow; touch the burrow to get it back. The owl wakes up on noise and calls Hazel.
-5. When all letters are delivered, board the train at the glowing sign before the clock reaches midnight.
+5. The badger guard cannot hear well, but he sees everything in the light of his lantern and brings Pip back to the
+   train. Sneak past behind him, or throw something so that he looks the other way.
+6. Deep water can only be crossed by hopping. Rafts and ice floes crack and sink under Pip, so keep moving.
+7. In L2 only houses with lit windows wait for mail, and the train needs its signal lamp: fetch it from the island in
+   the frozen lake and hang it on the signal post.
+8. When all letters are delivered, board the train at the glowing sign before the clock reaches midnight.
 
 **Win:** board the train after the last delivery. **Lose:** the train leaves (timer runs out) or Pip's health reaches zero.
 
 ## Levels
 - **L1 Lantern Woods**: three sections with rising difficulty: Lantern Village (safe, learn to deliver),
-  Willow Stream (stepping stones, water is slow and noisy), Whisper Grove (dark, Hazel on guard, a sleeping owl).
+  Willow Stream (a broken bridge with a sinking raft, stepping stones, a badger guard), Whisper Grove (dark, Hazel on guard, a sleeping owl).
 - **L2 Midnight Snow**: a new, harder map in the first snow: Lantern Village, Frozen Brook, Snowy Meadow and Moonlit Pines. Pip slides on the ice,
-  snowdrifts slow him down but hide him, steps are 35% louder on crunchy snow, the clock starts at 2:30 instead of 3:00, and there is a second Hazel and a second owl.
+  snowdrifts slow him down but hide him, steps are 35% louder on crunchy snow, and there is a
+  second Hazel, a second owl and two badger guards. Six houses, but only three of them wait for mail; an extra task (the signal lamp) on a lake with sinking ice.
 
 ## Features mapped to the rubric (2D track)
 | Criterion | What we built | Where |
 |---|---|---|
-| NPC and enemy AI (25) | **Hazel** (enemy): Patrol, Investigate (noise), Chase, Attack (steals a letter), Flee to burrow. **Mino / Turtle / Mother Owl** (shy recipients): Idle, Alert, Hide, Approach. **Owl**: Sleep, Awake, Alarm (alerts Hazel). Detection: range + line of sight with `Physics2D.Raycast`, plus hearing through noise events. Grid A* pathfinding around obstacles. All values in `NPCData` ScriptableObjects. Debug: press F1 in game for the AI overlay (state, sight ray, A* path); scene `Level/Sandbox_Sema` + T runs 16 automated AI checks | `Assets/_Project/AI`, `Data/NPC` |
-| Player control and game feel (15) | New Input System, acceleration curve, **coyote time** and **hop buffer**, screen shake, squash and stretch, dust and noise rings, wading in water, controls explained in game (cards, key bar) | `Player/Scripts/PipMotor.cs`, `PipWater.cs` (coyote time), `PipInput.cs`, `PipData.asset` |
+| NPC and enemy AI (25) | **Hazel** (enemy): Patrol, Investigate (noise), Chase, Attack (steals a letter), Flee to burrow. **Mino / Turtle / Mother Owl** (shy recipients): Idle, Alert, Hide, Approach. **Owl**: Sleep, Awake, Alarm (alerts Hazel). **Badger guard**: Patrol, Suspect, Chase; he sees in a cone of light and can be distracted with an acorn. Detection: range + line of sight with `Physics2D.Raycast`, plus hearing through noise events. Grid A* pathfinding around obstacles. All values in `NPCData` ScriptableObjects. Debug: press F1 in game for the AI overlay (state, sight ray, A* path); scene `Level/Sandbox_Sema` + T runs 16 automated AI checks | `Assets/_Project/AI`, `Data/NPC` |
+| Player control and game feel (15) | New Input System, acceleration curve, **coyote time** and **hop buffer**, screen shake, squash and stretch, dust and noise rings, sinking rafts and ice floes that need the coyote-time hop, deep water, controls explained in game (cards, key bar) | `Player/Scripts/PipMotor.cs`, `PipWater.cs` (coyote time), `PipInput.cs`, `PipData.asset` |
 | Core loop and game state (10) | Clear goal, win (board the train) and lose (time out / health), main menu, pause, game over, restart, next level, central `GameStateManager` | `Core/Runtime/GameStateManager.cs`, `UI` |
 | Level design (10) | Two levels; L1 has three sections with rising difficulty; ground built on a **Tilemap**; guided by the lantern path, signs and the minimap | `Scenes/L1.unity`, `Scenes/L2.unity`, `Player/Editor/ZonesSetup.cs` |
-| 2D physics and interaction (8) | Rigidbody2D, colliders, triggers and layers; interactive objects: acorns and snowballs (throw and pick up), bushes (hide), water zones, mailboxes, burrow (get letters back), train door | `Player/Scripts`, `Delivery` |
+| 2D physics and interaction (8) | Rigidbody2D, colliders, triggers and layers; interactive objects: acorns and snowballs (throw and pick up), bushes (hide), deep water, cracking steps, the signal lamp, mailboxes, burrow (get letters back), train door | `Player/Scripts`, `Delivery` |
 | UI and HUD (8) | Health, acorns, invitations, train clock, noise meter, minimap, prompts; text updates through events (`OnTimerTick`, `OnDeliveryCompleted`, acorn `CountChanged`); keyboard and gamepad menus | `Player/Scripts/TopBar.cs`, `UI` |
-| Visuals and animation (7) | Animator with transitions for Pip (idle, walk, run, sneak, hop, whisper, hit); NPC frame animation; particles for dust, steam, hearts, falling leaves (L1) and snow (L2); URP 2D lights that fade from dusk to night as the clock runs, and post-processing | `Art/Characters`, `Player/Data` |
+| Visuals and animation (7) | Animator with transitions for Pip (idle, walk, run, sneak, hop, whisper, hit), four walking directions and outfits to choose in the menu; NPC frame animation; particles for dust, steam, hearts, falling leaves (L1) and snow (L2); flowing water; URP 2D lights that fade from dusk to night as the clock runs, and post-processing | `Art/Characters`, `Player/Data` |
 | Audio (5) | Music for the menu and each level, and sound effects for steps (per surface), hop, splash, whisper, acorns, delivery and train whistle; volume sliders in the settings menu | `Audio` |
 | Code architecture (7) | Small single-purpose components, ScriptableObject data and event channels between systems, interfaces (`IStationRecipient`, `IInteractable`), meaningful Git history through feature branches and pull requests | whole project |
 | Build, stability and performance (5) | Windows standalone build, no Console errors | `Builds/` (not in Git) |

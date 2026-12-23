@@ -22,6 +22,9 @@ namespace WhisperOnTheRails.Player
         private bool wasAirborne;
         private float whisperUntil;
 
+        // True while something else moves Pip, for example when he fell into the water.
+        public bool Locked { get; set; }
+
         public PipData Data => data;
         public PipState State { get; private set; } = PipState.Idle;
         public Vector2 Facing { get; private set; } = Vector2.right;
@@ -61,6 +64,14 @@ namespace WhisperOnTheRails.Player
         {
             float now = Time.time;
             float dt = Time.fixedDeltaTime;
+
+            if (Locked)
+            {
+                body.linearVelocity = Vector2.zero;
+                hopBufferedUntil = -1f;
+                SetState(PipState.Idle);
+                return;
+            }
 
             if (State == PipState.Bump)
             {
@@ -107,8 +118,6 @@ namespace WhisperOnTheRails.Player
                 maxSpeed = data.walkSpeed;
             }
 
-            if (water != null)
-                maxSpeed *= water.SpeedMultiplier;
             if (terrain != null)
                 maxSpeed = Mathf.Min(maxSpeed * terrain.SpeedMultiplier, terrain.IceTopSpeed);
             Vector2 desired = move * maxSpeed;

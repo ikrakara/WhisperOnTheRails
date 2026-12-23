@@ -19,13 +19,16 @@ namespace WhisperOnTheRails.Player
         private const float steerGrip = 0.4f;
 
         private PipMotor motor;
+        private PipWater water;
         private int iceCount;
         private float leftIceAt = float.NegativeInfinity;
         private readonly System.Collections.Generic.List<SlowZone> slow = new System.Collections.Generic.List<SlowZone>();
 
-        public bool OnIce => iceCount > 0 && !motor.IsAirborne;
+        // Snow lies on the floes and the island in the lake: he does not slip there.
+        private bool OnSnow => water != null && water.OnStep;
+        public bool OnIce => iceCount > 0 && !motor.IsAirborne && !OnSnow;
         public float IceTopSpeed => OnIce ? iceTopSpeed : float.PositiveInfinity;
-        private bool Slippery => iceCount > 0 || Time.time - leftIceAt < slideCarry;
+        private bool Slippery => !OnSnow && (iceCount > 0 || Time.time - leftIceAt < slideCarry);
         public bool IsSliding => Slippery && !motor.IsAirborne && motor.Velocity.sqrMagnitude > 1f;
 
         // Going on in the same direction: the ice pushes. Turning: very little grip.
@@ -59,7 +62,11 @@ namespace WhisperOnTheRails.Player
             }
         }
 
-        private void Awake() => motor = GetComponent<PipMotor>();
+        private void Awake()
+        {
+            motor = GetComponent<PipMotor>();
+            water = GetComponent<PipWater>();
+        }
 
         private void OnTriggerEnter2D(Collider2D other)
         {

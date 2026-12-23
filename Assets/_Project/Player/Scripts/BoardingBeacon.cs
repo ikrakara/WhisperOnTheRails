@@ -11,6 +11,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private GameStateManager game;
         [SerializeField, Tooltip("The train door: the sign goes away when the train leaves")] private Transform door;
         [SerializeField] private SpriteRenderer sign;
+        [SerializeField, Tooltip("L2: no boarding before the signal is lit (optional)")] private SignalLamp signal;
         [SerializeField] private UnityEngine.Rendering.Universal.Light2D glow;
 
         [SerializeField, Tooltip("Arrows on the platform, from the far one to the gate")] private SpriteRenderer[] arrows;
@@ -23,7 +24,7 @@ namespace WhisperOnTheRails.Player
         private void Update()
         {
             bool trainHere = door == null || Mathf.Abs(door.position.x - basePosition.x) < 0.3f;
-            bool ready = trainHere && game != null && game.AllDelivered;
+            bool ready = trainHere && game != null && game.AllDelivered && (signal == null || signal.IsLit);
             float bounce = ready ? Mathf.Abs(Mathf.Sin(Time.time * 4f)) * 0.35f : 0f;
             transform.position = basePosition + Vector3.up * bounce;
             if (sign != null)
