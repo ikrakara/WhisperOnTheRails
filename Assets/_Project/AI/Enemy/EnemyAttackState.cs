@@ -50,6 +50,7 @@ namespace WhisperOnTheRails.AI
             strikeEvaluated = true;
             fleeAt = Time.time + npc.Data.attackLungeTime;
             npc.SetBiting(true);
+            npc.LungeForward();
         }
 
         public void Exit()

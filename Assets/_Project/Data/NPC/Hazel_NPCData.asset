@@ -25,7 +25,7 @@ MonoBehaviour:
   approachGiveUpTime: 2
   loseSightTime: 3
   attackRange: 1.2
-  attackWindup: 0.35
+  attackWindup: 0.6
   damage: 10
   attackCooldown: 2
   fleeHideTime: 3

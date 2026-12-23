@@ -83,6 +83,12 @@ namespace WhisperOnTheRails.AI
             yield return CheckAcornBeatsFootstep();
 
             yield return WaitForPatrol(15f);
+            yield return CheckAcornBeatsSight();
+
+            yield return WaitForPatrol(15f);
+            yield return CheckAcornBreaksChase();
+
+            yield return WaitForPatrol(15f);
             yield return CheckBlockedWaypoint();
 
             yield return WaitForPatrol(15f);
@@ -156,6 +162,45 @@ namespace WhisperOnTheRails.AI
             }
             Report(best <= 0.6f, "Hazel goes to the acorn even if she hears a footstep after it",
                 "closest distance " + best.ToString("F1"), "0.6 or less");
+        }
+
+        // The player throws an acorn and stands in plain sight, 4 units away: Hazel must still check the acorn first.
+        private IEnumerator CheckAcornBeatsSight()
+        {
+            Vector3 start = hazel.transform.position;
+            Vector3 acorn = ClearSpotNear(hazel.Grid, start, 3f);
+            Vector3 player = start - (acorn - start).normalized * 4f;
+            Noise(acorn, 8f, NoiseKind.AcornLand);
+            PlaceTrain(player, 0f);
+            yield return ReachesAcorn(acorn, "Hazel goes to the acorn although the player is in sight");
+            PlaceTrain(parkPosition, 0f);
+        }
+
+        // An acorn thrown during a chase pulls Hazel away from the player.
+        private IEnumerator CheckAcornBreaksChase()
+        {
+            Vector3 start = hazel.transform.position;
+            Vector3 player = ClearSpotNear(hazel.Grid, start, 5f);
+            PlaceTrain(player, 0f);
+            float end = Time.time + 2f;
+            while (Time.time < end && hazel.StateName != "EnemyChaseState")
+                yield return null;
+            Vector3 acorn = start - (player - start).normalized * 2f;
+            Noise(acorn, 8f, NoiseKind.AcornLand);
+            yield return WaitForState(hazel, "EnemyInvestigateState", 0.5f, "An acorn breaks off Hazel's chase");
+            PlaceTrain(parkPosition, 0f);
+        }
+
+        private IEnumerator ReachesAcorn(Vector3 acorn, string check)
+        {
+            float best = float.MaxValue;
+            float end = Time.time + 6f;
+            while (Time.time < end && best > 1f && hazel.StateName != "EnemyAttackState")
+            {
+                best = Mathf.Min(best, Vector2.Distance(hazel.transform.position, acorn));
+                yield return null;
+            }
+            Report(best <= 1f, check, "closest distance " + best.ToString("F1") + ", " + hazel.StateName, "1 or less");
         }
 
         // Puts the current waypoint outside the map: Hazel must skip it and keep patrolling.

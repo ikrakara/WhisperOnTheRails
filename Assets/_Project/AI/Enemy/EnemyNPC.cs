@@ -47,7 +47,14 @@ namespace WhisperOnTheRails.AI
         public FleePointSet FleePoints => fleePointSet;
         public bool CanAttack => Train != null && data != null &&
             Vector2.Distance(transform.position, Train.Position) <= data.attackRange;
-        public bool CanSeeTrainNow => IsTrainVisible();
+        // An acorn has her attention: she ignores the player's noises and sees only what is very close.
+        public bool IsLured => Time.time < acornFocusUntil;
+        public bool CanSeeTrainNow => IsTrainVisible() && (!IsLured || PlayerIsVeryClose);
+        private bool PlayerIsVeryClose => Train != null &&
+            Vector2.Distance(transform.position, Train.Position) <= data.luredSightRange;
+
+        // A fresh acorn can also break off a chase, unless she is about to catch the player.
+        public bool AcornBreaksChase => IsLured && HasNoiseToInvestigate && !PlayerIsVeryClose;
         public bool HasLostSight => data != null && (Time.time - lastSeenTime >= data.loseSightTime);
         public bool AttackReady => Time.time >= nextAttackAllowed;
 
@@ -154,11 +161,13 @@ namespace WhisperOnTheRails.AI
             if (noise.Kind == NoiseKind.Whisper)
                 return;
 
-            // An acorn is a lure: for a moment the player's own steps do not replace it as the target.
-            // The owl's alarm still does, and seeing the player still starts a chase.
+            // An acorn is a lure: until she has checked it, the player's own steps do not replace it.
+            // The owl's alarm ends the lure.
             if (noise.Kind == NoiseKind.AcornLand)
                 acornFocusUntil = Time.time + data.acornFocusTime;
-            else if (noise.Kind != NoiseKind.OwlAlarm && Time.time < acornFocusUntil)
+            else if (noise.Kind == NoiseKind.OwlAlarm)
+                EndLure();
+            else if (IsLured)
                 return;
 
             noiseRequested = true;
@@ -172,10 +181,19 @@ namespace WhisperOnTheRails.AI
         public void ForgetNoise()
         {
             noiseRequested = false;
-            acornFocusUntil = 0f;
+            EndLure();
         }
 
+        public void EndLure() => acornFocusUntil = 0f;
+
         public void SetBiting(bool value) => biting = value;
+
+        // Moves toward the player during the lunge, so the jump is visible.
+        public void LungeForward()
+        {
+            if (Train != null)
+                SetDestination((Vector3)Train.Position);
+        }
 
         // Looks the other way while standing at a waypoint; SpriteFacing takes over when she walks.
         public void TurnAround()
@@ -273,7 +291,7 @@ namespace WhisperOnTheRails.AI
             if (train == null || data == null || train.IsAirborne || train.IsInvulnerable)
                 return false;
 
-            if (Vector2.Distance(transform.position, train.Position) > data.attackRange)
+            if (Vector2.Distance(transform.position, train.Position) > data.biteReach)
                 return false;
 
             IDamageable damageable = train.Damageable;
