@@ -67,7 +67,7 @@ namespace WhisperOnTheRails.PlayerEditor
             var go = new GameObject("Zone " + name);
             go.transform.SetParent(root, false);
             go.transform.position = area.center;
-            go.layer = 2; // Ignore Raycast: never blocks sight or the AI grid
+            go.layer = LayerMask.NameToLayer("Sensor"); // touches Pip, never blocks sight or the AI grid
             var box = go.AddComponent<BoxCollider2D>();
             box.isTrigger = true;
             box.size = area.size;

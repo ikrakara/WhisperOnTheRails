@@ -10790,7 +10790,7 @@ GameObject:
   - component: {fileID: 112263281}
   - component: {fileID: 112263283}
   - component: {fileID: 112263282}
-  m_Layer: 2
+  m_Layer: 12
   m_Name: Zone 3 Whisper Grove
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10824,8 +10824,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e5b54b357e3b1a409d7e1d3425d687a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.ZoneArea
-  zoneName: Zone
-  tip: 
+  zoneName: Whisper Grove
+  tip: 'Hazel guards this dark grove. Sneak with C,
+
+    or throw an acorn with Q to lure her away.'
   banner: {fileID: 863673700}
   showTime: 3.5
 --- !u!61 &112263283
@@ -17797,7 +17799,7 @@ Transform:
   m_GameObject: {fileID: 220610303}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.5, y: 13.5, z: 0}
+  m_LocalPosition: {x: 6.5, y: 12.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -30132,7 +30134,7 @@ MonoBehaviour:
   prompt: {fileID: 312132782}
   promptRoot: {fileID: 389358768}
   callInterval: 0.8
-  maxWait: 1.2
+  maxWait: 3
 --- !u!114 &367016197
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36189,7 +36191,7 @@ GameObject:
   - component: {fileID: 438356821}
   - component: {fileID: 438356823}
   - component: {fileID: 438356822}
-  m_Layer: 2
+  m_Layer: 12
   m_Name: Zone 1 Lantern Village
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -36223,8 +36225,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e5b54b357e3b1a409d7e1d3425d687a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.ZoneArea
-  zoneName: Zone
-  tip: 
+  zoneName: Lantern Village
+  tip: 'The mail train waits until midnight.
+
+    Find Mino the squirrel and press E!'
   banner: {fileID: 863673700}
   showTime: 3.5
 --- !u!61 &438356823
@@ -70596,7 +70600,7 @@ Transform:
   m_GameObject: {fileID: 837304435}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -18.5, y: 10.5, z: 0}
+  m_LocalPosition: {x: -18.5, y: 9.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -122912,7 +122916,7 @@ Transform:
   m_GameObject: {fileID: 1150528956}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11, y: 9.5, z: 0}
+  m_LocalPosition: {x: 10.5, y: 9.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -209886,7 +209890,7 @@ GameObject:
   - component: {fileID: 2111225865}
   - component: {fileID: 2111225867}
   - component: {fileID: 2111225866}
-  m_Layer: 2
+  m_Layer: 12
   m_Name: Zone 2 Willow Stream
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -209920,8 +209924,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e5b54b357e3b1a409d7e1d3425d687a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.ZoneArea
-  zoneName: Zone
-  tip: 
+  zoneName: Willow Stream
+  tip: 'Cross the bridge, or hop over the stones with SPACE.
+
+    Walking in water is slow and noisy.'
   banner: {fileID: 863673700}
   showTime: 3.5
 --- !u!61 &2111225867

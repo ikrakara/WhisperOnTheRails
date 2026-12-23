@@ -57,7 +57,7 @@ MonoBehaviour:
   walkNoise: 3
   runNoise: 6
   dashNoise: 4.5
-  whisperNoise: 2.5
+  whisperNoise: 6
   bushNoise: 2
   sneakStepInterval: 0.5
   walkStepInterval: 0.38

@@ -851,6 +851,7 @@ namespace WhisperOnTheRails.PlayerEditor
                 case bool b: property.boolValue = b; break;
                 case Color c: property.colorValue = c; break;
                 case Rect r: property.rectValue = r; break;
+                case string s: property.stringValue = s; break;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
         }
