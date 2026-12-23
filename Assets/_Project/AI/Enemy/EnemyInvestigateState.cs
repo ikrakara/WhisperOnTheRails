@@ -4,6 +4,7 @@ namespace WhisperOnTheRails.AI
 {
     // Walks to the place of the last heard noise, looks around for a moment, then patrols again.
     // Seeing the player starts a chase; a newer noise moves the target; the horn makes Hazel flee.
+    // An acorn is a lure: until she is done with it she notices the player only when very close.
     public sealed class EnemyInvestigateState : IState
     {
         private readonly EnemyNPC npc;
@@ -36,7 +37,7 @@ namespace WhisperOnTheRails.AI
         private void StartLooking()
         {
             looking = true;
-            lookUntil = Time.time + npc.Data.investigateLookTime;
+            lookUntil = Time.time + (npc.IsLured ? npc.Data.acornLookTime : npc.Data.investigateLookTime);
             npc.ClearMovement();
             npc.SetMoving(false);
         }
@@ -69,6 +70,9 @@ namespace WhisperOnTheRails.AI
                 npc.ChangeToPatrol();
         }
 
-        public void Exit() { }
+        public void Exit()
+        {
+            npc.EndLure();
+        }
     }
 }

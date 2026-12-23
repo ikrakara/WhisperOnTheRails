@@ -29,6 +29,12 @@ namespace WhisperOnTheRails.AI
                 return;
             }
 
+            if (npc.AcornBreaksChase)
+            {
+                npc.ChangeToInvestigate();
+                return;
+            }
+
             if (npc.CanSeeTrainNow)
                 npc.LastSeenTime = Time.time;
 

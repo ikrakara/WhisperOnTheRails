@@ -34,7 +34,11 @@ namespace WhisperOnTheRails.Data
         [Tooltip("Hazel stands and looks around this long at each patrol waypoint.")]
         [Min(0f)] public float patrolLookTime = 1f;
         [Tooltip("How long the lunge is shown after the bite, before Hazel runs away.")]
-        [Min(0f)] public float attackLungeTime = 0.2f;
+        [Min(0f)] public float attackLungeTime = 0.3f;
+        [Tooltip("After bringing a stolen letter home, Hazel leaves the player alone this long (a fair chance to get it back).")]
+        [Min(0f)] public float theftCalmTime = 6f;
+        [Tooltip("The bite lands if the player is this close when the crouch ends (she lunges forward).")]
+        [Min(0f)] public float biteReach = 2f;
 
         [Header("Noise (contract-v4)")]
         [Tooltip("Mino hides from a normal footstep only when it is closer than this.")]
@@ -45,8 +49,12 @@ namespace WhisperOnTheRails.Data
         [Min(0f)] public float investigateLookTime = 1.5f;
         [Tooltip("Hazel ignores a noise older than this when she gets back to patrol.")]
         [Min(0f)] public float noiseRequestLifetime = 1.5f;
-        [Tooltip("After an acorn lands, Hazel ignores the player's own noises this long and goes for the acorn.")]
-        [Min(0f)] public float acornFocusTime = 4f;
+        [Tooltip("Longest time an acorn can keep Hazel busy; the lure ends earlier when she has finished looking.")]
+        [Min(0f)] public float acornFocusTime = 10f;
+        [Tooltip("Hazel sniffs around this long at an acorn.")]
+        [Min(0f)] public float acornLookTime = 3f;
+        [Tooltip("While an acorn has her attention, Hazel notices the player only this close.")]
+        [Min(0f)] public float luredSightRange = 2.5f;
 
         [Header("Owl")]
         [Tooltip("How long the owl stays awake and looks around after a noise.")]
