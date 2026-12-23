@@ -6,9 +6,10 @@ using WhisperOnTheRails.Core;
 
 namespace WhisperOnTheRails.Player
 {
-    // Top of the screen: one envelope per invitation and the train clock.
+    // Top of the screen: one envelope per invitation, a sky wheel that turns from evening to
+    // midnight and the time until the train leaves.
     // Texts change only when an event arrives (OnTimerTick once a second, OnDeliveryCompleted);
-    // Update only plays small animations (envelope pop, banner pulse, night fade).
+    // Update only plays small animations (envelope pop, turning sky, night fade).
     public sealed class TopBar : MonoBehaviour
     {
         [SerializeField] private IntEventChannel onDeliveryCompleted;
@@ -17,21 +18,20 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private Image[] envelopes;
         [SerializeField] private Sprite emptyEnvelope;
         [SerializeField] private Sprite fullEnvelope;
-        [SerializeField] private RectTransform track;
-        [SerializeField] private RectTransform trainIcon;
-        [SerializeField] private TMP_Text label;
-        [SerializeField, Tooltip("Big clock next to the moon")] private TMP_Text timeText;
+        [SerializeField, Tooltip("Sun on one half, moon on the other; turns half a circle until midnight")] private RectTransform skyWheel;
+        [SerializeField, Tooltip("Small sign under the bar: back to the train")] private GameObject trainSign;
+        [SerializeField] private TMP_Text timeText;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip whistle;
         [SerializeField] private float warnSeconds = 30f;
-        [SerializeField, Tooltip("Big message in the middle of the screen")] private TMP_Text banner;
-        [SerializeField, Tooltip("The card behind the banner text")] private GameObject bannerRoot;
+        [SerializeField, Tooltip("Shows the last minute and the last 30 seconds")] private HudBanner banner;
+        [SerializeField] private Sprite clockPicture;
         [SerializeField, Tooltip("The night gets darker as midnight comes")] private Light2D globalLight;
         [SerializeField] private float nightIntensity = 0.45f;
         [SerializeField, Tooltip("Color of the forest light at midnight")] private Color nightColor = new Color(0.55f, 0.62f, 1f);
 
-        private static readonly Color Ink = new Color(0.25f, 0.17f, 0.12f);
-        private static readonly Color Warn = new Color(0.85f, 0.15f, 0.15f);
+        private static readonly Color Ink = new Color(1f, 0.94f, 0.8f);
+        private static readonly Color Warn = new Color(1f, 0.55f, 0.42f);
 
         private int delivered;
         private float progress;
@@ -40,7 +40,6 @@ namespace WhisperOnTheRails.Player
         private bool saidMinute;
         private bool warned;
         private bool late;
-        private float bannerUntil;
         private float popUntil;
         private int popIndex = -1;
 
@@ -75,7 +74,7 @@ namespace WhisperOnTheRails.Player
                 envelopes[i].sprite = i < delivered ? fullEnvelope : emptyEnvelope;
             popIndex = delivered - 1;
             popUntil = Time.unscaledTime + 0.5f;
-            RefreshLabel();
+            RefreshSign();
         }
 
         private void OnTick(int seconds)
@@ -84,12 +83,6 @@ namespace WhisperOnTheRails.Player
             progress = 1f - Mathf.Clamp01(left / Limit);
             late = left <= warnSeconds;
 
-            if (track != null && trainIcon != null)
-            {
-                // The whole train stays on the track: it stops in front of the night station picture.
-                float reach = (track.rect.width - trainIcon.rect.width) / 2f;
-                trainIcon.anchoredPosition = new Vector2(Mathf.Lerp(-reach, reach, progress), trainIcon.anchoredPosition.y);
-            }
             if (timeText != null)
             {
                 timeText.text = Mathf.FloorToInt(left / 60f) + ":" + Mathf.FloorToInt(left % 60f).ToString("00");
@@ -105,26 +98,21 @@ namespace WhisperOnTheRails.Player
                 warned = true;
                 ShowBanner(AllDone ? "Run to the train!" : "30 seconds left!");
             }
-            RefreshLabel();
+            RefreshSign();
         }
 
-        private void RefreshLabel()
+        private void RefreshSign()
         {
-            if (label == null)
-                return;
-            label.text = AllDone ? "Back to the train!" : "";
-            label.color = late ? Warn : Ink;
+            if (trainSign != null && trainSign.activeSelf != AllDone)
+                trainSign.SetActive(AllDone);
         }
 
         private void ShowBanner(string text)
         {
             if (audioSource != null && whistle != null)
                 audioSource.PlayOneShot(whistle);
-            if (banner == null || bannerRoot == null)
-                return;
-            banner.text = text;
-            bannerUntil = Time.unscaledTime + 3f;
-            bannerRoot.SetActive(true);
+            if (banner != null)
+                banner.Show(clockPicture, text);
         }
 
         // Animations only, no text updates here.
@@ -150,12 +138,10 @@ namespace WhisperOnTheRails.Player
                 globalLight.color = Color.Lerp(dayColor, nightColor, progress);
             }
 
-            if (bannerRoot != null && bannerRoot.activeSelf)
+            if (skyWheel != null)
             {
-                if (Time.unscaledTime >= bannerUntil)
-                    bannerRoot.SetActive(false);
-                else
-                    bannerRoot.transform.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 8f) * 0.05f);
+                Quaternion turned = Quaternion.Euler(0f, 0f, -180f * progress);
+                skyWheel.localRotation = Quaternion.RotateTowards(skyWheel.localRotation, turned, 40f * Time.deltaTime);
             }
 
             if (late && timeText != null)

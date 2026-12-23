@@ -5,7 +5,7 @@ using WhisperOnTheRails.Core;
 
 namespace WhisperOnTheRails.Player
 {
-    // Turns Pip's movement into noises: every footstep, dash and whisper raises a NoiseEvent.
+    // Turns Pip's movement into noises: every footstep, landing and whisper raises a NoiseEvent.
     // The ground under Pip (GroundSurface) makes steps louder or quieter.
     [RequireComponent(typeof(PipMotor))]
     public sealed class PipNoise : MonoBehaviour
@@ -16,9 +16,7 @@ namespace WhisperOnTheRails.Player
 
         private readonly List<GroundSurface> surfaces = new List<GroundSurface>();
         private PipMotor motor;
-        private PipInput input;
         private float stepTimer;
-        private float nextWhisperAt;
         private bool wasMoving;
 
         // 0 = silent, 1 = as loud as running. For the HUD noise meter.
@@ -37,7 +35,6 @@ namespace WhisperOnTheRails.Player
                     case PipState.Sneak: radius = data.sneakNoise; break;
                     case PipState.Walk: radius = data.walkNoise; break;
                     case PipState.Run: radius = data.runNoise; break;
-                    case PipState.Dash: radius = data.dashNoise; break;
                     case PipState.Bump: radius = data.walkNoise; break;
                     default: return 0f;
                 }
@@ -52,18 +49,15 @@ namespace WhisperOnTheRails.Player
         private void Awake()
         {
             motor = GetComponent<PipMotor>();
-            input = GetComponent<PipInput>();
         }
 
         private void OnEnable()
         {
-            motor.Dashed += OnDashed;
             motor.Landed += OnLanded;
         }
 
         private void OnDisable()
         {
-            motor.Dashed -= OnDashed;
             motor.Landed -= OnLanded;
         }
 
@@ -93,13 +87,6 @@ namespace WhisperOnTheRails.Player
             }
             wasMoving = moving;
 
-            bool canWhisper = motor.State == PipState.Idle || motor.State == PipState.Whisper || motor.State == PipState.Sneak;
-            if (input.WhisperHeld && canWhisper && Time.time >= nextWhisperAt)
-            {
-                nextWhisperAt = Time.time + data.whisperInterval;
-                Whisper();
-            }
-
             Loudness = Mathf.MoveTowards(Loudness, 0f, loudnessFall * Time.deltaTime);
         }
 
@@ -127,14 +114,13 @@ namespace WhisperOnTheRails.Player
             Stepped?.Invoke(motor.State, surface);
         }
 
-        // One whisper: the noise the recipients hear and the event the sound listens to (F key and MailDrop).
+        // One whisper: the noise the recipients hear and the event the sound listens to (MailDrop, the E key).
         public void Whisper()
         {
+            motor.WhisperFor(motor.Data.whisperPose);
             Emit(motor.Data.whisperNoise, NoiseKind.Whisper);
             Whispered?.Invoke();
         }
-
-        private void OnDashed() => Emit(motor.Data.dashNoise, NoiseKind.Dash);
 
         // Public so bushes and other objects can make Pip "noisy".
         [SerializeField, Tooltip("Level-wide loudness: 1 on grass, higher on crunchy snow (L2)")]
@@ -142,7 +128,7 @@ namespace WhisperOnTheRails.Player
 
         public void Emit(float radius, NoiseKind kind)
         {
-            if (kind == NoiseKind.Footstep || kind == NoiseKind.Run || kind == NoiseKind.Dash)
+            if (kind == NoiseKind.Footstep || kind == NoiseKind.Run)
                 radius *= levelLoudness;
             if (kind != NoiseKind.Whisper)
                 Loudness = Mathf.Max(Loudness, Mathf.Clamp01(radius / motor.Data.runNoise));

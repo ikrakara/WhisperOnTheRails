@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.Player
 {
-    // Pip is hidden while inside at least one bush (and not running or dashing).
+    // Pip is hidden while inside at least one bush (and not running).
     // Enemy sight checks read IsHidden; noise is still heard.
     [RequireComponent(typeof(PipMotor))]
     public sealed class PipHiding : MonoBehaviour
@@ -13,7 +13,7 @@ namespace WhisperOnTheRails.Player
         private PipMotor motor;
         private int bushCount;
 
-        public bool IsHidden => bushCount > 0 && motor.State != PipState.Run && motor.State != PipState.Dash;
+        public bool IsHidden => bushCount > 0 && motor.State != PipState.Run;
 
         private void Awake() => motor = GetComponent<PipMotor>();
 

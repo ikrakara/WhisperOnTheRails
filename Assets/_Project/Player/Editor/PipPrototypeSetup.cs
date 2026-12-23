@@ -553,7 +553,6 @@ namespace WhisperOnTheRails.PlayerEditor
             Set(feedback, "dust", dust);
             Set(feedback, "audioSource", audio);
             Set(feedback, "bumpClip", Clip("bump"));
-            Set(feedback, "dashClip", Clip("dash"));
             var pipAnimator = pip.AddComponent<PipAnimator>();
             Set(pipAnimator, "animator", animator);
             Set(pipAnimator, "body", sprite);

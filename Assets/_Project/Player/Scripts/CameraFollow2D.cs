@@ -60,7 +60,7 @@ namespace WhisperOnTheRails.Player
             if (motor != null)
             {
                 ahead = motor.Velocity * (lookAhead / motor.Data.runSpeed);
-                running = motor.State == PipState.Run || motor.State == PipState.Dash;
+                running = motor.State == PipState.Run;
             }
 
             Vector3 goal = new Vector3(target.position.x + ahead.x, target.position.y + ahead.y, transform.position.z);

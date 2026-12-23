@@ -19,13 +19,6 @@ namespace WhisperOnTheRails.Player
         [Tooltip("Acceleration multiplier by current speed (x = speed / run speed). Low at the start = soft start.")]
         public AnimationCurve accelerationCurve = AnimationCurve.EaseInOut(0f, 0.35f, 1f, 1f);
 
-        [Header("Dash")]
-        public float dashSpeed = 11f;
-        public float dashDuration = 0.14f;
-        public float dashCooldown = 0.45f;
-        [Tooltip("A dash pressed this long before it is allowed is remembered (input buffer).")]
-        public float dashBufferTime = 0.15f;
-
         [Header("Hop (jump over water)")]
         public float hopDuration = 0.45f;
         public float hopHeight = 0.5f;
@@ -40,12 +33,13 @@ namespace WhisperOnTheRails.Player
         public float bumpMinSpeed = 4f;
         [Range(0f, 1f)] public float bumpBounce = 0.45f;
         public float bumpStunTime = 0.18f;
+        [Tooltip("A hit this fast gives the strongest camera shake.")]
+        public float hardHitSpeed = 11f;
 
         [Header("Noise radius (units)")]
         public float sneakNoise = 1.5f;
         public float walkNoise = 3f;
         public float runNoise = 6f;
-        public float dashNoise = 4.5f;
         public float whisperNoise = 2.5f;
         public float bushNoise = 2f;
 
@@ -53,7 +47,8 @@ namespace WhisperOnTheRails.Player
         public float sneakStepInterval = 0.5f;
         public float walkStepInterval = 0.38f;
         public float runStepInterval = 0.26f;
-        public float whisperInterval = 0.5f;
+        [Tooltip("How long Pip keeps his whisper pose after one whisper.")]
+        public float whisperPose = 0.9f;
 
         [Header("Acorn")]
         public int startAcorns = 3;

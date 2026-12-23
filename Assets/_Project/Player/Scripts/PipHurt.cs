@@ -29,7 +29,7 @@ namespace WhisperOnTheRails.Player
         private void OnDamaged(int amount)
         {
             Vector2 away = -motor.Facing;
-            motor.Bump(away * knockbackSpeed, transform.position, motor.Data.dashSpeed);
+            motor.Bump(away * knockbackSpeed, transform.position, motor.Data.hardHitSpeed);
         }
     }
 }

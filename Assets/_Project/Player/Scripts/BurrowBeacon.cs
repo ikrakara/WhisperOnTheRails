@@ -3,9 +3,9 @@ using WhisperOnTheRails.AI;
 
 namespace WhisperOnTheRails.Player
 {
-    // When Hazel steals a letter: a bouncing envelope sign over her burrow
+    // When Hazel has carried a stolen letter home: a bouncing envelope sign over her burrow
     // and a pulsing red dot on the minimap. Every fox has her own burrow, so only the burrow that
-    // really keeps a letter shows them. Hidden again once its letters are back.
+    // really keeps a letter shows them, and not before she has dropped it there. Hidden again once its letters are back.
     public sealed class BurrowBeacon : MonoBehaviour
     {
         [SerializeField] private LetterBag bag;
@@ -14,11 +14,15 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private SpriteRenderer mapDot;
 
         private Vector3 signBase;
+        private EnemyNPC owner; // the Hazel who lives here
 
         private void Awake()
         {
             if (sign != null)
                 signBase = sign.transform.localPosition;
+            foreach (EnemyNPC fox in FindObjectsByType<EnemyNPC>(FindObjectsSortMode.None))
+                if (fox.HomeBurrow == burrow)
+                    owner = fox;
         }
 
         private void OnEnable()
@@ -36,7 +40,8 @@ namespace WhisperOnTheRails.Player
 
         private void Refresh()
         {
-            bool here = bag != null && bag.Stolen > 0 && burrow != null && burrow.StoredLetters > 0;
+            bool here = bag != null && bag.Stolen > 0 && burrow != null && burrow.StoredLetters > 0 &&
+                        (owner == null || !owner.CarryingLetter);
             if (sign != null)
                 sign.enabled = here;
             if (mapDot != null)
@@ -45,6 +50,7 @@ namespace WhisperOnTheRails.Player
 
         private void Update()
         {
+            Refresh(); // she may have just arrived with the letter
             if (sign != null && sign.enabled)
                 sign.transform.localPosition = signBase + Vector3.up * Mathf.Abs(Mathf.Sin(Time.time * 4f)) * 0.3f;
             if (mapDot != null && mapDot.enabled)

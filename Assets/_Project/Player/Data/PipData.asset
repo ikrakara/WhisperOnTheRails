@@ -41,10 +41,6 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  dashSpeed: 11
-  dashDuration: 0.14
-  dashCooldown: 0.45
-  dashBufferTime: 0.15
   hopDuration: 0.45
   hopHeight: 0.5
   hopCooldown: 0.1
@@ -53,16 +49,16 @@ MonoBehaviour:
   bumpMinSpeed: 4
   bumpBounce: 0.45
   bumpStunTime: 0.18
+  hardHitSpeed: 11
   sneakNoise: 1.5
   walkNoise: 3
   runNoise: 6
-  dashNoise: 4.5
   whisperNoise: 6
   bushNoise: 2
   sneakStepInterval: 0.5
   walkStepInterval: 0.38
   runStepInterval: 0.26
-  whisperInterval: 0.5
+  whisperPose: 0.9
   startAcorns: 3
   throwDistance: 6
   throwFlightTime: 0.55

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace WhisperOnTheRails.Player
 {
     // Moves Pip with a Rigidbody2D: acceleration curve, run/sneak speeds,
-    // buffered dash and a bounce-back when he hits something hard.
+    // a buffered hop and a bounce-back when he hits something hard.
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(PipInput))]
     public sealed class PipMotor : MonoBehaviour
@@ -15,15 +15,12 @@ namespace WhisperOnTheRails.Player
 
         private Rigidbody2D body;
         private PipInput input;
-        private float dashBufferedUntil = -1f;
-        private float dashEndsAt;
-        private float nextDashAt;
         private float bumpEndsAt;
-        private Vector2 dashDirection;
         private float hopBufferedUntil = -1f;
         private float airborneUntil;
         private float nextHopAt;
         private bool wasAirborne;
+        private float whisperUntil;
 
         public PipData Data => data;
         public PipState State { get; private set; } = PipState.Idle;
@@ -35,7 +32,6 @@ namespace WhisperOnTheRails.Player
         public float HopProgress => IsAirborne ? 1f - (airborneUntil - Time.time) / data.hopDuration : 0f;
 
         public event Action<PipState> StateChanged;
-        public event Action Dashed;
         public event Action Hopped;
         public event Action Landed;
         public event Action<Vector2, float> Bumped; // contact point, hit speed
@@ -49,8 +45,6 @@ namespace WhisperOnTheRails.Player
         private void Update()
         {
             // Input is read in Update (every frame), physics happens in FixedUpdate.
-            if (input.DashPressed)
-                dashBufferedUntil = Time.time + data.dashBufferTime;
             if (input.HopPressed)
                 hopBufferedUntil = Time.time + data.hopBufferTime; // jump buffering
             if (wasAirborne && !IsAirborne)
@@ -59,7 +53,7 @@ namespace WhisperOnTheRails.Player
                 Landed?.Invoke();
             }
 
-            if (input.Move.sqrMagnitude > 0.01f && State != PipState.Dash && State != PipState.Bump)
+            if (input.Move.sqrMagnitude > 0.01f && State != PipState.Bump)
                 Facing = input.Move.normalized;
         }
 
@@ -77,17 +71,6 @@ namespace WhisperOnTheRails.Player
                 SetState(PipState.Idle);
             }
 
-            if (State == PipState.Dash)
-            {
-                if (now < dashEndsAt)
-                {
-                    body.linearVelocity = dashDirection * data.dashSpeed;
-                    return;
-                }
-                body.linearVelocity = dashDirection * data.runSpeed;
-                SetState(PipState.Idle);
-            }
-
             // Hop: allowed on solid ground, or within coyote time after leaving it.
             bool groundOk = water == null || water.CanTakeOff;
             if (hopBufferedUntil >= now && !IsAirborne && now >= nextHopAt && groundOk && State != PipState.Bump)
@@ -99,19 +82,13 @@ namespace WhisperOnTheRails.Player
                 Hopped?.Invoke();
             }
 
-            if (dashBufferedUntil >= now && now >= nextDashAt)
-            {
-                StartDash(now);
-                return;
-            }
-
             Vector2 move = input.Move;
             bool moving = move.sqrMagnitude > 0.01f;
             PipState target;
             float maxSpeed;
             if (!moving)
             {
-                target = input.WhisperHeld ? PipState.Whisper : PipState.Idle;
+                target = now < whisperUntil ? PipState.Whisper : PipState.Idle;
                 maxSpeed = 0f;
             }
             else if (input.SneakHeld)
@@ -155,17 +132,8 @@ namespace WhisperOnTheRails.Player
             SetState(target);
         }
 
-        private void StartDash(float now)
-        {
-            dashDirection = input.Move.sqrMagnitude > 0.01f ? input.Move.normalized : Facing;
-            Facing = dashDirection;
-            dashEndsAt = now + data.dashDuration;
-            nextDashAt = dashEndsAt + data.dashCooldown;
-            dashBufferedUntil = -1f;
-            body.linearVelocity = dashDirection * data.dashSpeed;
-            SetState(PipState.Dash);
-            Dashed?.Invoke();
-        }
+        // Standing still, Pip shows his whisper pose for a moment.
+        public void WhisperFor(float seconds) => whisperUntil = Time.time + seconds;
 
         private void OnCollisionEnter2D(Collision2D collision)
         {
