@@ -2,19 +2,25 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.Player
 {
-    // Plays a footstep sound for every step (the clip depends on the ground)
-    // and a soft "shh" while Pip whispers.
+    // Plays a random footstep for every step (the clips depend on the ground), a soft breath on every
+    // second running step, and a random whisper while Pip whispers.
     [RequireComponent(typeof(PipNoise))]
     public sealed class PipFootsteps : MonoBehaviour
     {
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip[] defaultSteps;
-        [SerializeField] private AudioClip whisperClip;
+        [SerializeField] private AudioClip[] whisperClips;
+        [SerializeField, Tooltip("Soft breath on every second running step")] private AudioClip breathClip;
         [SerializeField] private float sneakVolume = 0.35f;
         [SerializeField] private float walkVolume = 0.6f;
         [SerializeField] private float runVolume = 1f;
+        [SerializeField] private float breathVolume = 0.3f;
+        [SerializeField] private float whisperVolume = 0.5f;
+        [SerializeField, Tooltip("Seconds between two whisper sounds, so they do not overlap")] private float whisperGap = 0.7f;
 
         private PipNoise noise;
+        private int runSteps;
+        private float nextWhisperSoundAt;
 
         private void Awake() => noise = GetComponent<PipNoise>();
 
@@ -41,12 +47,18 @@ namespace WhisperOnTheRails.Player
             float volume = state == PipState.Run ? runVolume : state == PipState.Sneak ? sneakVolume : walkVolume;
             audioSource.pitch = Random.Range(0.9f, 1.1f);
             audioSource.PlayOneShot(clip, volume);
+
+            runSteps = state == PipState.Run ? runSteps + 1 : 0;
+            if (breathClip != null && runSteps > 0 && runSteps % 2 == 0)
+                audioSource.PlayOneShot(breathClip, breathVolume);
         }
 
         private void OnWhispered()
         {
-            if (audioSource != null && whisperClip != null)
-                audioSource.PlayOneShot(whisperClip, 0.5f);
+            if (audioSource == null || whisperClips == null || whisperClips.Length == 0 || Time.time < nextWhisperSoundAt)
+                return;
+            nextWhisperSoundAt = Time.time + whisperGap;
+            audioSource.PlayOneShot(whisperClips[Random.Range(0, whisperClips.Length)], whisperVolume);
         }
     }
 }

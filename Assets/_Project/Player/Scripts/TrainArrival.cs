@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.Player
 {
-    // Opening shot: the mail train rolls into the station, whistles, and Pip hops off onto the platform.
+    // Opening shot: the mail train rolls into the station and brakes, and Pip hops off onto the platform.
     // So the player sees where the game ends: back on this train before midnight.
     public sealed class TrainArrival : MonoBehaviour
     {
@@ -11,7 +11,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private Transform door;
         [SerializeField] private GameObject pip;
         [SerializeField] private AudioSource audioSource;
-        [SerializeField] private AudioClip whistle;
+        [SerializeField, Tooltip("Plays while the train rolls in")] private AudioClip arrivalClip;
         [SerializeField] private ParticleSystem steam;
         [SerializeField] private float rollDistance = 14f;
         [SerializeField] private float rollTime = 2.4f;
@@ -36,7 +36,14 @@ namespace WhisperOnTheRails.Player
             if (steam != null)
                 steam.Play();
 
-            // Waits for the intro cards: they stop time, this uses scaled time.
+            // Waits for the intro cards: they stop time one frame after the scene starts.
+            yield return null;
+            yield return null;
+            while (Time.timeScale <= 0f)
+                yield return null;
+
+            if (audioSource != null && arrivalClip != null)
+                audioSource.PlayOneShot(arrivalClip);
             for (float t = 0f; t < rollTime; t += Time.deltaTime)
             {
                 float k = 1f - Mathf.Pow(1f - t / rollTime, 3f); // ease out: the train brakes
@@ -44,8 +51,6 @@ namespace WhisperOnTheRails.Player
                 yield return null;
             }
             train.position = trainEnd;
-            if (audioSource != null && whistle != null)
-                audioSource.PlayOneShot(whistle);
             yield return new WaitForSeconds(0.4f);
 
             // Pip steps out of the door and walks down onto the platform right in front of it.

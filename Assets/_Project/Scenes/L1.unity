@@ -8603,7 +8603,7 @@ MonoBehaviour:
   door: {fileID: 1961224581}
   pip: {fileID: 367016177}
   audioSource: {fileID: 1961224583}
-  whistle: {fileID: 8300000, guid: 3a8242be90e4ecf4a98525afad37b859, type: 3}
+  arrivalClip: {fileID: 8300000, guid: a8ae6540e33abd9030773e39841346dd, type: 3}
   steam: {fileID: 448373514}
   rollDistance: 14
   rollTime: 2.4
@@ -29966,6 +29966,7 @@ MonoBehaviour:
   audioSource: {fileID: 367016180}
   bumpClip: {fileID: 8300000, guid: 3220637e25267234e947ab5759015733, type: 3}
   dashClip: {fileID: 8300000, guid: e208d2208e16c3c46a96545826a53a1a, type: 3}
+  hopClip: {fileID: 8300000, guid: fd71d750697889842fe4c137339af028, type: 3}
   bumpShake: 0.18
   dashShake: 0.06
   flashColor: {r: 1, g: 0.55, b: 0.55, a: 1}
@@ -29983,10 +29984,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.PipFootsteps
   audioSource: {fileID: 367016180}
   defaultSteps:
-  - {fileID: 8300000, guid: 7351700dd38cbda4f87cd50eec60903d, type: 3}
-  - {fileID: 8300000, guid: 75d603fa7c67b004eb5f9b2e4e2e0912, type: 3}
-  - {fileID: 8300000, guid: f52b0b18fdfb7a945aed706791a763a1, type: 3}
-  whisperClip: {fileID: 8300000, guid: a845929418b2a074ab353cfb090b1e8a, type: 3}
+  - {fileID: 8300000, guid: ecb0f91e2ec0d2bb738c31bde4584f7a, type: 3}
+  - {fileID: 8300000, guid: cb957e9559a9f09b8680230f083e6cf1, type: 3}
+  - {fileID: 8300000, guid: 5c36ba9b0e7c0446703d1a4ffec34ee1, type: 3}
+  - {fileID: 8300000, guid: a5747f4a02100ab89e6b3127ecedae04, type: 3}
+  - {fileID: 8300000, guid: fa2c123a195a9b7545ba1eb5e46551f8, type: 3}
+  - {fileID: 8300000, guid: b63e7bf47d315dc9edd636e29e0cf512, type: 3}
+  whisperClips:
+  - {fileID: 8300000, guid: ecc3d348e59f019c80627159aadfc0ab, type: 3}
+  - {fileID: 8300000, guid: 807f36b1e2c381d6667fb2300f4d90f5, type: 3}
+  - {fileID: 8300000, guid: 45f016a2dc4405086515059551e7b947, type: 3}
+  breathClip: {fileID: 8300000, guid: d4bce8c32a342c0c546888fcdfb33ae9, type: 3}
   sneakVolume: 0.35
   walkVolume: 0.6
   runVolume: 1
@@ -30109,7 +30117,8 @@ MonoBehaviour:
   wadeSpeed: 0.45
   splashNoise: 5
   audioSource: {fileID: 367016180}
-  splashClip: {fileID: 8300000, guid: d4b45aa3331561e4fba6fb8575bbda80, type: 3}
+  splashClip: {fileID: 8300000, guid: eb9c365ed583dbc05e07644cd36d3ab9, type: 3}
+  splashSoundGap: 1
   splash: {fileID: 1962168985}
 --- !u!114 &367016196
 MonoBehaviour:

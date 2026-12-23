@@ -90,7 +90,7 @@ namespace WhisperOnTheRails.Player
             if (Time.time >= nextCall)
             {
                 nextCall = Time.time + callInterval;
-                noise.Emit(motor.Data.whisperNoise, NoiseKind.Whisper);
+                noise.Whisper();
             }
 
             int dots = 1 + (int)(Time.time * 2f) % 3;

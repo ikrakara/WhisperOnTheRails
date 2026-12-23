@@ -9984,7 +9984,7 @@ MonoBehaviour:
   door: {fileID: 1961224581}
   pip: {fileID: 367016177}
   audioSource: {fileID: 1961224583}
-  whistle: {fileID: 8300000, guid: 3a8242be90e4ecf4a98525afad37b859, type: 3}
+  arrivalClip: {fileID: 8300000, guid: a8ae6540e33abd9030773e39841346dd, type: 3}
   steam: {fileID: 448373514}
   rollDistance: 14
   rollTime: 2.4
@@ -25626,10 +25626,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.GroundSurface
   noiseMultiplier: 0.4
-  footsteps:
-  - {fileID: 8300000, guid: 794ddcbcb1db3ad49aac7d820ab23ef2, type: 3}
-  - {fileID: 8300000, guid: 45f39be20fad2884fa634d50b1dd5180, type: 3}
-  - {fileID: 8300000, guid: 59901a5b86637d445ac94bc6def00a03, type: 3}
+  footsteps: []
 --- !u!61 &261614217
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -36119,6 +36116,7 @@ MonoBehaviour:
   audioSource: {fileID: 367016180}
   bumpClip: {fileID: 8300000, guid: 3220637e25267234e947ab5759015733, type: 3}
   dashClip: {fileID: 8300000, guid: e208d2208e16c3c46a96545826a53a1a, type: 3}
+  hopClip: {fileID: 8300000, guid: fd71d750697889842fe4c137339af028, type: 3}
   bumpShake: 0.18
   dashShake: 0.06
   flashColor: {r: 1, g: 0.55, b: 0.55, a: 1}
@@ -36136,10 +36134,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.PipFootsteps
   audioSource: {fileID: 367016180}
   defaultSteps:
-  - {fileID: 8300000, guid: 7351700dd38cbda4f87cd50eec60903d, type: 3}
-  - {fileID: 8300000, guid: 75d603fa7c67b004eb5f9b2e4e2e0912, type: 3}
-  - {fileID: 8300000, guid: f52b0b18fdfb7a945aed706791a763a1, type: 3}
-  whisperClip: {fileID: 8300000, guid: a845929418b2a074ab353cfb090b1e8a, type: 3}
+  - {fileID: 8300000, guid: b7f664f56c0e2660ad9f65802358fd8a, type: 3}
+  - {fileID: 8300000, guid: 0673f35363ba89f9786baa02dd80ce4b, type: 3}
+  - {fileID: 8300000, guid: 063a07814a1ad373983b1ebd994f3110, type: 3}
+  - {fileID: 8300000, guid: 94b61c5ae5438634ff1bbdbdbceeb0ec, type: 3}
+  - {fileID: 8300000, guid: 6bedefa31ac822d1164e4b9b9a834b15, type: 3}
+  - {fileID: 8300000, guid: c3a730c33474b5297849e79b2eeff6f6, type: 3}
+  whisperClips:
+  - {fileID: 8300000, guid: ecc3d348e59f019c80627159aadfc0ab, type: 3}
+  - {fileID: 8300000, guid: 807f36b1e2c381d6667fb2300f4d90f5, type: 3}
+  - {fileID: 8300000, guid: 45f016a2dc4405086515059551e7b947, type: 3}
+  breathClip: {fileID: 8300000, guid: d4bce8c32a342c0c546888fcdfb33ae9, type: 3}
   sneakVolume: 0.35
   walkVolume: 0.6
   runVolume: 1
@@ -36262,7 +36267,8 @@ MonoBehaviour:
   wadeSpeed: 0.45
   splashNoise: 5
   audioSource: {fileID: 367016180}
-  splashClip: {fileID: 8300000, guid: d4b45aa3331561e4fba6fb8575bbda80, type: 3}
+  splashClip: {fileID: 8300000, guid: eb9c365ed583dbc05e07644cd36d3ab9, type: 3}
+  splashSoundGap: 1
   splash: {fileID: 1962168985}
 --- !u!114 &367016196
 MonoBehaviour:
@@ -52566,10 +52572,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.GroundSurface
   noiseMultiplier: 1.6
-  footsteps:
-  - {fileID: 8300000, guid: c0ea45e3e4dbfdf4ea5b58cafc86763f, type: 3}
-  - {fileID: 8300000, guid: cee6a000537cfa1458cedfa754e4ad70, type: 3}
-  - {fileID: 8300000, guid: 737d33fe6c5a52247ae6836c19d84c62, type: 3}
+  footsteps: []
 --- !u!61 &501257216
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -149194,10 +149197,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.GroundSurface
   noiseMultiplier: 1.6
-  footsteps:
-  - {fileID: 8300000, guid: c0ea45e3e4dbfdf4ea5b58cafc86763f, type: 3}
-  - {fileID: 8300000, guid: cee6a000537cfa1458cedfa754e4ad70, type: 3}
-  - {fileID: 8300000, guid: 737d33fe6c5a52247ae6836c19d84c62, type: 3}
+  footsteps: []
 --- !u!61 &1210972160
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -169485,10 +169485,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.GroundSurface
   noiseMultiplier: 1.6
-  footsteps:
-  - {fileID: 8300000, guid: c0ea45e3e4dbfdf4ea5b58cafc86763f, type: 3}
-  - {fileID: 8300000, guid: cee6a000537cfa1458cedfa754e4ad70, type: 3}
-  - {fileID: 8300000, guid: 737d33fe6c5a52247ae6836c19d84c62, type: 3}
+  footsteps: []
 --- !u!61 &1363929429
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -185868,10 +185865,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.GroundSurface
   noiseMultiplier: 1.6
-  footsteps:
-  - {fileID: 8300000, guid: c0ea45e3e4dbfdf4ea5b58cafc86763f, type: 3}
-  - {fileID: 8300000, guid: cee6a000537cfa1458cedfa754e4ad70, type: 3}
-  - {fileID: 8300000, guid: 737d33fe6c5a52247ae6836c19d84c62, type: 3}
+  footsteps: []
 --- !u!61 &1505531876
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -188492,10 +188486,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.GroundSurface
   noiseMultiplier: 0.4
-  footsteps:
-  - {fileID: 8300000, guid: 794ddcbcb1db3ad49aac7d820ab23ef2, type: 3}
-  - {fileID: 8300000, guid: 45f39be20fad2884fa634d50b1dd5180, type: 3}
-  - {fileID: 8300000, guid: 59901a5b86637d445ac94bc6def00a03, type: 3}
+  footsteps: []
 --- !u!61 &1526415539
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -210825,10 +210816,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.GroundSurface
   noiseMultiplier: 0.4
-  footsteps:
-  - {fileID: 8300000, guid: 794ddcbcb1db3ad49aac7d820ab23ef2, type: 3}
-  - {fileID: 8300000, guid: 45f39be20fad2884fa634d50b1dd5180, type: 3}
-  - {fileID: 8300000, guid: 59901a5b86637d445ac94bc6def00a03, type: 3}
+  footsteps: []
 --- !u!61 &1764864213
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -211605,10 +211593,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.GroundSurface
   noiseMultiplier: 0.4
-  footsteps:
-  - {fileID: 8300000, guid: 794ddcbcb1db3ad49aac7d820ab23ef2, type: 3}
-  - {fileID: 8300000, guid: 45f39be20fad2884fa634d50b1dd5180, type: 3}
-  - {fileID: 8300000, guid: 59901a5b86637d445ac94bc6def00a03, type: 3}
+  footsteps: []
 --- !u!61 &1775207303
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -214466,10 +214451,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.GroundSurface
   noiseMultiplier: 0.4
-  footsteps:
-  - {fileID: 8300000, guid: 794ddcbcb1db3ad49aac7d820ab23ef2, type: 3}
-  - {fileID: 8300000, guid: 45f39be20fad2884fa634d50b1dd5180, type: 3}
-  - {fileID: 8300000, guid: 59901a5b86637d445ac94bc6def00a03, type: 3}
+  footsteps: []
 --- !u!61 &1806034863
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -216186,10 +216168,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.GroundSurface
   noiseMultiplier: 1.6
-  footsteps:
-  - {fileID: 8300000, guid: c0ea45e3e4dbfdf4ea5b58cafc86763f, type: 3}
-  - {fileID: 8300000, guid: cee6a000537cfa1458cedfa754e4ad70, type: 3}
-  - {fileID: 8300000, guid: 737d33fe6c5a52247ae6836c19d84c62, type: 3}
+  footsteps: []
 --- !u!61 &1819633829
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -244447,10 +244426,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.GroundSurface
   noiseMultiplier: 1.6
-  footsteps:
-  - {fileID: 8300000, guid: c0ea45e3e4dbfdf4ea5b58cafc86763f, type: 3}
-  - {fileID: 8300000, guid: cee6a000537cfa1458cedfa754e4ad70, type: 3}
-  - {fileID: 8300000, guid: 737d33fe6c5a52247ae6836c19d84c62, type: 3}
+  footsteps: []
 --- !u!61 &2041776054
 BoxCollider2D:
   m_ObjectHideFlags: 0

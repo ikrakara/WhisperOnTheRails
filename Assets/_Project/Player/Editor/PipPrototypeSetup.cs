@@ -554,7 +554,7 @@ namespace WhisperOnTheRails.PlayerEditor
             var footsteps = pip.AddComponent<PipFootsteps>();
             Set(footsteps, "audioSource", audio);
             SetArray(footsteps, "defaultSteps", new Object[] { Clip("step_grass_1"), Clip("step_grass_2"), Clip("step_grass_3") });
-            Set(footsteps, "whisperClip", Clip("whisper"));
+            SetArray(footsteps, "whisperClips", new Object[] { Clip("whisper") });
             var feedback = pip.AddComponent<PipFeedback>();
             Set(feedback, "body", sprite);
             Set(feedback, "dust", dust);

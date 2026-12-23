@@ -202,7 +202,7 @@ namespace WhisperOnTheRails.PlayerEditor
                 PipPrototypeSetup.Set(arrival, "audioSource", so.FindProperty("audioSource").objectReferenceValue);
                 PipPrototypeSetup.Set(arrival, "steam", so.FindProperty("steam").objectReferenceValue);
             }
-            PipPrototypeSetup.Set(arrival, "whistle", PipPrototypeSetup.Clip("whistle"));
+            PipPrototypeSetup.Set(arrival, "arrivalClip", PipPrototypeSetup.Clip("whistle"));
 
             Transform door = train.transform.Find("Door");
             if (door == null)

@@ -97,8 +97,7 @@ namespace WhisperOnTheRails.Player
             if (input.WhisperHeld && canWhisper && Time.time >= nextWhisperAt)
             {
                 nextWhisperAt = Time.time + data.whisperInterval;
-                Emit(data.whisperNoise, NoiseKind.Whisper);
-                Whispered?.Invoke();
+                Whisper();
             }
 
             Loudness = Mathf.MoveTowards(Loudness, 0f, loudnessFall * Time.deltaTime);
@@ -126,6 +125,13 @@ namespace WhisperOnTheRails.Player
 
             Emit(radius, motor.State == PipState.Run ? NoiseKind.Run : NoiseKind.Footstep);
             Stepped?.Invoke(motor.State, surface);
+        }
+
+        // One whisper: the noise the recipients hear and the event the sound listens to (F key and MailDrop).
+        public void Whisper()
+        {
+            Emit(motor.Data.whisperNoise, NoiseKind.Whisper);
+            Whispered?.Invoke();
         }
 
         private void OnDashed() => Emit(motor.Data.dashNoise, NoiseKind.Dash);
