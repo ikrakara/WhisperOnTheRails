@@ -5,7 +5,7 @@ namespace WhisperOnTheRails.Player
 {
     // A thrown acorn: flies to a target point in a fake arc (the sprite goes up and down,
     // the shadow stays on the ground), stops where it hits a tree or rock, and makes a noise
-    // where it lands. A landed acorn can be picked up again.
+    // where it lands. A landed acorn can be picked up again; a snowball (L2) breaks into snow.
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(Collider2D))]
     public sealed class Acorn : MonoBehaviour
@@ -17,6 +17,8 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private AudioClip landClip;
         [SerializeField] private float arcHeight = 1.2f;
         [SerializeField] private string blockingLayer = "Obstacle";
+        [SerializeField, Tooltip("Snowball: breaks when it lands")] private bool breaks;
+        [SerializeField, Tooltip("Picture of the snow bits")] private Sprite puff;
 
         private Rigidbody2D body;
         private Collider2D hitbox;
@@ -97,6 +99,19 @@ namespace WhisperOnTheRails.Player
                 audioSource.PlayOneShot(landClip);
             if (onNoise != null)
                 onNoise.Raise(new NoiseEvent(body.position, noiseRadius, NoiseKind.AcornLand, thrower));
+            if (breaks)
+                Break();
+        }
+
+        private void Break()
+        {
+            SnowPuff.Spawn(body.position, puff, 9, 2.4f);
+            hitbox.enabled = false;
+            if (visual != null)
+                visual.gameObject.SetActive(false);
+            if (shadow != null)
+                shadow.gameObject.SetActive(false);
+            Destroy(gameObject, 1f); // after the landing sound
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -104,6 +119,8 @@ namespace WhisperOnTheRails.Player
             if (flying || !other.TryGetComponent(out AcornThrower collector))
                 return;
             collector.AddAcorns(1);
+            if (breaks)
+                SnowPuff.Spawn(transform.position, puff, 5, 1.6f);
             Destroy(gameObject);
         }
     }

@@ -6,9 +6,8 @@ using WhisperOnTheRails.Delivery;
 
 namespace WhisperOnTheRails.Player
 {
-    // Makes delivering easy to understand: near a mailbox the screen says "Press E".
+    // Makes delivering easy to understand: stand at a mailbox and press E (the key bar shows it).
     // E makes Pip whisper softly for the shy recipient; when it arrives, the invitation is given.
-    // Also tells the player for a moment that Hazel stole a letter.
     public sealed class MailDrop : MonoBehaviour
     {
         [SerializeField] private PipMotor motor;
@@ -20,14 +19,11 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private GameObject promptRoot;
         [SerializeField] private float callInterval = 0.8f;
         [SerializeField, Tooltip("Seconds of whispering before the letter is given anyway")] private float maxWait = 3f;
-        [SerializeField, Tooltip("Seconds the stolen letter message stays")] private float stolenTime = 4f;
 
         private StationZone calling;
         private float nextCall;
         private float callStarted;
         private bool wasDown;
-        private int lastStolen;
-        private float stolenUntil;
         private string shownPrompt = ""; // what the prompt says now; null = hidden
 
         private void Update()
@@ -38,16 +34,11 @@ namespace WhisperOnTheRails.Player
             bool pressed = down && !wasDown;
             wasDown = down;
 
-            int stolen = bag != null ? bag.Stolen : 0;
-            if (stolen > lastStolen)
-                stolenUntil = Time.time + stolenTime;
-            lastStolen = stolen;
-
             StationZone zone = CurrentZone();
             if (zone == null)
             {
                 calling = null;
-                SetPrompt(stolen > 0 && Time.time < stolenUntil ? "Hazel stole a letter!" : null);
+                SetPrompt(null);
                 return;
             }
 
@@ -63,7 +54,7 @@ namespace WhisperOnTheRails.Player
             if (calling != zone)
             {
                 calling = null;
-                SetPrompt("Press  E");
+                SetPrompt(null);
                 if (pressed)
                 {
                     calling = zone;
@@ -75,7 +66,7 @@ namespace WhisperOnTheRails.Player
 
             if (!still)
             {
-                SetPrompt("Stand still, press  E");
+                SetPrompt("Stand still");
                 calling = null;
                 return;
             }

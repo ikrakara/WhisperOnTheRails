@@ -31,6 +31,7 @@ namespace WhisperOnTheRails.PlayerEditor
         private static readonly Vector2 PondRadius = new Vector2(6f, 3.5f);
         private const float WallY = 2.5f;
         private const float WallFromX = -5f, WallToX = 22f, GapFromX = 7.5f, GapToX = 10.5f;
+        private const float DenFromX = 13f, DenToX = 17f; // open front of Hazel's burrow
 
         private static readonly Vector2[][] PathLines =
         {
@@ -376,7 +377,7 @@ namespace WhisperOnTheRails.PlayerEditor
             int i = 0;
             for (float x = WallFromX; x <= WallToX; x += 1.25f, i++)
             {
-                if (x > GapFromX && x < GapToX)
+                if ((x > GapFromX && x < GapToX) || (x > DenFromX && x < DenToX))
                     continue;
                 Vector2 p = new Vector2(x, WallY + (i % 2 == 0 ? 0f : 0.35f));
                 GameObject t = Object.Instantiate(pine, wall);

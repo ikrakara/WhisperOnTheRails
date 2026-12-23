@@ -181,8 +181,8 @@ namespace WhisperOnTheRails.PlayerEditor
                 "Ice is slippery. Snowdrifts slow Pip down, but hide him.",
                 Spr("ice_pond"), Spr("snowdrift"), null, null);
             Page(pages.GetArrayElementAtIndex(2), "The foxes are hungry",
-                "Two foxes and two owls tonight. Sneak, hide and throw acorns!",
-                Art("Hazel/hazel_walk_1"), Spr("ear"), null, Spr("hint_sneak"));
+                "Two foxes and two owls tonight. Sneak, hide and throw snowballs!",
+                Art("Hazel/hazel_walk_1"), Spr("snowball_big"), null, Spr("hint_snow"));
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

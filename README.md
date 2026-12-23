@@ -23,7 +23,7 @@ lure enemies away, and get back on the train before it leaves.
 | Hop | Space | South button |
 | Dash | Left Ctrl | East button |
 | Whisper | F | North button |
-| Throw acorn (at the cursor ring) | Q | Right bumper |
+| Throw acorn (L1) or snowball (L2) at the cursor ring; with no snowballs left, Q scoops snow | Q | Right bumper |
 | Give the letter | E | West button |
 | Pause | Esc | Start |
 
@@ -47,10 +47,10 @@ lure enemies away, and get back on the train before it leaves.
 | Criterion | What we built | Where |
 |---|---|---|
 | NPC and enemy AI (25) | **Hazel** (enemy): Patrol, Investigate (noise), Chase, Attack (steals a letter), Flee to burrow. **Mino / Turtle / Mother Owl** (shy recipients): Idle, Alert, Hide, Approach. **Owl**: Sleep, Awake, Alarm (alerts Hazel). Detection: range + line of sight with `Physics2D.Raycast`, plus hearing through noise events. Grid A* pathfinding around obstacles. All values in `NPCData` ScriptableObjects. Debug: press F1 in game for the AI overlay (state, sight ray, A* path); scene `Level/Sandbox_Sema` + T runs 16 automated AI checks | `Assets/_Project/AI`, `Data/NPC` |
-| Player control and game feel (15) | New Input System, acceleration curve, **coyote time** and **hop buffer**, dash buffer, screen shake, squash and stretch, dust and noise rings, wading in water, controls explained in game (cards, key bar) | `Player/Scripts/PipMotor.cs`, `PipInput.cs`, `PipData.asset` |
+| Player control and game feel (15) | New Input System, acceleration curve, **coyote time** and **hop buffer**, dash buffer, screen shake, squash and stretch, dust and noise rings, wading in water, controls explained in game (cards, key bar) | `Player/Scripts/PipMotor.cs`, `PipWater.cs` (coyote time), `PipInput.cs`, `PipData.asset` |
 | Core loop and game state (10) | Clear goal, win (board the train) and lose (time out / health), main menu, pause, game over, restart, next level, central `GameStateManager` | `Core/Runtime/GameStateManager.cs`, `UI` |
 | Level design (10) | Two levels; L1 has three sections with rising difficulty; ground built on a **Tilemap**; guided by the lantern path, signs and the minimap | `Scenes/L1.unity`, `Scenes/L2.unity`, `Player/Editor/ZonesSetup.cs` |
-| 2D physics and interaction (8) | Rigidbody2D, colliders, triggers and layers; interactive objects: acorns (throw and pick up), bushes (hide), water zones, mailboxes, burrow (get letters back), train door | `Player/Scripts`, `Delivery` |
+| 2D physics and interaction (8) | Rigidbody2D, colliders, triggers and layers; interactive objects: acorns and snowballs (throw and pick up), bushes (hide), water zones, mailboxes, burrow (get letters back), train door | `Player/Scripts`, `Delivery` |
 | UI and HUD (8) | Health, acorns, invitations, train clock, noise meter, minimap, prompts; text updates through events (`OnTimerTick`, `OnDeliveryCompleted`, acorn `CountChanged`); keyboard and gamepad menus | `Player/Scripts/TopBar.cs`, `UI` |
 | Visuals and animation (7) | Animator with transitions for Pip (idle, walk, run, sneak, hop, dash, hit); NPC frame animation; particles for dust, steam, hearts, falling leaves (L1) and snow (L2); URP 2D lights that fade from dusk to night as the clock runs, and post-processing | `Art/Characters`, `Player/Data` |
 | Audio (5) | Music for the menu and each level, and sound effects for steps (per surface), hop, dash, splash, whisper, acorns, delivery and train whistle; volume sliders in the settings menu | `Audio` |
