@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f243d862691e4e2a98d5a7dde0c219db, type: 3}
+  m_Name: PipOutfitData
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.PipOutfitData
+  plainSheets:
+  - {fileID: 2800000, guid: 96ef51fd447d4d23886bf4e63cb4eeb7, type: 3}
+  - {fileID: 2800000, guid: eaf9373c12db4810b2788f110657b564, type: 3}
+  - {fileID: 2800000, guid: 4ad29a9672214e60815a2204a82467c7, type: 3}
+  - {fileID: 2800000, guid: a54ba23c10d84ce18a5c839afc924208, type: 3}
+  - {fileID: 2800000, guid: 019368d5b7f0412e95ce2601af9ce0b3, type: 3}
+  - {fileID: 2800000, guid: 60014b0da7b64576addb052ef70b91de, type: 3}
+  redScarfSheets:
+  - {fileID: 2800000, guid: 9d2ae124d7434240aac3086abfb4b8f5, type: 3}
+  - {fileID: 2800000, guid: 10ca213e51ad4728998ee1623830e53a, type: 3}
+  - {fileID: 2800000, guid: 92adf0e0ee574796827b686a0ce22e1b, type: 3}
+  - {fileID: 2800000, guid: 0d670f0e9b224bdb83b3181a0e0e3109, type: 3}
+  - {fileID: 2800000, guid: cc0cbbd1e4c64a4eb8f9d7842b0e753a, type: 3}
+  - {fileID: 2800000, guid: 9dcf2a21f636416499fa12da38c0c12b, type: 3}
+  whiteScarfSheets:
+  - {fileID: 2800000, guid: e7b9d7be7f3e4d92be08d5899b7d9e17, type: 3}
+  - {fileID: 2800000, guid: a880570c716f40ad817f23a76be8c498, type: 3}
+  - {fileID: 2800000, guid: ae9f9b27a5084d57a648f339be3bebd7, type: 3}
+  - {fileID: 2800000, guid: fd9aa86060f542ce9266f7f7c8f305da, type: 3}
+  - {fileID: 2800000, guid: 2832be776c624912b40ad97a3c483906, type: 3}
+  - {fileID: 2800000, guid: f99fba4fb269437086e24b122ed6cc84, type: 3}
