@@ -83,6 +83,12 @@ namespace WhisperOnTheRails.AI
             yield return CheckAcornBeatsFootstep();
 
             yield return WaitForPatrol(15f);
+            yield return CheckAcornBeatsSight();
+
+            yield return WaitForPatrol(15f);
+            yield return CheckAcornBreaksChase();
+
+            yield return WaitForPatrol(15f);
             yield return CheckBlockedWaypoint();
 
             yield return WaitForPatrol(15f);
@@ -93,6 +99,10 @@ namespace WhisperOnTheRails.AI
             yield return WaitForState(hazel, "EnemyFleeState", 2f, "Hazel flees after the attack");
             Report(hazel.CarryingLetter && hazel.HomeBurrow != null && hazel.HomeBurrow.StoredLetters == 1,
                 "Hazel steals a letter with a landed bite", "letters " + (hazel.HomeBurrow != null ? hazel.HomeBurrow.StoredLetters : -1), "1");
+
+            PlaceTrain(parkPosition, 0f);
+            yield return WaitForPatrol(15f);
+            yield return CheckCalmAfterTheft();
 
             PlaceTrain(parkPosition, 0f);
             yield return WaitForPatrol(15f);
@@ -158,6 +168,45 @@ namespace WhisperOnTheRails.AI
                 "closest distance " + best.ToString("F1"), "0.6 or less");
         }
 
+        // The player throws an acorn and stands in plain sight, 4 units away: Hazel must still check the acorn first.
+        private IEnumerator CheckAcornBeatsSight()
+        {
+            Vector3 start = hazel.transform.position;
+            Vector3 acorn = ClearSpotNear(hazel.Grid, start, 3f);
+            Vector3 player = start - (acorn - start).normalized * 4f;
+            Noise(acorn, 8f, NoiseKind.AcornLand);
+            PlaceTrain(player, 0f);
+            yield return ReachesAcorn(acorn, "Hazel goes to the acorn although the player is in sight");
+            PlaceTrain(parkPosition, 0f);
+        }
+
+        // An acorn thrown during a chase pulls Hazel away from the player.
+        private IEnumerator CheckAcornBreaksChase()
+        {
+            Vector3 start = hazel.transform.position;
+            Vector3 player = ClearSpotNear(hazel.Grid, start, 5f);
+            PlaceTrain(player, 0f);
+            float end = Time.time + 2f;
+            while (Time.time < end && hazel.StateName != "EnemyChaseState")
+                yield return null;
+            Vector3 acorn = start - (player - start).normalized * 2f;
+            Noise(acorn, 8f, NoiseKind.AcornLand);
+            yield return WaitForState(hazel, "EnemyInvestigateState", 0.5f, "An acorn breaks off Hazel's chase");
+            PlaceTrain(parkPosition, 0f);
+        }
+
+        private IEnumerator ReachesAcorn(Vector3 acorn, string check)
+        {
+            float best = float.MaxValue;
+            float end = Time.time + 6f;
+            while (Time.time < end && best > 1f && hazel.StateName != "EnemyAttackState")
+            {
+                best = Mathf.Min(best, Vector2.Distance(hazel.transform.position, acorn));
+                yield return null;
+            }
+            Report(best <= 1f, check, "closest distance " + best.ToString("F1") + ", " + hazel.StateName, "1 or less");
+        }
+
         // Puts the current waypoint outside the map: Hazel must skip it and keep patrolling.
         private IEnumerator CheckBlockedWaypoint()
         {
@@ -176,6 +225,21 @@ namespace WhisperOnTheRails.AI
             }
             waypoint.position = original;
             Report(moved >= 1f, "Hazel skips a waypoint she cannot reach", "moved " + moved.ToString("F1"), "1 or more");
+        }
+
+        // After a theft Hazel leaves the player alone for a moment, then she hunts again.
+        private IEnumerator CheckCalmAfterTheft()
+        {
+            bool calm = hazel.IsCalm;
+            bool chased = false;
+            while (hazel.IsCalm)
+            {
+                PlaceTrain(ClearSpotNear(hazel.Grid, hazel.transform.position, 3f), 0f);
+                chased |= hazel.StateName == "EnemyChaseState";
+                yield return null;
+            }
+            Report(calm && !chased, "Hazel leaves the player alone right after a theft", "calm " + calm + ", chased " + chased, "calm, no chase");
+            yield return WaitForState(hazel, "EnemyChaseState", 2f, "Hazel hunts again after the calm time");
         }
 
         // The attack shows the crouch once, then the lunge once (no flicker).
