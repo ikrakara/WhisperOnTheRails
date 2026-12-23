@@ -617,31 +617,27 @@ namespace WhisperOnTheRails.PlayerEditor
             }
             if (village != null)
             {
-                Zone(village, new Vector2(-22f, 0f), new Vector2(16f, 40f), "Lantern Village",
-                    "A second fox prowls the village tonight. Sneak past her!");
+                Zone(village, new Vector2(-22f, 0f), new Vector2(16f, 40f), "Lantern Village");
                 GameObject brook = Object.Instantiate(village.gameObject, root);
                 brook.name = "Zone 4 Frozen Brook";
-                Zone(brook.GetComponent<ZoneArea>(), new Vector2(-11f, 0f), new Vector2(6f, 40f), "Frozen Brook",
-                    "The brook is frozen! On ice Pip slides and can't stop fast.");
+                Zone(brook.GetComponent<ZoneArea>(), new Vector2(-11f, 0f), new Vector2(6f, 40f), "Frozen Brook");
             }
             if (meadow != null)
             {
                 meadow.name = "Zone 2 Snowy Meadow";
-                Zone(meadow, new Vector2(11f, -9f), new Vector2(38f, 22f), "Snowy Meadow",
-                    "Snowdrifts slow you down, but you can hide in them.\nThe frozen pond is a fast, slippery shortcut.");
+                Zone(meadow, new Vector2(11f, -9f), new Vector2(38f, 22f), "Snowy Meadow");
             }
             if (pines != null)
             {
                 pines.name = "Zone 3 Moonlit Pines";
-                Zone(pines, new Vector2(11f, 11f), new Vector2(38f, 18f), "Moonlit Pines",
-                    "The pine wall has one narrow gap, right by Hazel's burrow.\nThe long way round is safer.");
+                Zone(pines, new Vector2(11f, 11f), new Vector2(38f, 18f), "Moonlit Pines");
             }
             Transform dark = zones.transform.Find("GroveDarkness");
             if (dark != null)
                 dark.position = new Vector2(11f, 11.5f);
         }
 
-        private static void Zone(ZoneArea z, Vector2 center, Vector2 size, string title, string tip)
+        private static void Zone(ZoneArea z, Vector2 center, Vector2 size, string title)
         {
             z.transform.position = center;
             var box = z.GetComponent<BoxCollider2D>();
@@ -652,7 +648,6 @@ namespace WhisperOnTheRails.PlayerEditor
             }
             var so = new SerializedObject(z);
             so.FindProperty("zoneName").stringValue = title;
-            so.FindProperty("tip").stringValue = tip;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

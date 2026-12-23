@@ -3,15 +3,14 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.Player
 {
-    // One section of the level. When Pip first walks in, its name and a one-line tip
-    // appear in the middle of the screen for a few seconds.
+    // One section of the level. When Pip first walks in, its name
+    // appears for a moment. The layout, lanterns and map show the way, not text.
     [RequireComponent(typeof(Collider2D))]
     public sealed class ZoneArea : MonoBehaviour
     {
         [SerializeField] private string zoneName = "Zone";
-        [SerializeField, TextArea] private string tip;
         [SerializeField] private TMP_Text banner;
-        [SerializeField] private float showTime = 3.5f;
+        [SerializeField] private float showTime = 2f;
 
         private bool shown;
         private float hideAt;
@@ -21,7 +20,7 @@ namespace WhisperOnTheRails.Player
             if (shown || banner == null || other.GetComponentInParent<PipMotor>() == null)
                 return;
             shown = true;
-            banner.text = "<size=120%>" + zoneName + "</size>\n<size=60%>" + tip + "</size>";
+            banner.text = zoneName;
             banner.transform.parent.gameObject.SetActive(true);
             hideAt = Time.time + showTime;
         }

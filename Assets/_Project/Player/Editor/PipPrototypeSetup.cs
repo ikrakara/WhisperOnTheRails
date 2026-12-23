@@ -355,13 +355,6 @@ namespace WhisperOnTheRails.PlayerEditor
             Set(spawner, "onNoise", onNoise);
             Set(spawner, "ringPrefab", ringPrefab);
 
-            // Night ambience
-            var ambience = AddAudio(new GameObject("Ambience"), musicGroup);
-            ambience.clip = Clip("ambience_night");
-            ambience.loop = true;
-            ambience.playOnAwake = true;
-            ambience.volume = 0.6f;
-
             BuildHud(pipNoise, thrower);
 
             EditorSceneManager.SaveScene(scene, ScenePath);

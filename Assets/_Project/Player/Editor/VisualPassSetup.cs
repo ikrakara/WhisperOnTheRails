@@ -156,14 +156,14 @@ namespace WhisperOnTheRails.PlayerEditor
             if (old != null)
                 Object.DestroyImmediate(old.gameObject);
 
-            string matPath = "Assets/_Project/Player/Data/LeafParticle.mat";
+            string matPath = "Assets/_Project/Player/Data/FallingLeaf.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
             if (mat == null)
             {
                 mat = new Material(AssetDatabase.LoadAssetAtPath<Material>(LitMat));
                 AssetDatabase.CreateAsset(mat, matPath);
             }
-            mat.mainTexture = PipPrototypeSetup.LoadSprite("leaf").texture;
+            mat.mainTexture = PipPrototypeSetup.LoadSprite("leaf_fall").texture;
             EditorUtility.SetDirty(mat);
 
             var go = new GameObject("Leaves");
@@ -173,7 +173,7 @@ namespace WhisperOnTheRails.PlayerEditor
             var main = ps.main;
             main.startLifetime = 9f;
             main.startSpeed = 0f;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.15f, 0.25f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.34f, 0.5f);
             main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
             main.gravityModifier = 0.02f;
             main.simulationSpace = ParticleSystemSimulationSpace.World;

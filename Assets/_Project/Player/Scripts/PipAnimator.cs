@@ -4,6 +4,7 @@ namespace WhisperOnTheRails.Player
 {
     // Sends Pip's state to the Animator, flips the sprite to the facing side
     // and adds squash and stretch on dash and bump.
+    // On ice his paws stop and he leans forward: he glides.
     [RequireComponent(typeof(PipMotor))]
     public sealed class PipAnimator : MonoBehaviour
     {
@@ -13,14 +14,18 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private SpriteRenderer body;
         [SerializeField] private float squashAmount = 0.18f;
         [SerializeField] private float squashRecovery = 6f;
+        [SerializeField, Tooltip("Degrees Pip leans while he slides on ice")] private float slideLean = 12f;
 
         private PipMotor motor;
+        private PipTerrain terrain;
+        private float lean;
         private Vector2 squash; // x = stretch amount, recovers to zero
         private Vector3 bodyBase;
 
         private void Awake()
         {
             motor = GetComponent<PipMotor>();
+            terrain = GetComponent<PipTerrain>();
             if (body != null)
                 bodyBase = body.transform.localPosition;
         }
@@ -57,6 +62,13 @@ namespace WhisperOnTheRails.Player
                 return;
             if (Mathf.Abs(motor.Facing.x) > 0.05f)
                 body.flipX = motor.Facing.x < 0f;
+
+            bool sliding = terrain != null && terrain.IsSliding;
+            if (animator != null)
+                animator.speed = sliding ? 0f : 1f;
+            float targetLean = sliding ? (body.flipX ? slideLean : -slideLean) : 0f;
+            lean = Mathf.MoveTowards(lean, targetLean, slideLean * 8f * Time.deltaTime);
+            body.transform.localRotation = Quaternion.Euler(0f, 0f, lean);
 
             squash = Vector2.MoveTowards(squash, Vector2.zero, squashRecovery * Time.deltaTime * squashAmount);
             body.transform.localScale = new Vector3(1f + squash.x, 1f + squash.y, 1f);

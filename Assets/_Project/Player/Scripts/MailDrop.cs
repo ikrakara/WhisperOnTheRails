@@ -8,7 +8,7 @@ namespace WhisperOnTheRails.Player
 {
     // Makes delivering easy to understand: near a mailbox the screen says "Press E".
     // E makes Pip whisper softly for the shy recipient; when it arrives, the invitation is given.
-    // Also tells the player when Pip is hidden in a bush or has lost a letter to Hazel.
+    // Also tells the player for a moment that Hazel stole a letter.
     public sealed class MailDrop : MonoBehaviour
     {
         [SerializeField] private PipMotor motor;
@@ -20,11 +20,14 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private GameObject promptRoot;
         [SerializeField] private float callInterval = 0.8f;
         [SerializeField, Tooltip("Seconds of whispering before the letter is given anyway")] private float maxWait = 3f;
+        [SerializeField, Tooltip("Seconds the stolen letter message stays")] private float stolenTime = 4f;
 
         private StationZone calling;
         private float nextCall;
         private float callStarted;
         private bool wasDown;
+        private int lastStolen;
+        private float stolenUntil;
 
         private void Update()
         {
@@ -34,25 +37,23 @@ namespace WhisperOnTheRails.Player
             bool pressed = down && !wasDown;
             wasDown = down;
 
+            int stolen = bag != null ? bag.Stolen : 0;
+            if (stolen > lastStolen)
+                stolenUntil = Time.time + stolenTime;
+            lastStolen = stolen;
+
             StationZone zone = CurrentZone();
             if (zone == null)
             {
                 calling = null;
-                if (bag != null && bag.Stolen > 0)
-                    SetPrompt("Hazel stole a letter! Find her burrow to get it back");
-                else if (state != null && state.IsHidden)
-                    SetPrompt("Hidden in the bush: Hazel can't see you");
-                else if (motor.State == PipState.Sneak)
-                    SetPrompt("Sneaking: your steps are silent");
-                else
-                    SetPrompt(null);
+                SetPrompt(stolen > 0 && Time.time < stolenUntil ? "Hazel stole a letter!" : null);
                 return;
             }
 
             if (bag != null && bag.Carried <= 0)
             {
                 calling = null;
-                SetPrompt("No letter left! Get it back from Hazel's burrow");
+                SetPrompt("No letter left!");
                 return;
             }
 
@@ -61,7 +62,7 @@ namespace WhisperOnTheRails.Player
             if (calling != zone)
             {
                 calling = null;
-                SetPrompt("Press  E  to give the invitation");
+                SetPrompt("Press  E");
                 if (pressed)
                 {
                     calling = zone;
@@ -73,7 +74,7 @@ namespace WhisperOnTheRails.Player
 
             if (!still)
             {
-                SetPrompt("Stand still and press  E  again");
+                SetPrompt("Stand still, press  E");
                 calling = null;
                 return;
             }
@@ -93,8 +94,7 @@ namespace WhisperOnTheRails.Player
                 noise.Whisper();
             }
 
-            int dots = 1 + (int)(Time.time * 2f) % 3;
-            SetPrompt("Pip whispers" + new string('.', dots));
+            SetPrompt(null); // the noise rings and the sound show that Pip whispers
         }
 
         // The undelivered station whose zone Pip stands in (checked by position, not trigger events).

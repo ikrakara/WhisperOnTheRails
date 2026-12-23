@@ -27,6 +27,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField, Tooltip("Big message in the middle of the screen")] private TMP_Text banner;
         [SerializeField, Tooltip("The night gets darker as midnight comes")] private Light2D globalLight;
         [SerializeField] private float nightIntensity = 0.45f;
+        [SerializeField, Tooltip("Color of the forest light at midnight")] private Color nightColor = new Color(0.55f, 0.62f, 1f);
 
         private static readonly Color Ink = new Color(0.25f, 0.17f, 0.12f);
         private static readonly Color Warn = new Color(0.85f, 0.15f, 0.15f);
@@ -34,6 +35,7 @@ namespace WhisperOnTheRails.Player
         private int delivered;
         private float progress;
         private float dayIntensity = -1f;
+        private Color dayColor;
         private bool saidMinute;
         private bool warned;
         private bool late;
@@ -94,12 +96,12 @@ namespace WhisperOnTheRails.Player
             if (!AllDone && left <= 60f && !saidMinute && seconds < Limit)
             {
                 saidMinute = true;
-                ShowBanner("1 minute left! The train leaves at midnight!");
+                ShowBanner("1 minute left!");
             }
             if (late && !warned)
             {
                 warned = true;
-                ShowBanner(AllDone ? "Run to the train!" : "30 seconds! The train is leaving!");
+                ShowBanner(AllDone ? "Run to the train!" : "30 seconds left!");
             }
             RefreshLabel();
         }
@@ -108,7 +110,7 @@ namespace WhisperOnTheRails.Player
         {
             if (label == null)
                 return;
-            label.text = AllDone ? "Back to the train!" : late ? "The train leaves soon!" : "The train leaves in";
+            label.text = AllDone ? "Back to the train!" : "";
             label.color = late ? Warn : Ink;
         }
 
@@ -137,9 +139,13 @@ namespace WhisperOnTheRails.Player
             if (globalLight != null)
             {
                 if (dayIntensity < 0f)
+                {
                     dayIntensity = globalLight.intensity;
+                    dayColor = globalLight.color;
+                }
                 float target = Mathf.Lerp(dayIntensity, nightIntensity, progress);
                 globalLight.intensity = Mathf.MoveTowards(globalLight.intensity, target, Time.deltaTime * 0.05f);
+                globalLight.color = Color.Lerp(dayColor, nightColor, progress);
             }
 
             if (banner != null && banner.gameObject.activeSelf)

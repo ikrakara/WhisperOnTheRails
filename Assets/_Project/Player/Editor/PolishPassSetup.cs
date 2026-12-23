@@ -16,7 +16,7 @@ namespace WhisperOnTheRails.PlayerEditor
     {
         private const string Sprites = "Assets/_Project/Proto/Sprites/";
         private static readonly string[] NewSprites =
-            { "panel_parchment", "panel_dark", "envelope_empty", "envelope_full", "ear", "train_icon", "moon", "keycap", "track_strip", "map_dot", "arrow_keys", "hint_move", "hint_give", "hint_sneak", "map_house", "tag_burrow", "burrow", "clock" };
+            { "panel_parchment", "panel_dark", "envelope_empty", "envelope_full", "ear", "train_icon", "moon", "keycap", "track_strip", "map_dot", "arrow_keys", "hint_move", "hint_give", "hint_sneak", "map_house", "tag_burrow", "burrow", "clock", "night_station" };
 
         private static readonly Color Ink = new Color(0.25f, 0.17f, 0.12f);
 
@@ -96,14 +96,14 @@ namespace WhisperOnTheRails.PlayerEditor
             trackImage.pixelsPerUnitMultiplier = 0.5f;
             RectTransform train = Box("TrainIcon", track, new Vector2(0.5f, 0.5f), new Vector2(-240f, 14f), new Vector2(72f, 41f));
             train.gameObject.AddComponent<Image>().sprite = Spr("train_icon");
-            RectTransform moon = Box("Moon", bar, new Vector2(0.5f, 1f), new Vector2(190f, -118f), new Vector2(50f, 50f));
-            moon.gameObject.AddComponent<Image>().sprite = Spr("moon");
+            RectTransform station = Box("NightStation", bar, new Vector2(0.5f, 1f), new Vector2(193f, -74f), new Vector2(84f, 84f));
+            station.gameObject.AddComponent<Image>().sprite = Spr("night_station");
 
             TMP_Text label = Label("Label", bar, new Vector2(0.5f, 0f), new Vector2(-95f, 14f), new Vector2(480f, 36f), 28, Ink);
             label.fontStyle = FontStyles.Bold;
-            RectTransform clock = Box("Clock", bar, new Vector2(0.5f, 0.5f), new Vector2(224f, -8f), new Vector2(46f, 46f));
+            RectTransform clock = Box("Clock", bar, new Vector2(0.5f, 0.5f), new Vector2(320f, 40f), new Vector2(72f, 72f));
             clock.gameObject.AddComponent<Image>().sprite = Spr("clock");
-            TMP_Text timeText = Label("Time", bar, new Vector2(0.5f, 0.5f), new Vector2(318f, -8f), new Vector2(150f, 90f), 54, Ink);
+            TMP_Text timeText = Label("Time", bar, new Vector2(0.5f, 0.5f), new Vector2(320f, -44f), new Vector2(150f, 90f), 54, Ink);
             timeText.fontStyle = FontStyles.Bold;
 
             var top = bar.gameObject.AddComponent<TopBar>();
@@ -311,9 +311,6 @@ namespace WhisperOnTheRails.PlayerEditor
             PipPrototypeSetup.Set(beacon, "bag", bag);
             PipPrototypeSetup.Set(beacon, "sign", sign);
             PipPrototypeSetup.Set(beacon, "mapDot", dot);
-            Transform zoneBanner = hud.Find("ZoneBanner");
-            if (zoneBanner != null)
-                PipPrototypeSetup.Set(beacon, "banner", zoneBanner.GetComponentInChildren<TMP_Text>(true));
         }
 
         private static void Icon(Transform parent, string name, string sprite, Vector2 position, Vector2 size)
@@ -399,16 +396,16 @@ namespace WhisperOnTheRails.PlayerEditor
             var pages = new IntroCards.Page[]
             {
                 MakePage("Meet Pip!",
-                     "Pip is a little hedgehog postman.\nTonight is the Lantern Festival in the Whisper Woods.",
+                     "Tonight is the Lantern Festival in the Whisper Woods.",
                      Art("Pip/pip_idle_1"), Spr("envelope_full"), null, Spr("hint_move")),
                 MakePage("Deliver 3 invitations",
-                     "Mino the squirrel, Grandpa Turtle and Mother Owl are waiting.\nFollow the arrow and the lanterns. At each mailbox press E.",
+                     "Follow the lanterns. Press E at a mailbox.",
                      Art("Mino/mino_walk_1"), Art("Owl/owl_awake_1"), Art("Turtle/turtle_walk_1"), Spr("hint_give")),
                 MakePage("Shh... be quiet!",
-                     "Hazel the fox guards the house in the north and steals letters.\nThrow an acorn (Q) far away: she runs to the sound. Then sneak past with C.",
+                     "Throw an acorn (Q) to lure Hazel away, then sneak past (C).",
                      Spr("ear"), Art("Hazel/hazel_walk_1"), null, Spr("hint_sneak")),
                 MakePage("Catch the night train!",
-                     "Watch the little train at the top: when it reaches the moon, the mail train leaves.\nDeliver all 3 letters and get back on board in time!",
+                     "Deliver all 3 letters and get back on board before midnight!",
                      Spr("mail_train"), Spr("moon")),
             };
             SetPages(cards, pages);

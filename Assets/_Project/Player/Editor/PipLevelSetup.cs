@@ -203,12 +203,6 @@ namespace WhisperOnTheRails.PlayerEditor
             var spawner = new GameObject("NoiseRings").AddComponent<NoiseRingSpawner>();
             PipPrototypeSetup.Set(spawner, "onNoise", kit.onNoise);
             PipPrototypeSetup.Set(spawner, "ringPrefab", kit.ringPrefab);
-
-            var ambience = PipPrototypeSetup.AddAudio(new GameObject("Ambience"), PipPrototypeSetup.musicGroup);
-            ambience.clip = PipPrototypeSetup.Clip("ambience_night");
-            ambience.loop = true;
-            ambience.playOnAwake = true;
-            ambience.volume = 0.5f;
         }
 
         // ---------- stations and Mino ----------

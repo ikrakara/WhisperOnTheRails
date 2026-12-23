@@ -2,24 +2,56 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.Player
 {
-    // Tracks the ice and snow areas Pip stands in. PipMotor reads Grip (how fast he can
-    // change speed: low on ice, so he slides) and SpeedMultiplier (deep snow slows him).
+    // Tracks the ice and snow areas Pip stands in. PipMotor reads Grip (how fast he can speed up and
+    // turn), BrakeGrip (how fast he can slow down: very low on ice, so he slides far) and SpeedMultiplier
+    // (deep snow slows him, ice shoots him forward). PipAnimator reads IsSliding to glide instead of walking. The brook is narrow, so the slide goes on for
+    // a moment after Pip leaves the ice or hops on it.
     [RequireComponent(typeof(PipMotor))]
     public sealed class PipTerrain : MonoBehaviour
     {
         [SerializeField, Range(0.02f, 1f)] private float iceGrip = 0.12f;
+        [SerializeField, Range(0.02f, 1f), Tooltip("Lower = longer slide after the keys are released")] private float iceBrakeGrip = 0.035f;
+        [SerializeField, Range(1f, 2f), Tooltip("Pip picks up speed on ice")] private float iceSpeed = 1.6f;
+        [SerializeField, Range(0.02f, 1f), Tooltip("How hard the ice pushes Pip the way he already goes")] private float icePush = 0.5f;
+        [SerializeField, Tooltip("Pip never slides faster than this")] private float iceTopSpeed = 7f;
+        [SerializeField, Range(0f, 2f), Tooltip("Seconds the slide goes on after leaving the ice")] private float slideCarry = 1f;
+
+        private const float steerGrip = 0.4f;
 
         private PipMotor motor;
         private int iceCount;
+        private float leftIceAt = float.NegativeInfinity;
         private readonly System.Collections.Generic.List<SlowZone> slow = new System.Collections.Generic.List<SlowZone>();
 
         public bool OnIce => iceCount > 0 && !motor.IsAirborne;
-        public float Grip => OnIce ? iceGrip : 1f;
+        public float IceTopSpeed => OnIce ? iceTopSpeed : float.PositiveInfinity;
+        private bool Slippery => iceCount > 0 || Time.time - leftIceAt < slideCarry;
+        public bool IsSliding => Slippery && !motor.IsAirborne && motor.Velocity.sqrMagnitude > 1f;
+
+        // Going on in the same direction: the ice pushes. Turning: very little grip.
+        public float Grip(Vector2 velocity, Vector2 wanted)
+        {
+            if (!OnIce)
+                return 1f;
+            return SameWay(velocity, wanted) ? icePush : iceGrip;
+        }
+
+        public float BrakeGrip(Vector2 velocity, Vector2 wanted)
+        {
+            if (!Slippery)
+                return 1f;
+            // Off the ice he may steer away again; without a key or straight on he keeps sliding.
+            bool steering = wanted.sqrMagnitude > 0.01f && !SameWay(velocity, wanted);
+            return iceCount == 0 && steering ? steerGrip : iceBrakeGrip;
+        }
+
+        private static bool SameWay(Vector2 a, Vector2 b) => Vector2.Dot(a.normalized, b.normalized) > 0.7f;
+
         public float SpeedMultiplier
         {
             get
             {
-                float m = 1f;
+                float m = OnIce ? iceSpeed : 1f;
                 foreach (SlowZone z in slow)
                     if (z != null)
                         m = Mathf.Min(m, z.SpeedMultiplier);
@@ -37,7 +69,11 @@ namespace WhisperOnTheRails.Player
 
         private void OnTriggerExit2D(Collider2D other)
         {
-            if (other.GetComponent<IceZone>() != null) iceCount = Mathf.Max(0, iceCount - 1);
+            if (other.GetComponent<IceZone>() != null)
+            {
+                iceCount = Mathf.Max(0, iceCount - 1);
+                leftIceAt = Time.time;
+            }
             if (other.TryGetComponent(out SlowZone z)) slow.Remove(z);
         }
     }
