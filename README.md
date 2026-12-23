@@ -29,7 +29,7 @@ lure enemies away, and get back on the train before it leaves.
 
 ## How to play
 1. The train arrives and Pip steps off. Read the intro cards (Space).
-2. Follow the NEXT line, the lantern path and the minimap to each recipient: Mino, Grandpa Turtle, Mother Owl.
+2. Follow the lanterns, the path and the minimap to each recipient: Mino, Grandpa Turtle, Mother Owl.
 3. Stand at the mailbox and press **E**. Pip whispers and the shy friend comes to take the letter.
 4. Keep the noise meter low. Hazel hears loud steps, steals a letter if she catches Pip and runs to her
    burrow; touch the burrow to get it back. The owl wakes up on noise and calls Hazel.
@@ -40,7 +40,8 @@ lure enemies away, and get back on the train before it leaves.
 ## Levels
 - **L1 Lantern Woods**: three sections with rising difficulty: Lantern Village (safe, learn to deliver),
   Willow Stream (stepping stones, water is slow and noisy), Whisper Grove (dark, Hazel on guard, a sleeping owl).
-- **L2 Midnight Snow**: the same woods at midnight in the first snow: darker night, 2:30 instead of 3:00, steps are 35% louder on crunchy snow, a second Hazel near the village and a second owl.
+- **L2 Midnight Snow**: a new, harder map in the first snow: Lantern Village, Frozen Brook, Snowy Meadow and Moonlit Pines. Pip slides on the ice,
+  snowdrifts slow him down but hide him, steps are 35% louder on crunchy snow, the clock starts at 2:30 instead of 3:00, and there is a second Hazel and a second owl.
 
 ## Features mapped to the rubric (2D track)
 | Criterion | What we built | Where |
@@ -51,15 +52,19 @@ lure enemies away, and get back on the train before it leaves.
 | Level design (10) | Two levels; L1 has three sections with rising difficulty; ground built on a **Tilemap**; guided by the lantern path, signs and the minimap | `Scenes/L1.unity`, `Scenes/L2.unity`, `Player/Editor/ZonesSetup.cs` |
 | 2D physics and interaction (8) | Rigidbody2D, colliders, triggers and layers; interactive objects: acorns (throw and pick up), bushes (hide), water zones, mailboxes, burrow (get letters back), train door | `Player/Scripts`, `Delivery` |
 | UI and HUD (8) | Health, acorns, invitations, train clock, noise meter, minimap, prompts; text updates through events (`OnTimerTick`, `OnDeliveryCompleted`, acorn `CountChanged`); keyboard and gamepad menus | `Player/Scripts/TopBar.cs`, `UI` |
-| Visuals and animation (7) | Animator with transitions for Pip (idle, walk, run, sneak, hop, dash, hit); NPC frame animation; particles for dust, steam, hearts, falling leaves and snow; URP 2D lights and post-processing | `Art/Characters`, `Player/Data` |
-| Audio (5) | Music, ambience and sound effects for steps (per surface), hop, dash, splash, whisper, acorns, delivery and train whistle; volume sliders in the settings menu | `Audio` |
+| Visuals and animation (7) | Animator with transitions for Pip (idle, walk, run, sneak, hop, dash, hit); NPC frame animation; particles for dust, steam, hearts, falling leaves (L1) and snow (L2); URP 2D lights that fade from dusk to night as the clock runs, and post-processing | `Art/Characters`, `Player/Data` |
+| Audio (5) | Music for the menu and each level, and sound effects for steps (per surface), hop, dash, splash, whisper, acorns, delivery and train whistle; volume sliders in the settings menu | `Audio` |
 | Code architecture (7) | Small single-purpose components, ScriptableObject data and event channels between systems, interfaces (`IStationRecipient`, `IInteractable`), meaningful Git history through feature branches and pull requests | whole project |
 | Build, stability and performance (5) | Windows standalone build, no Console errors | `Builds/` (not in Git) |
 
 ## Credits
 | Asset | Author / source | License |
 |---|---|---|
-| Music "Iced Village" | TAD (OpenGameArt) | CC0 / CC-BY (see asset page) |
+| Music "Childhood Friends" from JRPG Pack 4 Calm (main menu, L1) | Juhani Junkala / SubspaceAudio ([OpenGameArt](https://opengameart.org/content/jrpg-pack-4-calm)) | CC0 |
+| Music "A Christmas Tale" (L2) | lena_orsa ([freesound.org/s/414673](https://freesound.org/s/414673)) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
+| "Footsteps In Slush" (L1 footsteps, cut into single steps) | theplax ([freesound.org/s/614939](https://freesound.org/s/614939)) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| "Footsteps in Snow" (L2 footsteps) | SoundBiterSFX / VoiceBosch ([freesound.org/s/730914](https://freesound.org/s/730914)) | CC0 |
+| "Four Voices Whispering 6" (whisper) | geoneo0 ([freesound.org/s/193812](https://freesound.org/s/193812)) | CC0 |
 | Jump sounds | 0f9ran, EZduzziteh (OpenGameArt) | CC0 |
 | Tiny Town tiles | Kenney | CC0 |
 | Font Liberation Sans | Red Hat | SIL Open Font License |
