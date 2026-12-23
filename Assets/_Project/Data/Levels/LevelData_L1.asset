@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Core.LevelData
   displayName: Blossom Village
   deliveryGoal: 3
-  timeLimit: 180
+  timeLimit: 150
   pickupBonusSeconds: 10
   nextSceneName: L2
   mainMenuSceneName: MainMenu
