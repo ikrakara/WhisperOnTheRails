@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.Player
 {
-    // Makes collisions and dashes felt: camera shake, dust, sound and a short flash. Also plays the hop sound.
+    // Makes collisions felt: camera shake, dust, sound and a short flash. Also plays the hop sound.
     [RequireComponent(typeof(PipMotor))]
     public sealed class PipFeedback : MonoBehaviour
     {
@@ -11,10 +11,8 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private ParticleSystem dust;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip bumpClip;
-        [SerializeField] private AudioClip dashClip;
         [SerializeField] private AudioClip hopClip;
         [SerializeField] private float bumpShake = 0.18f;
-        [SerializeField] private float dashShake = 0.06f;
         [SerializeField] private Color flashColor = new Color(1f, 0.55f, 0.55f, 1f);
 
         private PipMotor motor;
@@ -25,33 +23,24 @@ namespace WhisperOnTheRails.Player
         private void OnEnable()
         {
             motor.Bumped += OnBumped;
-            motor.Dashed += OnDashed;
             motor.Hopped += OnHopped;
         }
 
         private void OnDisable()
         {
             motor.Bumped -= OnBumped;
-            motor.Dashed -= OnDashed;
             motor.Hopped -= OnHopped;
         }
 
         private void OnBumped(Vector2 point, float strength)
         {
-            float k = Mathf.Clamp01(strength / motor.Data.dashSpeed);
+            float k = Mathf.Clamp01(strength / motor.Data.hardHitSpeed);
             CameraFollow2D.Shake(bumpShake * (0.5f + k), 0.15f);
             EmitDust(point, 10);
             Play(bumpClip);
             if (flashRoutine != null)
                 StopCoroutine(flashRoutine);
             flashRoutine = StartCoroutine(Flash());
-        }
-
-        private void OnDashed()
-        {
-            CameraFollow2D.Shake(dashShake, 0.08f);
-            EmitDust(transform.position, 6);
-            Play(dashClip);
         }
 
         private void OnHopped() => Play(hopClip);

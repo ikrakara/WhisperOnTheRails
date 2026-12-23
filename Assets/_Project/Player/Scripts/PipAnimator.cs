@@ -3,7 +3,7 @@ using UnityEngine;
 namespace WhisperOnTheRails.Player
 {
     // Sends Pip's state to the Animator, flips the sprite to the facing side
-    // and adds squash and stretch on dash and bump.
+    // and adds squash and stretch on landing and bump.
     // In the air he shows the hop frames. On ice his paws stop and he leans forward: he glides.
     [RequireComponent(typeof(PipMotor))]
     public sealed class PipAnimator : MonoBehaviour
@@ -36,14 +36,12 @@ namespace WhisperOnTheRails.Player
 
         private void OnEnable()
         {
-            motor.Dashed += OnDashed;
             motor.Bumped += OnBumped;
             motor.Landed += OnLanded;
         }
 
         private void OnDisable()
         {
-            motor.Dashed -= OnDashed;
             motor.Bumped -= OnBumped;
             motor.Landed -= OnLanded;
         }
@@ -51,7 +49,7 @@ namespace WhisperOnTheRails.Player
         // Tells the Animator what Pip does; a hop looks the same from a walk or a run.
         private void ShowState()
         {
-            bool hop = motor.IsAirborne && motor.State != PipState.Dash && motor.State != PipState.Bump;
+            bool hop = motor.IsAirborne && motor.State != PipState.Bump;
             int state = hop ? HopState : (int)motor.State;
             if (state == shownState)
                 return;
@@ -66,7 +64,6 @@ namespace WhisperOnTheRails.Player
         // A short crouch, for example when he scoops snow.
         public void Duck() => squash = new Vector2(squashAmount, -squashAmount);
 
-        private void OnDashed() => squash = new Vector2(squashAmount, -squashAmount);
         private void OnBumped(Vector2 point, float strength) => squash = new Vector2(-squashAmount, squashAmount);
         private void OnLanded() => squash = new Vector2(squashAmount, -squashAmount);
 

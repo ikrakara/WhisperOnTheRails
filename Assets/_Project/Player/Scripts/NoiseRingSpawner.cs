@@ -12,7 +12,6 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private int poolSize = 24;
         [SerializeField] private Color footstepColor = new Color(0.75f, 0.85f, 1f, 0.8f);
         [SerializeField] private Color runColor = new Color(0.55f, 0.8f, 1f, 1f);
-        [SerializeField] private Color dashColor = new Color(0.7f, 0.95f, 1f, 1f);
         [SerializeField] private Color whisperColor = new Color(0.6f, 1f, 0.75f, 0.7f);
         [SerializeField] private Color acornColor = new Color(1f, 0.82f, 0.55f, 1f);
         [SerializeField] private Color bushColor = new Color(0.65f, 0.95f, 0.6f, 0.8f);
@@ -54,7 +53,6 @@ namespace WhisperOnTheRails.Player
             switch (kind)
             {
                 case NoiseKind.Run: return runColor;
-                case NoiseKind.Dash: return dashColor;
                 case NoiseKind.Whisper: return whisperColor;
                 case NoiseKind.AcornLand: return acornColor;
                 case NoiseKind.Bush: return bushColor;
