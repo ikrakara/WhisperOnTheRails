@@ -284,7 +284,7 @@ namespace WhisperOnTheRails.DebugTools
             bool snow = managers.scene.name == "L2";
             Set(music, "music", Asset<AudioClip>(snow ? "music_christmas_tale" : "music_childhood_friends"));
             var so = new SerializedObject(music);
-            so.FindProperty("musicVolume").floatValue = snow ? 0.12f : 0.45f; // the L2 track is mastered much louder
+            so.FindProperty("musicVolume").floatValue = snow ? 0.2f : 0.45f; // the L2 track is mastered much louder
             so.ApplyModifiedPropertiesWithoutUndo();
             Set(music, "victoryJingle", Asset<AudioCue>("Cue_Victory"));
             Set(music, "gameOverJingle", Asset<AudioCue>("Cue_GameOver"));

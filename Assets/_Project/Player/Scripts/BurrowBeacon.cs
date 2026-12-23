@@ -1,12 +1,15 @@
 using UnityEngine;
+using WhisperOnTheRails.AI;
 
 namespace WhisperOnTheRails.Player
 {
-    // When Hazel steals a letter: a bouncing "Your letter is here!" sign over her burrow
-    // and a pulsing red dot on the minimap. All hidden again once every letter is back.
+    // When Hazel steals a letter: a bouncing envelope sign over her burrow
+    // and a pulsing red dot on the minimap. Every fox has her own burrow, so only the burrow that
+    // really keeps a letter shows them. Hidden again once its letters are back.
     public sealed class BurrowBeacon : MonoBehaviour
     {
         [SerializeField] private LetterBag bag;
+        [SerializeField, Tooltip("The burrow this sign stands on")] private Burrow burrow;
         [SerializeField] private SpriteRenderer sign;
         [SerializeField] private SpriteRenderer mapDot;
 
@@ -33,11 +36,11 @@ namespace WhisperOnTheRails.Player
 
         private void Refresh()
         {
-            int stolen = bag != null ? bag.Stolen : 0;
+            bool here = bag != null && bag.Stolen > 0 && burrow != null && burrow.StoredLetters > 0;
             if (sign != null)
-                sign.enabled = stolen > 0;
+                sign.enabled = here;
             if (mapDot != null)
-                mapDot.enabled = stolen > 0;
+                mapDot.enabled = here;
         }
 
         private void Update()

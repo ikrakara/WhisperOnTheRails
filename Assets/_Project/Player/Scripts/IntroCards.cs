@@ -7,8 +7,9 @@ using UnityEngine.UI;
 
 namespace WhisperOnTheRails.Player
 {
-    // The story at the start of a level as a few illustrated pop-up cards.
-    // The game waits (time scale 0) until the last card is closed.
+    // The story and the controls at the start of the game as a few illustrated pop-up cards.
+    // The game waits (time scale 0) until the last card is closed. Shown once per run of the game:
+    // not again after a restart, and level 2 has no cards.
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class IntroCards : MonoBehaviour
     {
@@ -37,10 +38,21 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private AudioClip pageSound;
         [SerializeField] private float popTime = 0.28f;
 
+        private static bool shown;
+
         private CanvasGroup group;
 
         // Raised when the last card closes and the game starts (the "Shh!" badge listens).
         public static event Action Finished;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetShown() => shown = false;
+
+        private void Awake()
+        {
+            if (shown)
+                gameObject.SetActive(false);
+        }
 
         private IEnumerator Start()
         {
@@ -63,6 +75,7 @@ namespace WhisperOnTheRails.Player
                     audioSource.PlayOneShot(pageSound);
             }
 
+            shown = true;
             Time.timeScale = 1f;
             Finished?.Invoke();
             for (float t = 0f; t < 0.3f; t += Time.unscaledDeltaTime)

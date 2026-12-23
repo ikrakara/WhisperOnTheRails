@@ -19,7 +19,10 @@ namespace WhisperOnTheRails.Player
 
         private bool boarded;
 
-        private void OnTriggerEnter2D(Collider2D other)
+        private void OnTriggerEnter2D(Collider2D other) => TryBoard(other);
+        private void OnTriggerStay2D(Collider2D other) => TryBoard(other); // also when he already stands here
+
+        private void TryBoard(Collider2D other)
         {
             if (boarded || game == null || !game.AllDelivered)
                 return;

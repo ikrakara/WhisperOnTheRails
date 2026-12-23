@@ -54,8 +54,8 @@ namespace WhisperOnTheRails.PlayerEditor
             var sort = train.AddComponent<SortByY>();
             PipPrototypeSetup.Set(sort, "isStatic", false);
             var body = train.AddComponent<BoxCollider2D>();
-            body.size = new Vector2(6f, 1.3f);
-            body.offset = new Vector2(0f, 0.8f);
+            body.size = new Vector2(6.2f, 1.9f); // up to the roof, so Pip stops at the platform side
+            body.offset = new Vector2(0f, 1f);
             var steam = Steam(train.transform, new Vector3(1.75f, 1.9f, 0f));
             Lamp(train.transform, new Vector3(2.95f, 0.7f, 0f), 3f, new Color(1f, 0.9f, 0.6f), 1.1f);
             Lamp(train.transform, new Vector3(-1.6f, 1f, 0f), 2.5f, new Color(1f, 0.8f, 0.5f), 0.7f);
@@ -66,7 +66,8 @@ namespace WhisperOnTheRails.PlayerEditor
             door.transform.localPosition = new Vector3(-1.6f, 2.2f, 0f);
             var doorTrigger = door.AddComponent<BoxCollider2D>();
             doorTrigger.isTrigger = true;
-            doorTrigger.size = new Vector2(2f, 1f);
+            doorTrigger.size = new Vector2(6.2f, 1.2f); // the whole side of the train
+            doorTrigger.offset = new Vector2(1.6f, 0.1f);
             var audio = PipPrototypeSetup.AddAudio(door, PipPrototypeSetup.sfxGroup);
             VoidEventChannel boarded = BoardedChannel();
             var boarding = door.AddComponent<TrainBoarding>();

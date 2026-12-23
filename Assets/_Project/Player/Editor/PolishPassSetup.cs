@@ -120,10 +120,12 @@ namespace WhisperOnTheRails.PlayerEditor
             PipPrototypeSetup.Set(top, "audioSource", sfx);
             PipPrototypeSetup.Set(top, "whistle", PipPrototypeSetup.Clip("whistle"));
 
-            TMP_Text banner = Label("Banner", hud, new Vector2(0.5f, 0.66f), Vector2.zero, new Vector2(1400f, 110f), 60, new Color(1f, 0.85f, 0.35f));
+            RectTransform bannerCard = Panel("Banner", hud, "panel_dark", new Vector2(0.5f, 0.64f), Vector2.zero, new Vector2(640f, 96f));
+            TMP_Text banner = Label("Text", bannerCard, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620f, 90f), 56, new Color(1f, 0.92f, 0.7f));
             banner.fontStyle = FontStyles.Bold;
-            banner.gameObject.SetActive(false);
+            bannerCard.gameObject.SetActive(false);
             PipPrototypeSetup.Set(top, "banner", banner);
+            PipPrototypeSetup.Set(top, "bannerRoot", bannerCard.gameObject);
             foreach (Light2D light in Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None))
                 if (light.lightType == Light2D.LightType.Global)
                     PipPrototypeSetup.Set(top, "globalLight", light);
@@ -309,6 +311,7 @@ namespace WhisperOnTheRails.PlayerEditor
             dot.enabled = false;
             var beacon = root.AddComponent<BurrowBeacon>();
             PipPrototypeSetup.Set(beacon, "bag", bag);
+            PipPrototypeSetup.Set(beacon, "burrow", burrow.GetComponent<WhisperOnTheRails.AI.Burrow>());
             PipPrototypeSetup.Set(beacon, "sign", sign);
             PipPrototypeSetup.Set(beacon, "mapDot", dot);
         }
@@ -403,7 +406,7 @@ namespace WhisperOnTheRails.PlayerEditor
                      Art("Mino/mino_walk_1"), Art("Owl/owl_awake_1"), Art("Turtle/turtle_walk_1"), Spr("hint_give")),
                 MakePage("Shh... be quiet!",
                      "Throw an acorn (Q) to lure Hazel away, then sneak past (C).",
-                     Spr("ear"), Art("Hazel/hazel_walk_1"), null, Spr("hint_sneak")),
+                     Spr("acorn_big"), Art("Hazel/hazel_walk_1"), null, Spr("hint_sneak")),
                 MakePage("Catch the night train!",
                      "Deliver all 3 letters and get back on board before midnight!",
                      Spr("mail_train"), Spr("moon")),

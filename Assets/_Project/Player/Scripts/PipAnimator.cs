@@ -52,6 +52,9 @@ namespace WhisperOnTheRails.Player
                 animator.SetInteger(StateParam, (int)state);
         }
 
+        // A short crouch, for example when he scoops snow.
+        public void Duck() => squash = new Vector2(squashAmount, -squashAmount);
+
         private void OnDashed() => squash = new Vector2(squashAmount, -squashAmount);
         private void OnBumped(Vector2 point, float strength) => squash = new Vector2(-squashAmount, squashAmount);
         private void OnLanded() => squash = new Vector2(squashAmount, -squashAmount);

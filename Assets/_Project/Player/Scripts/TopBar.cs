@@ -25,6 +25,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private AudioClip whistle;
         [SerializeField] private float warnSeconds = 30f;
         [SerializeField, Tooltip("Big message in the middle of the screen")] private TMP_Text banner;
+        [SerializeField, Tooltip("The card behind the banner text")] private GameObject bannerRoot;
         [SerializeField, Tooltip("The night gets darker as midnight comes")] private Light2D globalLight;
         [SerializeField] private float nightIntensity = 0.45f;
         [SerializeField, Tooltip("Color of the forest light at midnight")] private Color nightColor = new Color(0.55f, 0.62f, 1f);
@@ -85,8 +86,9 @@ namespace WhisperOnTheRails.Player
 
             if (track != null && trainIcon != null)
             {
-                float w = track.rect.width;
-                trainIcon.anchoredPosition = new Vector2(-w / 2f + w * progress, trainIcon.anchoredPosition.y);
+                // The whole train stays on the track: it stops in front of the night station picture.
+                float reach = (track.rect.width - trainIcon.rect.width) / 2f;
+                trainIcon.anchoredPosition = new Vector2(Mathf.Lerp(-reach, reach, progress), trainIcon.anchoredPosition.y);
             }
             if (timeText != null)
             {
@@ -118,11 +120,11 @@ namespace WhisperOnTheRails.Player
         {
             if (audioSource != null && whistle != null)
                 audioSource.PlayOneShot(whistle);
-            if (banner == null)
+            if (banner == null || bannerRoot == null)
                 return;
             banner.text = text;
             bannerUntil = Time.unscaledTime + 3f;
-            banner.gameObject.SetActive(true);
+            bannerRoot.SetActive(true);
         }
 
         // Animations only, no text updates here.
@@ -148,12 +150,12 @@ namespace WhisperOnTheRails.Player
                 globalLight.color = Color.Lerp(dayColor, nightColor, progress);
             }
 
-            if (banner != null && banner.gameObject.activeSelf)
+            if (bannerRoot != null && bannerRoot.activeSelf)
             {
                 if (Time.unscaledTime >= bannerUntil)
-                    banner.gameObject.SetActive(false);
+                    bannerRoot.SetActive(false);
                 else
-                    banner.transform.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 8f) * 0.05f);
+                    bannerRoot.transform.localScale = Vector3.one * (1f + Mathf.Sin(Time.unscaledTime * 8f) * 0.05f);
             }
 
             if (late && timeText != null)
