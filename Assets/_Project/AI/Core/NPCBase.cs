@@ -167,6 +167,9 @@ namespace WhisperOnTheRails.AI
         // True while the NPC hides behind cover (read by SpriteFrameAnimator).
         public bool IsHiddenNow { get; private set; }
 
+        // True while the bite itself is shown (read by SpriteFrameAnimator).
+        public virtual bool IsBitingNow => false;
+
         protected void SetHidden(bool hidden)
         {
             IsHiddenNow = hidden;

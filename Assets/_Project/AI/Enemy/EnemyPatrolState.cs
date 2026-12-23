@@ -1,9 +1,18 @@
+using UnityEngine;
+
 namespace WhisperOnTheRails.AI
 {
-    // Cycles patrol waypoints via A* until the player is seen, a noise is heard or the horn sounds.
+    // Walks the patrol waypoints via A* and looks around for a moment at each one,
+    // until the player is seen, a noise is heard or the horn sounds.
+    // A waypoint that cannot be reached (blocked cell, no path) is skipped, so Hazel never freezes.
     public sealed class EnemyPatrolState : IState
     {
+        private const float RetryTime = 1f; // wait before trying again when no waypoint is reachable
+
         private readonly EnemyNPC npc;
+        private bool walking;
+        private float waitUntil;
+        private float turnAt;
 
         public EnemyPatrolState(EnemyNPC owner)
         {
@@ -12,9 +21,7 @@ namespace WhisperOnTheRails.AI
 
         public void Enter()
         {
-            npc.SetMoving(true);
-            if (npc.CurrentWaypoint == null || !npc.SetMoveTarget(npc.CurrentWaypoint))
-                npc.SetMoving(false);
+            WalkToReachableWaypoint();
         }
 
         public void Tick()
@@ -27,7 +34,7 @@ namespace WhisperOnTheRails.AI
 
             if (npc.CanSeeTrainNow && npc.FindChaseTarget(out _))
             {
-                npc.LastSeenTime = UnityEngine.Time.time;
+                npc.LastSeenTime = Time.time;
                 npc.ChangeToChase();
                 return;
             }
@@ -38,16 +45,63 @@ namespace WhisperOnTheRails.AI
                 return;
             }
 
-            if (npc.ArrivedAtTarget || (npc.Mover != null && npc.Mover.ConsumeStuck()))
+            if (walking)
             {
-                npc.AdvanceWaypoint();
-                if (npc.CurrentWaypoint != null)
-                    npc.SetMoveTarget(npc.CurrentWaypoint);
-                else
-                    npc.SetMoving(false);
+                if (npc.ArrivedAtTarget)
+                    LookAround();
+                else if (npc.Mover != null && npc.Mover.ConsumeStuck())
+                    WalkToNextWaypoint();
+                return;
             }
+
+            if (Time.time >= turnAt)
+            {
+                npc.TurnAround();
+                turnAt = float.PositiveInfinity;
+            }
+
+            if (Time.time >= waitUntil)
+                WalkToNextWaypoint();
         }
 
         public void Exit() { }
+
+        private void WalkToNextWaypoint()
+        {
+            npc.AdvanceWaypoint();
+            WalkToReachableWaypoint();
+        }
+
+        // Tries the current waypoint first, then the following ones, each at most once.
+        private void WalkToReachableWaypoint()
+        {
+            for (int i = 0; i < npc.WaypointCount; i++)
+            {
+                if (npc.CurrentWaypoint != null && npc.SetMoveTarget(npc.CurrentWaypoint))
+                {
+                    walking = true;
+                    npc.SetMoving(true);
+                    return;
+                }
+                npc.AdvanceWaypoint();
+            }
+
+            StandStill(RetryTime);
+            turnAt = float.PositiveInfinity;
+        }
+
+        private void LookAround()
+        {
+            StandStill(npc.Data.patrolLookTime);
+            turnAt = Time.time + npc.Data.patrolLookTime * 0.5f;
+        }
+
+        private void StandStill(float seconds)
+        {
+            walking = false;
+            waitUntil = Time.time + seconds;
+            npc.ClearMovement();
+            npc.SetMoving(false);
+        }
     }
 }

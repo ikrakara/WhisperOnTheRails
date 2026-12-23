@@ -31,6 +31,10 @@ namespace WhisperOnTheRails.Data
         [Min(0f)] public float attackCooldown = 2f;
         [Min(0f)] public float fleeHideTime = 3f;
         [Min(1)] public int chaseSearchRings = 3;
+        [Tooltip("Hazel stands and looks around this long at each patrol waypoint.")]
+        [Min(0f)] public float patrolLookTime = 1f;
+        [Tooltip("How long the lunge is shown after the bite, before Hazel runs away.")]
+        [Min(0f)] public float attackLungeTime = 0.2f;
 
         [Header("Noise (contract-v4)")]
         [Tooltip("Mino hides from a normal footstep only when it is closer than this.")]
@@ -41,6 +45,8 @@ namespace WhisperOnTheRails.Data
         [Min(0f)] public float investigateLookTime = 1.5f;
         [Tooltip("Hazel ignores a noise older than this when she gets back to patrol.")]
         [Min(0f)] public float noiseRequestLifetime = 1.5f;
+        [Tooltip("After an acorn lands, Hazel ignores the player's own noises this long and goes for the acorn.")]
+        [Min(0f)] public float acornFocusTime = 4f;
 
         [Header("Owl")]
         [Tooltip("How long the owl stays awake and looks around after a noise.")]

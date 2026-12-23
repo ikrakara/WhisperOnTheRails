@@ -4,7 +4,7 @@ namespace WhisperOnTheRails.AI
 {
     // Simple frame animation for NPC sprites (no Animator needed):
     // walking cycles walkFrames, standing shows the first walk frame,
-    // hiding shows hideFrame, Hazel's attack windup cycles attackFrames.
+    // hiding shows hideFrame, Hazel crouches (first attack frame) and lunges on the bite (last one).
     // walkFps sets the pace, so a slow turtle can use a low value.
     public sealed class SpriteFrameAnimator : MonoBehaviour
     {
@@ -14,7 +14,9 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private Sprite hideFrame;
         [SerializeField] private Sprite[] attackFrames;
         [SerializeField, Min(0.1f)] private float walkFps = 6f;
-        [SerializeField, Min(0.1f)] private float attackFps = 8f;
+
+        // Name of the sprite shown right now (read by the sandbox test).
+        public string CurrentFrameName => body != null && body.sprite != null ? body.sprite.name : "";
 
         private void Awake()
         {
@@ -38,7 +40,7 @@ namespace WhisperOnTheRails.AI
                 return hideFrame;
 
             if (attackFrames != null && attackFrames.Length > 0 && npc.StateName == "EnemyAttackState")
-                return Cycle(attackFrames, attackFps);
+                return attackFrames[npc.IsBitingNow ? attackFrames.Length - 1 : 0];
 
             if (walkFrames == null || walkFrames.Length == 0)
                 return null;
