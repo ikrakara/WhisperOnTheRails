@@ -45,7 +45,8 @@ lure enemies away, and get back on the train before it leaves.
   Willow Stream (a broken bridge with a sinking raft, stepping stones, a badger guard), Whisper Grove (dark, Hazel on guard, a sleeping owl).
 - **L2 Midnight Snow**: a new, harder map in the first snow: Lantern Village, Frozen Brook, Snowy Meadow and Moonlit Pines. Pip slides on the ice,
   snowdrifts slow him down but hide him, steps are 35% louder on crunchy snow, and there is a
-  second Hazel, a second owl and two badger guards. Six houses, but only three of them wait for mail; an extra task (the signal lamp) on a lake with sinking ice.
+  second Hazel, a second owl and two badger guards. Six houses, but only three of them wait for mail, and it is
+  a different three every time the level starts; an extra task (the signal lamp) on a lake with sinking ice.
 
 ## Features mapped to the rubric (2D track)
 | Criterion | What we built | Where |

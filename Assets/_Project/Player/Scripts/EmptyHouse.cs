@@ -11,7 +11,7 @@ namespace WhisperOnTheRails.Player
     {
         [SerializeField] private PipMotor pip;
         [SerializeField] private PipNoise noise;
-        [SerializeField] private float knockNoise = 11f;
+        [SerializeField] private float knockNoise = 29f;
         [SerializeField] private HudBanner banner;
         [SerializeField] private Sprite picture;
         [SerializeField, Tooltip("Map icons; they vanish once Pip knows that nobody lives here")] private GameObject[] mapIcons;
@@ -23,6 +23,14 @@ namespace WhisperOnTheRails.Player
         private bool known;
 
         private void Awake() => area = GetComponent<Collider2D>();
+
+        // The houses of L2 change places at every start (see HouseShuffle); the map icons come along.
+        public void MoveTo(Vector3 place)
+        {
+            transform.position = place;
+            foreach (GameObject icon in mapIcons)
+                icon.transform.position = place;
+        }
 
         private void Update()
         {

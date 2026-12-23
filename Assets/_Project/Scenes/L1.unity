@@ -18904,7 +18904,7 @@ GameObject:
   m_Component:
   - component: {fileID: 248225182}
   - component: {fileID: 248225183}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: LetterIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -136692,7 +136692,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1346765525}
   - component: {fileID: 1346765526}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Glow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -146517,7 +146517,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "3:00"
+  m_text: "2:30"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -183956,6 +183956,7 @@ GameObject:
   - component: {fileID: 1882914849}
   - component: {fileID: 1882914848}
   - component: {fileID: 1882914847}
+  - component: {fileID: 995000001}
   m_Layer: 0
   m_Name: MinimapCamera
   m_TagString: Untagged
@@ -184046,7 +184047,7 @@ Camera:
   m_Depth: -10
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 4294967263
+    m_Bits: 4294967135
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 8400000, guid: 9fb6bf3371e321545aac85731dc8c5d2, type: 2}
   m_TargetDisplay: 0
@@ -188747,7 +188748,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1939098535}
   - component: {fileID: 1939098536}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Bubble
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -197748,7 +197749,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1984648798}
   - component: {fileID: 1984648799}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Shadow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -199259,7 +199260,7 @@ GameObject:
   - component: {fileID: 2005837329}
   - component: {fileID: 2005837331}
   - component: {fileID: 2005837330}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Sprite
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -220861,7 +220862,7 @@ GameObject:
   - component: {fileID: 992000212}
   - component: {fileID: 992000213}
   - component: {fileID: 992000214}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Sprite
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -220967,7 +220968,7 @@ GameObject:
   m_Component:
   - component: {fileID: 992000216}
   - component: {fileID: 992000217}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Bubble
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -221058,7 +221059,7 @@ GameObject:
   m_Component:
   - component: {fileID: 992000219}
   - component: {fileID: 992000220}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Shadow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -221149,7 +221150,7 @@ GameObject:
   m_Component:
   - component: {fileID: 992000222}
   - component: {fileID: 992000223}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: LanternLight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -221223,6 +221224,21 @@ MonoBehaviour:
   - {x: 0.5, y: -0.5, z: 0}
   - {x: 0.5, y: 0.5, z: 0}
   - {x: -0.5, y: 0.5, z: 0}
+--- !u!114 &995000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1882914846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18595778f8735875a7c8de288d4a4f98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.MinimapSecrets
+  lights:
+  - {fileID: 1346765526}
+  - {fileID: 992000223}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
