@@ -81,7 +81,7 @@ MonoBehaviour:
   jumpBufferLabelTime: 0.3
   junctionInputBuffer: 0.6
   junctionLateChoiceWindow: 0.15
-  maxDurability: 50
+  maxDurability: 30
   invulnerabilityDuration: 1.2
   noiseMultiplier: 1
   hornNoiseRadius: 6
