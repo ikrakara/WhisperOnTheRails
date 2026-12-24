@@ -4,14 +4,19 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.Player
 {
-    // All pictures of Pip's outfits. Each sheet holds the same frames (10 cells of 160 px in a row) in
-    // one colour combination. Get() cuts the wanted frame out of the sheet of the chosen look.
+    // All pictures of the two hedgehogs. A body sheet holds every frame (10 cells of 160 px in a row) without a hat,
+    // a hat sheet holds only the hat for the same frames. Get() lays the chosen hat over the chosen body once
+    // and cuts the wanted frame out. The sheets are loaded from Art/Resources/Outfits when they are needed.
     [CreateAssetMenu(menuName = "Whisper on the Rails/Player/Pip Outfit Data", fileName = "PipOutfitData")]
     public sealed class PipOutfitData : ScriptableObject
     {
         private const int Cell = 160;
         private const int Columns = 10;
         private const float PixelsPerUnit = 96f;
+        private const int KeptLooks = 4; // more looks than this are thrown away again
+        private const string Folder = "Outfits/";
+        private const string PortraitFrame = "pip_downidle_1";
+        private static readonly RectInt HatInCell = new RectInt(34, 12, 92, 64); // of the portrait, from its top left
 
         // Order of the frames in every sheet, left to right, top to bottom.
         // The names are pip_idle_1, pip_idle_2, ... The idle clips are 4 breathing frames and a blink.
@@ -22,34 +27,106 @@ namespace WhisperOnTheRails.Player
         };
         private static readonly string[] Frames = NameFrames();
 
-        [Header("Order in each list: blue, pink, red cap; each with brown, then green bag")]
-        [SerializeField] private Texture2D[] plainSheets;
-        [SerializeField] private Texture2D[] redScarfSheets;
-        [SerializeField] private Texture2D[] whiteScarfSheets;
+        // The same order as the numbers in PipLook.
+        private static readonly string[] Characters = { "pip", "girl" };
+        private static readonly string[] Hats = { "cap", "capbow", "ribbon", "flowerhat" };
+        private static readonly string[] Colours = { "blue", "pink", "red" };
+        private static readonly string[] Bags = { "brown", "green" };
+        private static readonly string[] Scarves = { "red", "white" };
 
-        [NonSerialized] private readonly Dictionary<Texture2D, Sprite[]> cut = new Dictionary<Texture2D, Sprite[]>();
+        [NonSerialized] private readonly Dictionary<string, Sprite[]> looks = new Dictionary<string, Sprite[]>();
+        [NonSerialized] private readonly List<string> order = new List<string>(); // oldest look first
 
-        // The frame in the chosen look, or null if the frame is not one of Pip's.
-        public Sprite Get(string frame, bool withScarf)
+        // The frame in the chosen look, or null if the frame is not one of the hedgehog's.
+        public Sprite Get(string frame, bool withScarf) =>
+            Get(frame, PipLook.Character, PipLook.Hat, PipLook.Cap, withScarf);
+
+        // For the buttons of the menu: only the hat, in the chosen colour.
+        public Sprite HatPicture(int hat)
         {
-            int index = Array.IndexOf(Frames, frame);
-            Texture2D sheet = index >= 0 ? Sheet(withScarf) : null;
+            Texture2D sheet = Resources.Load<Texture2D>(HatSheet(0, hat, PipLook.Cap));
             if (sheet == null)
                 return null;
+            int cell = Array.IndexOf(Frames, PortraitFrame);
+            var rect = new Rect(cell % Columns * Cell + HatInCell.x,
+                sheet.height - cell / Columns * Cell - HatInCell.y - HatInCell.height, HatInCell.width, HatInCell.height);
+            return Sprite.Create(sheet, rect, new Vector2(0.5f, 0.5f), PixelsPerUnit, 1, SpriteMeshType.FullRect);
+        }
 
-            if (!cut.TryGetValue(sheet, out Sprite[] sprites) || sprites[index] == null)
+        private Sprite Get(string frame, int character, int hat, int colour, bool withScarf)
+        {
+            int index = Array.IndexOf(Frames, frame);
+            if (index < 0)
+                return null;
+
+            string body = Folder + Characters[character] + "_" + Bags[PipLook.Bag] +
+                (withScarf ? "_scarf_" + Scarves[PipLook.Scarf] : "");
+            string top = HatSheet(character, hat, colour);
+            string look = body + top;
+            if (!looks.TryGetValue(look, out Sprite[] sprites) || sprites[index] == null)
             {
+                Texture2D sheet = Dress(body, top);
+                if (sheet == null)
+                    return null;
+                Forget(look);
+                while (order.Count >= KeptLooks)
+                    Forget(order[0]);
                 sprites = Cut(sheet);
-                cut[sheet] = sprites;
+                looks[look] = sprites;
+                order.Add(look);
             }
             return sprites[index];
         }
 
-        private Texture2D Sheet(bool withScarf)
+        private static string HatSheet(int character, int hat, int colour) =>
+            Folder + "hat_" + Characters[character] + "_" + Hats[hat] + "_" + Colours[colour];
+
+        // Lays the hat over the body. This happens once for a look, not every frame.
+        private static Texture2D Dress(string bodyName, string hatName)
         {
-            Texture2D[] sheets = !withScarf ? plainSheets : PipLook.Scarf == 0 ? redScarfSheets : whiteScarfSheets;
-            int look = PipLook.Cap * PipLook.Bags + PipLook.Bag;
-            return sheets != null && look < sheets.Length ? sheets[look] : null;
+            Texture2D body = Resources.Load<Texture2D>(bodyName);
+            Texture2D hat = Resources.Load<Texture2D>(hatName);
+            if (body == null || hat == null)
+            {
+                Debug.LogError("Outfit sheet is missing: " + bodyName + " or " + hatName);
+                return null;
+            }
+            Color32[] pixels = body.GetPixels32();
+            Color32[] top = hat.GetPixels32();
+            for (int i = 0; i < pixels.Length; i++)
+                if (top[i].a > 0)
+                    pixels[i] = Over(top[i], pixels[i]);
+
+            var sheet = new Texture2D(body.width, body.height, TextureFormat.RGBA32, false) { filterMode = body.filterMode };
+            sheet.SetPixels32(pixels);
+            sheet.Apply(false, true);
+            Resources.UnloadAsset(body);
+            return sheet;
+        }
+
+        private static Color32 Over(Color32 top, Color32 below)
+        {
+            if (top.a == 255 || below.a == 0)
+                return top;
+            float a = top.a / 255f;
+            float rest = below.a / 255f * (1f - a);
+            float sum = a + rest;
+            return new Color32((byte)((top.r * a + below.r * rest) / sum), (byte)((top.g * a + below.g * rest) / sum),
+                (byte)((top.b * a + below.b * rest) / sum), (byte)(sum * 255f));
+        }
+
+        private void Forget(string look)
+        {
+            order.Remove(look);
+            if (!looks.TryGetValue(look, out Sprite[] sprites))
+                return;
+            looks.Remove(look);
+            Texture2D sheet = sprites[0] != null ? sprites[0].texture : null;
+            foreach (Sprite sprite in sprites)
+                if (sprite != null)
+                    Destroy(sprite);
+            if (sheet != null)
+                Destroy(sheet);
         }
 
         private static Sprite[] Cut(Texture2D sheet)
