@@ -9,7 +9,7 @@ namespace WhisperOnTheRails.Player
     // Deep water. Pip can only cross it on stones, rafts and ice floes, and the gaps between them must
     // be hopped. When the ground is gone (he walked off a stone, or a floe sank under him) he may still
     // hop for a very short moment: coyote time, see CanTakeOff. After that he falls in with a loud
-    // splash, climbs out where he last stood on firm ground and loses a heart.
+    // splash, jumps out where he last stood on firm ground and loses a heart.
     [RequireComponent(typeof(PipMotor))]
     public sealed class PipWater : MonoBehaviour
     {
@@ -23,6 +23,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField, Tooltip("Seconds until Pip has climbed out again")] private float climbTime = 1.1f;
         [SerializeField, Tooltip("One heart = 10")] private int fallDamage = 10;
         [SerializeField] private float shiverTime = 0.7f;
+        [SerializeField] private float jumpOutTime = 0.45f;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip splashClip;
         [SerializeField] private ParticleSystem splash;
@@ -150,8 +151,15 @@ namespace WhisperOnTheRails.Player
             Show(false);
 
             yield return new WaitForSeconds(climbTime);
-            transform.position = firmGround;
+            // He jumps out of the water onto the firm ground.
+            Vector3 surface = transform.position;
+            if (splash != null)
+                splash.Emit(10);
             Show(true);
+            yield return PipScene.Hop(transform, look, surface, firmGround, jumpOutTime);
+            if (look != null)
+                look.StopPerforming();
+            transform.position = firmGround;
             motor.Locked = false;
             yield return null; // PipAiBridge tells the health that he is on the ground again
             yield return null;
