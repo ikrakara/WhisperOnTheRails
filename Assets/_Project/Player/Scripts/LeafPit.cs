@@ -33,6 +33,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private Sprite mudDrop;
         [SerializeField] private AudioClip squelch;
         [SerializeField] private HudBanner banner;
+        [SerializeField] private string message = "Muddy paws!";
 
         private float onLeaves;
 
@@ -105,22 +106,27 @@ namespace WhisperOnTheRails.Player
         // He shakes the mud off, bit by bit. Nobody can hurt him meanwhile, but the clock runs.
         private IEnumerator CleanPaws(PipAnimator look)
         {
-            mud.transform.position = pip.transform.position;
+            Vector3 paws = pipBody.transform.InverseTransformPoint(pip.transform.position);
             mud.sortingLayerID = pipBody.sortingLayerID;
             mud.sortingOrder = pipBody.sortingOrder + 1;
             mud.enabled = true;
-            banner.Show(mudDrop, "Muddy paws!");
+            banner.Show(mudDrop, message);
             if (look != null)
-                look.Shiver(cleanTime);
+                look.Shake(cleanTime);
 
-            const int Shakes = 10;
-            for (int i = 0; i < Shakes; i++)
+            int shakes = Mathf.Max(1, Mathf.RoundToInt(cleanTime / PipAnimator.ShakePause));
+            for (int i = 0; i < shakes; i++)
             {
-                SnowPuff.Spawn(pip.transform.position + Vector3.up * 0.15f, mudDrop, 4, 2f);
+                SnowPuff.Spawn(pip.transform.position + Vector3.up * 0.15f, mudDrop, 9, 2.4f);
                 if (audioSource != null && squelch != null)
                     audioSource.PlayOneShot(squelch);
-                mud.color = new Color(1f, 1f, 1f, 1f - 0.8f * i / Shakes);
-                yield return new WaitForSeconds(cleanTime / Shakes);
+                mud.color = new Color(1f, 1f, 1f, 1f - 0.8f * i / shakes);
+                for (float t = 0f; t < cleanTime / shakes; t += Time.deltaTime)
+                {
+                    // The mud sticks to him while he shakes.
+                    mud.transform.SetPositionAndRotation(pipBody.transform.TransformPoint(paws), pipBody.transform.rotation);
+                    yield return null;
+                }
             }
             mud.enabled = false;
         }

@@ -21,7 +21,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField, Tooltip("Sun on one half, moon on the other; turns half a circle until midnight")] private RectTransform skyWheel;
         [SerializeField, Tooltip("Small sign under the bar: back to the train")] private GameObject trainSign;
         [SerializeField] private TMP_Text trainSignText;
-        [SerializeField, Tooltip("L2: the lamp that must be lit before the train leaves (optional)")] private SignalLamp signal;
+        [SerializeField, Tooltip("L2: Pip needs it before he may board (optional)")] private TrainTicket ticket;
         [SerializeField] private TMP_Text timeText;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip whistle;
@@ -54,8 +54,8 @@ namespace WhisperOnTheRails.Player
                 onDeliveryCompleted.Raised += OnDelivered;
             if (onTimerTick != null)
                 onTimerTick.Raised += OnTick;
-            if (signal != null)
-                signal.Changed += RefreshSign;
+            if (ticket != null)
+                ticket.Changed += RefreshSign;
             if (envelopes != null)
                 foreach (Image e in envelopes)
                     if (e != null)
@@ -69,8 +69,8 @@ namespace WhisperOnTheRails.Player
                 onDeliveryCompleted.Raised -= OnDelivered;
             if (onTimerTick != null)
                 onTimerTick.Raised -= OnTick;
-            if (signal != null)
-                signal.Changed -= RefreshSign;
+            if (ticket != null)
+                ticket.Changed -= RefreshSign;
         }
 
         private void OnDelivered(int count)
@@ -102,7 +102,7 @@ namespace WhisperOnTheRails.Player
             if (late && !warned)
             {
                 warned = true;
-                ShowBanner(AllDone && (signal == null || signal.IsLit) ? "Run to the train!" : "30 seconds left!");
+                ShowBanner(AllDone && (ticket == null || ticket.IsTaken) ? "Run to the train!" : "30 seconds left!");
             }
             RefreshSign();
         }
@@ -112,7 +112,7 @@ namespace WhisperOnTheRails.Player
             if (trainSign != null && trainSign.activeSelf != AllDone)
                 trainSign.SetActive(AllDone);
             if (trainSignText != null)
-                trainSignText.text = signal == null || signal.IsLit ? "Back to the train!" : "Light the signal lamp!";
+                trainSignText.text = ticket == null || ticket.IsTaken ? "Back to the train!" : "Get your train ticket!";
         }
 
         private void ShowBanner(string text)
