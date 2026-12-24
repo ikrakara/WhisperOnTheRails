@@ -154,6 +154,10 @@ namespace WhisperOnTheRails.AI
             }
         }
 
+        // Where the NPC looks when it does not simply face its way; zero = the way it walks (read by SpriteFacing).
+        public virtual Vector2 LookDirection => Vector2.zero;
+        public NpcLook FindLook(Sprite inScene) => data != null ? data.FindLook(inScene) : null;
+
         public NPCMover Mover => mover;
         public GridBuilder Grid => grid;
         public TrainRuntimeState CurrentTrain => Train;

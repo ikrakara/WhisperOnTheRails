@@ -4,24 +4,23 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.Player
 {
-    // All pictures of Pip's outfits. Each sheet holds the same 27 frames (7 x 4 cells of 48 px) in one
-    // colour combination. Get() cuts the wanted frame out of the sheet of the chosen look.
+    // All pictures of Pip's outfits. Each sheet holds the same frames (10 cells of 160 px in a row) in
+    // one colour combination. Get() cuts the wanted frame out of the sheet of the chosen look.
     [CreateAssetMenu(menuName = "Whisper on the Rails/Player/Pip Outfit Data", fileName = "PipOutfitData")]
     public sealed class PipOutfitData : ScriptableObject
     {
-        private const int Cell = 48;
-        private const int Columns = 7;
-        private const int Rows = 4;
-        private const float PixelsPerUnit = 32f;
+        private const int Cell = 160;
+        private const int Columns = 10;
+        private const float PixelsPerUnit = 96f;
 
         // Order of the frames in every sheet, left to right, top to bottom.
-        private static readonly string[] Frames =
+        // The names are pip_idle_1, pip_idle_2, ... The idle clips are 4 breathing frames and a blink.
+        private static readonly (string clip, int count)[] Clips =
         {
-            "pip_idle_1", "pip_idle_2", "pip_walk_1", "pip_walk_2", "pip_walk_3", "pip_walk_4", "pip_run_1",
-            "pip_run_2", "pip_run_3", "pip_run_4", "pip_sneak_1", "pip_sneak_2", "pip_dash_1", "pip_dash_2",
-            "pip_hit_1", "pip_hit_2", "pip_whisper_1", "pip_whisper_2", "pip_hop_1", "pip_hop_2", "pip_hop_3",
-            "pip_down_1", "pip_down_2", "pip_down_3", "pip_up_1", "pip_up_2", "pip_up_3"
+            ("idle", 5), ("downidle", 5), ("upidle", 5), ("walk", 12), ("down", 12), ("up", 12),
+            ("run", 8), ("sneak", 8), ("dash", 2), ("hit", 2), ("whisper", 2), ("hop", 6)
         };
+        private static readonly string[] Frames = NameFrames();
 
         [Header("Order in each list: blue, pink, red cap; each with brown, then green bag")]
         [SerializeField] private Texture2D[] plainSheets;
@@ -59,11 +58,20 @@ namespace WhisperOnTheRails.Player
             for (int i = 0; i < sprites.Length; i++)
             {
                 // Texture coordinates start at the bottom, the frame order starts at the top.
-                var rect = new Rect(i % Columns * Cell, (Rows - 1 - i / Columns) * Cell, Cell, Cell);
+                var rect = new Rect(i % Columns * Cell, sheet.height - (i / Columns + 1) * Cell, Cell, Cell);
                 sprites[i] = Sprite.Create(sheet, rect, new Vector2(0.5f, 0.5f), PixelsPerUnit, 1, SpriteMeshType.FullRect);
                 sprites[i].name = Frames[i]; // same name, so the next frame of the Animator is found again
             }
             return sprites;
+        }
+
+        private static string[] NameFrames()
+        {
+            var names = new List<string>();
+            foreach ((string clip, int count) in Clips)
+                for (int i = 1; i <= count; i++)
+                    names.Add("pip_" + clip + "_" + i);
+            return names.ToArray();
         }
     }
 }

@@ -47,6 +47,7 @@ namespace WhisperOnTheRails.AI
         public bool CanCatch => Train != null && !Train.IsAirborne &&
             Vector2.Distance(transform.position, Train.Position) <= catchDistance;
         public float LookAngle => lookAngle;
+        public override Vector2 LookDirection => Quaternion.Euler(0f, 0f, lookAngle) * Vector2.right; // along his light
 
         protected override void Awake()
         {

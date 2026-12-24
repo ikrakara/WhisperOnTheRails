@@ -8,6 +8,8 @@ namespace WhisperOnTheRails.Data
     {
         [Header("Identity")]
         public string displayName = "NPC";
+        [Tooltip("Picture sheets of the characters that use this data; the first one is the default.")]
+        public NpcLook[] looks;
 
         [Header("Movement")]
         [Min(0f)] public float moveSpeed = 2f;
@@ -63,5 +65,16 @@ namespace WhisperOnTheRails.Data
         [Min(0f)] public float owlAlarmRadius = 10f;
         [Tooltip("How long the owl stays in alarm before it can calm down.")]
         [Min(0f)] public float owlAlarmTime = 2f;
+
+        // Mino and Mother Owl share their numbers but not their looks: the sprite in the scene tells who it is.
+        public NpcLook FindLook(Sprite inScene)
+        {
+            if (looks == null || looks.Length == 0)
+                return null;
+            foreach (NpcLook look in looks)
+                if (look != null && look.Portrait == inScene)
+                    return look;
+            return looks[0];
+        }
     }
 }

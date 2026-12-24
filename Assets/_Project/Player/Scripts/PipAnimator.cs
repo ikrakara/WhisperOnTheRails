@@ -10,6 +10,12 @@ namespace WhisperOnTheRails.Player
     public sealed class PipAnimator : MonoBehaviour
     {
         private static readonly int StateParam = Animator.StringToHash("State");
+        private const int StepFrames = 12; // in the walk; the run and the sneak have 8
+        private const int FastFrames = 8;
+        private const int HopFrames = 6;
+        private const float BreathTime = 2.2f; // seconds for one breath
+        private const float BlinkEvery = 3.4f;
+        private const float BlinkTime = 0.14f;
         private const int HopState = 7; // the Animator's hop, next to the PipState numbers
 
         [SerializeField] private Animator animator;
@@ -18,7 +24,9 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private float squashRecovery = 6f;
         [SerializeField, Tooltip("Degrees Pip leans while he slides on ice")] private float slideLean = 12f;
         [SerializeField, Tooltip("Seconds for a turn from one view to another")] private float turnTime = 0.16f;
-        [SerializeField, Tooltip("Steps per second when he walks up or down")] private float verticalStepRate = 7f;
+        [SerializeField, Tooltip("Walk frames per unit he moves, so his paws fit his speed")] private float walkFramesPerUnit = 8f;
+        [SerializeField, Tooltip("The same for the run")] private float runFramesPerUnit = 4.5f;
+        [SerializeField, Tooltip("The same for the sneak")] private float sneakFramesPerUnit = 7f;
 
         private enum View { Side, Down, Up }
 
@@ -33,15 +41,58 @@ namespace WhisperOnTheRails.Player
         private View view = View.Side;
         private float side = 1f;  // 1 = looks right, -1 = looks left
         private float width = 1f; // gets narrow and wide again while he turns
-        private float stepClock;
+        private float stepClock;  // walk or run frame, grows with the way he goes
+        private bool moving;
 
         // How wide the sprite is drawn right now, with the side as its sign; the letters on his back follow it.
         public float Turn => (view == View.Side ? side : 1f) * Mathf.Max(0.2f, width);
         public bool FacesCamera => view == View.Down;
         public bool FacesAway => view == View.Up;
 
-        // The picture for walking up or down, or null when he is seen from the side.
-        public string VerticalFrame { get; private set; }
+        // The Animator chose the clip (pip_walk_2 is the walk); this picks the frame that fits how far he went.
+        // Walking towards or away from the camera has clips of its own.
+        public string PickFrame(string animatorFrame)
+        {
+            string[] parts = animatorFrame.Split('_');
+            string clip = parts.Length > 1 ? parts[1] : "";
+            if (view != View.Side)
+                return "pip_" + (view == View.Down ? "down" : "up") + (moving ? "_" + Step(StepFrames) : "idle_" + Breath());
+            switch (clip)
+            {
+                case "idle": return "pip_idle_" + Breath();
+                case "walk": return "pip_walk_" + Step(StepFrames);
+                case "run": return "pip_run_" + Step(FastFrames);
+                case "sneak": return "pip_sneak_" + Step(FastFrames);
+                case "hop":
+                    float progress = motor.IsAirborne ? motor.HopProgress : 1f;
+                    return "pip_hop_" + (Mathf.Min((int)(progress * HopFrames), HopFrames - 1) + 1);
+                default: return animatorFrame; // hit, whisper and dash
+            }
+        }
+
+        private int Step(int count) => (int)stepClock % count + 1;
+
+        // 1 to 4 = breathing in, 5 = blink.
+        private static int Breath()
+        {
+            if (Mathf.Repeat(Time.time, BlinkEvery) < BlinkTime)
+                return 5;
+            return Mathf.RoundToInt(1.5f - 1.5f * Mathf.Cos(Time.time / BreathTime * 2f * Mathf.PI)) + 1;
+        }
+
+        // The paws move with the distance he really goes; on ice they stop.
+        private void CountSteps()
+        {
+            bool sliding = terrain != null && terrain.IsSliding;
+            float speed = motor.Velocity.magnitude;
+            moving = speed > 0.3f && !sliding;
+            if (!moving)
+                return;
+            float perUnit = view != View.Side ? walkFramesPerUnit * Mathf.Lerp(1f, 0.75f, (speed - 3.2f) / 2.6f)
+                : motor.State == PipState.Run ? runFramesPerUnit
+                : motor.State == PipState.Sneak ? sneakFramesPerUnit : walkFramesPerUnit;
+            stepClock = Mathf.Repeat(stepClock + speed * perUnit * Time.deltaTime, StepFrames * FastFrames);
+        }
 
         private void Awake()
         {
@@ -100,15 +151,6 @@ namespace WhisperOnTheRails.Player
                 view = wanted;
                 side = wantedSide;
             }
-
-            VerticalFrame = null;
-            if (view == View.Side)
-                return;
-            bool walking = motor.Velocity.sqrMagnitude > 0.1f && (terrain == null || !terrain.IsSliding);
-            float rate = verticalStepRate * Mathf.Clamp(motor.Velocity.magnitude / 3.2f, 0.6f, 1.7f);
-            stepClock = walking ? stepClock + rate * Time.deltaTime : 0f;
-            int step = walking ? 2 + Mathf.FloorToInt(stepClock) % 2 : 1;
-            VerticalFrame = (view == View.Down ? "pip_down_" : "pip_up_") + step;
         }
 
         private void LateUpdate()
@@ -116,6 +158,7 @@ namespace WhisperOnTheRails.Player
             if (body == null)
                 return;
             TurnToFacing();
+            CountSteps();
             body.flipX = view == View.Side && side < 0f;
 
             bool sliding = terrain != null && terrain.IsSliding;

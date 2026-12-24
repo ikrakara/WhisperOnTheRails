@@ -25,6 +25,10 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private Sprite[] alarmFrames;
         [SerializeField, Min(0.1f)] private float framesPerSecond = 3f;
 
+        private static readonly Vector2[] LookAround = { Vector2.down, Vector2.left, Vector2.down, Vector2.right };
+        private const float LookTime = 0.9f;
+        private const float FlapFps = 14f;
+
         private readonly NPCStateMachine stateMachine = new NPCStateMachine();
         private static readonly List<Vector3> NoPath = new List<Vector3>();
 
@@ -32,6 +36,8 @@ namespace WhisperOnTheRails.AI
         private OwlAwakeState awakeState;
         private OwlAlarmState alarmState;
         private Sprite[] frames;
+        private NpcLook look;
+        private SpriteFacing facing;
         private bool woken;
 
         public NPCData Data => data;
@@ -53,6 +59,8 @@ namespace WhisperOnTheRails.AI
                 perception = GetComponent<NPCPerception>();
             if (body == null)
                 body = GetComponentInChildren<SpriteRenderer>();
+            facing = GetComponent<SpriteFacing>();
+            look = data != null && body != null ? data.FindLook(body.sprite) : null;
 
             sleepState = new OwlSleepState(this);
             awakeState = new OwlAwakeState(this);
@@ -129,11 +137,40 @@ namespace WhisperOnTheRails.AI
 
         private void Animate()
         {
+            if (body != null && look != null)
+            {
+                AnimateLook();
+                return;
+            }
             if (body == null || frames == null || frames.Length == 0)
                 return;
             int index = Mathf.FloorToInt(Time.time * framesPerSecond) % frames.Length;
             if (frames[index] != null)
                 body.sprite = frames[index];
+        }
+
+        // Asleep it faces us, awake it turns its head around, in alarm it stares at the player and flaps.
+        private void AnimateLook()
+        {
+            bool asleep = stateMachine.CurrentState == sleepState;
+            bool alarm = stateMachine.CurrentState == alarmState;
+            Vector2 where = Vector2.down;
+            if (alarm && perception.Train != null)
+                where = (Vector2)perception.Train.Position - (Vector2)transform.position;
+            else if (!asleep)
+                where = LookAround[Mathf.FloorToInt(Time.time / LookTime) % LookAround.Length];
+
+            NpcView view = NpcView.Front;
+            if (facing != null)
+            {
+                facing.Face(where);
+                view = facing.View;
+            }
+
+            if (asleep)
+                body.sprite = look.Sleep(Time.time);
+            else
+                body.sprite = alarm ? look.Special(view, Time.time * FlapFps) : look.Idle(view, Time.time);
         }
     }
 }

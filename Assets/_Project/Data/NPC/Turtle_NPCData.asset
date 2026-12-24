@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Turtle_NPCData
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Data.NPCData
   displayName: Turtle
+  looks:
+  - {fileID: 11400000, guid: fcf5cf62dcbd491f8b871d7c81fd88b7, type: 2}
   moveSpeed: 1
   arriveDistance: 0.3
   stuckTime: 1.5

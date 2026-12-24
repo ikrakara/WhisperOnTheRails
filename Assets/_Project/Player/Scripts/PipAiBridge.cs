@@ -35,7 +35,8 @@ namespace WhisperOnTheRails.Player
         private void Update()
         {
             state.SetSpeed(noise.SteadyRadius);
-            state.SetAirborne(motor.IsAirborne); // the AI cannot bite Pip in the air
+            // The AI cannot bite or catch Pip in the air, under water or while the guard carries him back.
+            state.SetAirborne(motor.IsAirborne || motor.Locked);
 
             state.SetHidden(hiding.IsHidden);
             int layer = hiding.IsHidden ? hiddenLayerIndex : visibleLayerIndex;
