@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.AI
 {
-    // Pursues the train using periodic target-cell updates and transitions to Attack or Patrol.
+    // Runs after the player with a new path every few moments, until she can attack.
+    // If he hides in a bush or stays out of sight for too long, she searches the place where she lost him.
     public sealed class EnemyChaseState : IState
     {
         private readonly EnemyNPC npc;
@@ -16,6 +17,7 @@ namespace WhisperOnTheRails.AI
         public void Enter()
         {
             npc.LastSeenTime = Time.time;
+            npc.RememberPlayerPlace();
             npc.ForgetNoise();
             npc.NextChaseRefresh = 0f;
             hasTarget = false;
@@ -38,11 +40,12 @@ namespace WhisperOnTheRails.AI
             if (npc.CanSeeTrainNow)
                 npc.LastSeenTime = Time.time;
 
-            if (npc.HasLostSight)
+            if (npc.PlayerIsHidden || npc.HasLostSight)
             {
-                npc.ChangeToPatrol();
+                npc.SearchLastKnownPlace();
                 return;
             }
+            npc.RememberPlayerPlace();
 
             if (npc.CanAttack && npc.AttackReady)
             {

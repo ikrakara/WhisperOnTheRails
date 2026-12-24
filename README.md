@@ -7,7 +7,8 @@ forest and get back on the night train before it leaves. **Every step lights up 
 makes noise**, and the animals hear it.
 
 - **Win:** deliver three letters in each level and board the train. Finish both levels.
-- **Lose:** the three-minute clock runs out, or Pip loses all three hearts.
+- **Lose:** the three-minute clock runs out, or Pip loses all three hearts. A fox bite, a fall into the water and a
+  hidden pit cost one heart each.
 
 ## Controls
 | Action | Keyboard | Gamepad |
@@ -17,28 +18,29 @@ makes noise**, and the animals hear it.
 | Sneak (quiet) | C | Left trigger |
 | Hop over water | Space | South button |
 | Throw an acorn (L1) or a snowball (L2) | Q | Right bumper |
-| Give the letter, interact | E | West button |
+| Give or take a letter, open, eat | E | West button |
 | Pause | Esc | Start |
 | AI debug overlay | F1 | - |
 
 ## Animals and their AI
 | Animal | What it does | States |
 |---|---|---|
-| **Hazel, the fox** | Hears noise, chases Pip, bites and steals a letter. Get it back from her burrow. | Patrol, Investigate, Chase, Attack, Flee |
+| **Hazel, the fox** | Hears noise, chases Pip, bites and steals a letter; get it back from her burrow. If she loses him, she searches the last place she saw him. | Patrol, Investigate, Chase, Attack, Flee |
 | **Badger guard** | Sees Pip in his lantern light and takes him back to the train. Remembers where he saw him last and follows penguin footprints. | Patrol, Suspect, Chase, Search, Track |
 | **Owl** | Sleeps until it hears noise. If it sees Pip, it calls Hazel. | Sleep, Awake, Alarm |
 | **Penguin** (L2) | Follows Pip and leaves footprints that lead the badger to him. A snowball distracts it. | Idle, Follow, Play |
 | **Mino, Turtle, Mother Owl** | Wait for their letters, but noise scares them. | Idle, Alert, Hide, Approach |
 | **Giraffe** (L1) | Drops an acorn on Pip if he walks under it. Sneaking is safe. | - |
 
-Bushes hide Pip. A thrown acorn or snowball draws Hazel and the badger to the place where it lands.
+Pip is invisible to all animals while he hides in a bush. A thrown acorn or snowball draws Hazel and the badger to the place where it lands.
 
 ## Levels
 - **L1 Lantern Woods:** Lantern Village (safe start), Willow Stream (lily pads that sink, a badger) and
-  Whisper Grove (dark, with Hazel and an owl).
+  Whisper Grove (dark, with Hazel and an owl). Hidden chests hold a potion or nothing, strawberries give a heart back,
+  and some leaf piles hide a pit.
 - **L2 Midnight Snow:** ice is slippery, snow is louder, and there are two foxes, two badgers, two owls and two
   penguins. Only three of the six houses expect a letter, and they change every time. The train also needs its
-  signal lamp from the island in the frozen lake.
+  signal lamp from the island in the frozen lake. Presents can hold a strawberry or a potion.
 
 ## Rubric
 | Criterion | What we built | Where (`Assets/_Project`) |
@@ -47,7 +49,7 @@ Bushes hide Pip. A thrown acorn or snowball draws Hazel and the badger to the pl
 | Player control (15) | Input System, acceleration, coyote time, hop buffer, screen shake, squash and stretch. | `Player/Scripts/PipMotor.cs`, `PipWater.cs` |
 | Core loop (10) | Main menu, pause, restart, win and lose, next level, all through one `GameStateManager`. | `Core`, `UI` |
 | Level design (10) | Two levels with a Tilemap ground. Paths, lanterns, signs and a minimap guide the player. | `Scenes/L1.unity`, `L2.unity` |
-| Physics and interaction (8) | Rigidbody2D, colliders, triggers and layers. Bushes, water, sinking ice, throwables, mailboxes, burrows, signal lamp. | `Player`, `Delivery`, `Interactables` |
+| Physics and interaction (8) | Rigidbody2D, colliders, triggers and layers. Bushes, water, sinking ice, throwables, mailboxes, burrows, chests, presents, pits, signal lamp. | `Player`, `Delivery`, `Interactables` |
 | UI and HUD (8) | Hearts, letters, clock, noise meter and minimap, updated through events. Menus work with keyboard and gamepad. | `UI`, `Player/Scripts` |
 | Visuals and animation (7) | Animator for Pip, frame animation in four directions for the NPCs, particles, 2D lights that go from dusk to night, post-processing. | `Art`, `Player/Scripts` |
 | Audio (5) | Music for the menu and both levels, sound effects, volume sliders. | `Audio` |
