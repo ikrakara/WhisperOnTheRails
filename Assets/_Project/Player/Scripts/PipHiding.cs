@@ -13,7 +13,8 @@ namespace WhisperOnTheRails.Player
         private PipMotor motor;
         private int bushCount;
 
-        public bool IsHidden => bushCount > 0 && motor.State != PipState.Run;
+        public bool InBush => bushCount > 0;
+        public bool IsHidden => InBush && motor.State != PipState.Run;
 
         private void Awake() => motor = GetComponent<PipMotor>();
 

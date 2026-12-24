@@ -4,7 +4,7 @@ namespace WhisperOnTheRails.Player
 {
     // Tracks the ice and snow areas Pip stands in. PipMotor reads Grip (how fast he can speed up and
     // turn), BrakeGrip (how fast he can slow down: very low on ice, so he slides far) and SpeedMultiplier
-    // (deep snow slows him, ice shoots him forward). PipAnimator reads IsSliding to glide instead of walking. The brook is narrow, so the slide goes on for
+    // (deep snow and bushes slow him, ice shoots him forward). PipAnimator reads IsSliding to glide instead of walking. The brook is narrow, so the slide goes on for
     // a moment after Pip leaves the ice or hops on it.
     [RequireComponent(typeof(PipMotor))]
     public sealed class PipTerrain : MonoBehaviour
@@ -16,11 +16,14 @@ namespace WhisperOnTheRails.Player
         [SerializeField, Tooltip("Pip never slides faster than this")] private float iceTopSpeed = 7f;
         [SerializeField, Range(0f, 2f), Tooltip("Seconds the slide goes on after leaving the ice")] private float slideCarry = 1f;
 
+        [SerializeField, Range(0.3f, 1f), Tooltip("Twigs slow him down a little in a bush")] private float bushSpeed = 0.8f;
+
         private const float steerGrip = 0.4f;
         private const float gentleBrakeGrip = 0.3f;
 
         private PipMotor motor;
         private PipWater water;
+        private PipHiding hiding;
         private int iceCount;
         private int gentleCount;
         private float leftIceAt = float.NegativeInfinity;
@@ -57,6 +60,8 @@ namespace WhisperOnTheRails.Player
             get
             {
                 float m = OnIce ? iceSpeed : 1f;
+                if (hiding != null && hiding.InBush)
+                    m = Mathf.Min(m, bushSpeed);
                 foreach (SlowZone z in slow)
                     if (z != null)
                         m = Mathf.Min(m, z.SpeedMultiplier);
@@ -68,6 +73,7 @@ namespace WhisperOnTheRails.Player
         {
             motor = GetComponent<PipMotor>();
             water = GetComponent<PipWater>();
+            hiding = GetComponent<PipHiding>();
         }
 
         private void OnTriggerEnter2D(Collider2D other)

@@ -471,7 +471,7 @@ MonoBehaviour:
   snowballRange: 7
   playTime: 5
   boredTime: 9
-  strollRange: 1.6
+  strollRange: 3
 --- !u!82 &1332515383392515459
 AudioSource:
   m_ObjectHideFlags: 0

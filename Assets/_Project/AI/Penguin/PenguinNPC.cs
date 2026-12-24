@@ -1,12 +1,15 @@
+using System.Collections.Generic;
 using UnityEngine;
 using WhisperOnTheRails.Core;
 using WhisperOnTheRails.Data;
 
 namespace WhisperOnTheRails.AI
 {
-    // A lost little penguin in the snow (L2). It means no harm, but when Pip walks past it waddles after him
-    // and leaves footprints, and the badger can read them (see Footprints and GuardTrackState).
+    // A lost little penguin in the snow. It means no harm, but when Pip walks past it waddles after him and leaves
+    // footprints, and the badger can read them (see Footprints and GuardTrackState).
     // A sneaking Pip is not noticed, and a snowball is more fun than Pip.
+    // Two of them live in L2, each around its own place. Only one follows Pip at a time and only the nearer one
+    // runs to a snowball, so they never get in each other's way.
     public sealed class PenguinNPC : NPCBase
     {
         [Header("Penguin")]
@@ -17,11 +20,14 @@ namespace WhisperOnTheRails.AI
         [SerializeField, Tooltip("How far it hears a snowball land")] private float snowballRange = 7f;
         [SerializeField, Tooltip("Seconds it plays with a snowball")] private float playTime = 5f;
         [SerializeField, Tooltip("Afterwards it leaves Pip alone for a while")] private float boredTime = 9f;
-        [SerializeField, Tooltip("How far it walks around its place")] private float strollRange = 1.6f;
+        [SerializeField, Tooltip("How far it walks around its place")] private float strollRange = 3f;
+
+        private static readonly List<PenguinNPC> All = new List<PenguinNPC>();
 
         private PenguinIdleState idleState;
         private PenguinFollowState followState;
         private PenguinPlayState playState;
+        private Footprints feet;
         private Vector2 home;
         private float boredUntil;
 
@@ -39,8 +45,11 @@ namespace WhisperOnTheRails.AI
         public Vector2 PlayerPosition => Train != null ? Train.Position : (Vector2)transform.position;
 
         // It hears his steps like the others do: sneaking is too quiet for it.
-        public bool NoticesPlayer => Time.time >= boredUntil && Train != null && !Train.IsHidden
+        public bool NoticesPlayer => Time.time >= boredUntil && !AnotherFollows && Train != null && !Train.IsHidden
             && PlayerDistance <= noticeRange && Train.CurrentSpeed > data.calmSneakSpeed;
+
+        private bool Follows => stateMachine.CurrentState == followState;
+        private bool AnotherFollows => All.Exists(other => other != this && other.Follows);
 
         protected override void Awake()
         {
@@ -53,6 +62,7 @@ namespace WhisperOnTheRails.AI
                     }
             base.Awake();
             home = transform.position;
+            feet = GetComponent<Footprints>();
             idleState = new PenguinIdleState(this);
             followState = new PenguinFollowState(this);
             playState = new PenguinPlayState(this);
@@ -61,12 +71,14 @@ namespace WhisperOnTheRails.AI
         protected override void OnEnable()
         {
             base.OnEnable();
+            All.Add(this);
             if (perception != null)
                 perception.NoiseHeard += HandleNoise;
         }
 
         protected override void OnDisable()
         {
+            All.Remove(this);
             if (perception != null)
                 perception.NoiseHeard -= HandleNoise;
             base.OnDisable();
@@ -87,6 +99,9 @@ namespace WhisperOnTheRails.AI
             if (noise.Kind != NoiseKind.AcornLand ||
                 Vector2.Distance(noise.Position, transform.position) > snowballRange)
                 return;
+            float distance = Vector2.Distance(noise.Position, transform.position);
+            if (All.Exists(other => other != this && Vector2.Distance(noise.Position, other.transform.position) < distance))
+                return; // the other one is nearer
             HasSnowball = true;
             SnowballPosition = noise.Position;
         }
@@ -107,12 +122,18 @@ namespace WhisperOnTheRails.AI
             return false;
         }
 
-        // A few steps around the place where it was last left alone.
+        // A few steps around its own place. If it followed Pip far away, this brings it home again.
         public bool Stroll() => WaddleTo(home + Random.insideUnitCircle * strollRange);
-        public void StayHere() => home = transform.position;
 
-        public void ToIdle() => ChangeState(idleState);
-        public void ToFollow() => ChangeState(followState);
-        public void ToPlay() => ChangeState(playState);
+        public void ToIdle() => Change(idleState);
+        public void ToFollow() => Change(followState);
+        public void ToPlay() => Change(playState);
+
+        private void Change(IState next)
+        {
+            ChangeState(next);
+            if (feet != null)
+                feet.LeadsToPip = Follows; // the badger does not care about its other walks
+        }
     }
 }
