@@ -16,13 +16,17 @@ MonoBehaviour:
   portrait: {fileID: 21300000, guid: 1c17fd1ff78c2b14a8d9c03f1f496613, type: 3}
   frameName: mino
   special: hide
-  walkFrames: 12
-  specialFrames: 4
+  idleFrames: 8
+  walkFrames: 16
+  specialFrames: 6
+  introFrames: 0
   biteFrames: 0
   runFrames: 0
   columns: 16
   cell: 192
   pixelsPerUnit: 120
   pivot: {x: 0.5, y: 0.453125}
-  walkFps: 12
-  runFps: 6
+  walkFps: 16
+  runFps: 8
+  specialFps: 5
+  bounce: 1.15

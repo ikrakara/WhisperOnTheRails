@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af75c7c714dd8b3489890ef8ce964e27, type: 3}
+  m_Name: Penguin_NPCData
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Data.NPCData
+  displayName: Penguin
+  looks:
+  - {fileID: 11400000, guid: a4f5dadbf99f42e2833633cd8353730e, type: 2}
+  moveSpeed: 2.6
+  arriveDistance: 0.3
+  stuckTime: 1.5
+  repathInterval: 0.5
+  sightRange: 4
+  hideSpeedThreshold: 3
+  alertForgetTime: 2
+  quietTimeBeforeApproach: 2
+  hideSilenceTime: 3
+  approachGiveUpTime: 4
+  loseSightTime: 3
+  attackRange: 1.2
+  attackWindup: 0.35
+  damage: 10
+  attackCooldown: 2
+  fleeHideTime: 3
+  chaseSearchRings: 3

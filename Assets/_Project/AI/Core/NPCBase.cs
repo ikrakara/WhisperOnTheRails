@@ -59,6 +59,16 @@ namespace WhisperOnTheRails.AI
                 debugRegistry.Remove(this);
         }
 
+        // An NPC from a prefab does not know the scene yet: it asks another animal for the grid and the player.
+        protected void BorrowSceneFrom(NPCBase other)
+        {
+            grid = other.grid;
+            debugRegistry = other.debugRegistry;
+            if (perception == null)
+                perception = GetComponent<NPCPerception>();
+            perception.UseAnchorOf(other.perception);
+        }
+
         protected bool ValidateBaseReferences()
         {
             if (data == null || grid == null || !grid.IsBuilt || mover == null ||
@@ -173,6 +183,12 @@ namespace WhisperOnTheRails.AI
 
         // True while the bite itself is shown (read by SpriteFrameAnimator).
         public virtual bool IsBitingNow => false;
+
+        // True while it plays and flaps its wings (see PenguinNPC).
+        public virtual bool IsPlayingNow => false;
+
+        // True when it got its invitation (see ShyNPC).
+        public virtual bool HasLetter => false;
 
         protected void SetHidden(bool hidden)
         {

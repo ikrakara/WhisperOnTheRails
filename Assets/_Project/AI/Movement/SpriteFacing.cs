@@ -27,6 +27,7 @@ namespace WhisperOnTheRails.AI
         private float width = 1f;
 
         public NpcView View { get; private set; }
+        public float Width => width * open; // narrow while it turns
 
         private void Reset()
         {

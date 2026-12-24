@@ -37,6 +37,7 @@ namespace WhisperOnTheRails.AI
         private float acornFocusUntil;
         private bool biting;
         private float calmUntil;
+        private int lettersAtHome; // when she brought the last one
 
         public NPCData Data => data;
         public int WaypointIndex => waypointIndex;
@@ -51,9 +52,13 @@ namespace WhisperOnTheRails.AI
             Vector2.Distance(transform.position, Train.Position) <= data.attackRange;
         // An acorn has her attention: she ignores the player's noises and sees only what is very close.
         public bool IsLured => Time.time < acornFocusUntil;
-        public bool CanSeeTrainNow => !IsCalm && IsTrainVisible() && (!IsLured || PlayerIsVeryClose);
-        // Right after a theft she is content: she does not hunt the player for a moment, then she may steal again.
+        public bool CanSeeTrainNow => IsTrainVisible() &&
+            (IsCalm ? PlayerWalksUpToHer : !IsLured || PlayerIsVeryClose);
+        // Right after a theft she is content and does not hunt the player for a moment: a chance to sneak to the
+        // burrow. It is over when he walks right up to her, or soon after he took the letters back.
         public bool IsCalm => Time.time < calmUntil;
+        private bool PlayerWalksUpToHer => Train != null && Train.CurrentSpeed > data.calmSneakSpeed &&
+            Vector2.Distance(transform.position, Train.Position) <= data.calmSightRange;
         private bool PlayerIsVeryClose => Train != null &&
             Vector2.Distance(transform.position, Train.Position) <= data.luredSightRange;
 
@@ -151,6 +156,16 @@ namespace WhisperOnTheRails.AI
             ChangeState(hornRequested ? fleeState : patrolState);
         }
 
+        protected override void Update()
+        {
+            if (IsCalm && burrow != null && burrow.StoredLetters < lettersAtHome)
+            {
+                lettersAtHome = burrow.StoredLetters;
+                calmUntil = Mathf.Min(calmUntil, Time.time + data.emptyBurrowTime); // hey, where are my letters?
+            }
+            base.Update();
+        }
+
         private void HandleHorn()
         {
             hornRequested = true;
@@ -215,7 +230,12 @@ namespace WhisperOnTheRails.AI
         public void ConsumeHornRequest() => hornRequested = false;
         public void ClearHornTarget() => fleeToHornPoint = false;
         public void ChangeToPatrol() => ChangeState(patrolState);
-        public void ChangeToChase() => ChangeState(chaseState);
+        public void ChangeToChase()
+        {
+            calmUntil = 0f;
+            ChangeState(chaseState);
+        }
+
         public void ChangeToAttack() => ChangeState(attackState);
 
         public void ChangeToFlee(bool hornTarget)
@@ -325,7 +345,10 @@ namespace WhisperOnTheRails.AI
         public void DropLetterAtBurrow()
         {
             if (carryingLetter)
+            {
                 calmUntil = Time.time + data.theftCalmTime;
+                lettersAtHome = burrow != null ? burrow.StoredLetters : 0;
+            }
             carryingLetter = false;
             ShowLetter(false);
         }

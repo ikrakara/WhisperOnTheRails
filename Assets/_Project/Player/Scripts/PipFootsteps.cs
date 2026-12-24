@@ -53,6 +53,9 @@ namespace WhisperOnTheRails.Player
                 audioSource.PlayOneShot(breathClip, breathVolume);
         }
 
+        // One step of a small scene (getting on or off the train). The animals do not hear it.
+        public void PlayStep() => OnStepped(PipState.Walk, null);
+
         private void OnWhispered()
         {
             if (audioSource == null || whisperClips == null || whisperClips.Length == 0 || Time.time < nextWhisperSoundAt)

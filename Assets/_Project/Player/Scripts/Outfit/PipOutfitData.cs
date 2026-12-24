@@ -17,8 +17,8 @@ namespace WhisperOnTheRails.Player
         // The names are pip_idle_1, pip_idle_2, ... The idle clips are 4 breathing frames and a blink.
         private static readonly (string clip, int count)[] Clips =
         {
-            ("idle", 5), ("downidle", 5), ("upidle", 5), ("walk", 12), ("down", 12), ("up", 12),
-            ("run", 8), ("sneak", 8), ("dash", 2), ("hit", 2), ("whisper", 2), ("hop", 6)
+            ("idle", 5), ("downidle", 5), ("upidle", 5), ("walk", 16), ("down", 16), ("up", 16),
+            ("run", 10), ("sneak", 12), ("dash", 2), ("hit", 2), ("whisper", 2), ("hop", 6)
         };
         private static readonly string[] Frames = NameFrames();
 

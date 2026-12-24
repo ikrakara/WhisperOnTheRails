@@ -3,27 +3,38 @@ using WhisperOnTheRails.Core;
 
 namespace WhisperOnTheRails.Player
 {
-    // A cheeky giraffe next to the road: when Pip comes close, it drops something on his head.
-    // A red ring on the ground shows where it will land, so the player can run or hop out of it.
-    // A hit makes Pip stumble and the thump is loud: Hazel and the badger come to look.
+    // Only in the autumn wood: a giraffe that wants to eat its leaves in peace. Like everybody in these woods it listens:
+    // when Pip walks or runs near it, it turns to him, lowers its head and spits something at him.
+    // A sneaking Pip is too quiet for it. A red ring shows where the thing lands, so he can run or hop away.
+    // Grazing -> Aiming -> Falling -> Resting -> Grazing. A hit makes Pip stumble, and the thump is loud:
+    // Hazel and the badger come to look.
     public sealed class GiraffeTrap : MonoBehaviour
     {
-        private enum Step { Waiting, Aiming, Falling, Resting }
+        private enum Step { Grazing, Aiming, Falling, Resting }
+
+        private const string SheetName = "giraffe_sheet";
+        private const string SnowEnding = "_snow";
+        private const string BonkName = "giraffe_bonk";
+        private const string PenguinName = "Penguin";
+        private const float ChestHeight = 1.2f;
+        private const float GiveUp = 1.4f;       // Pip is this much farther away than it can see: it forgets him
+        private const float StrollSpeed = 0.45f;
+        private const float StrollWidth = 0.9f;  // never farther from its place than this
+        private const float BodyWidth = 0.75f;
 
         [SerializeField] private PipMotor pip;
         [SerializeField] private NoiseEventChannel onNoise;
-        [SerializeField, Tooltip("How far it looks around its mouth")] private float sight = 3f;
-        [SerializeField, Tooltip("How long the head goes down before it drops something")] private float aimTime = 0.45f;
-        [SerializeField, Tooltip("Time to get out of the ring")] private float fallTime = 0.75f;
-        [SerializeField] private float restTime = 4f;
+        [SerializeField, Tooltip("It cares only about noises this near, however loud they are")] private float sight = 3f;
+        [SerializeField, Tooltip("How long the head goes down before it spits")] private float aimTime = 0.45f;
+        [SerializeField, Tooltip("Time to get out of the ring")] private float flyTime = 0.95f;
+        [SerializeField, Tooltip("Pip has this long to walk on before it can hear him again")] private float restTime = 4f;
         [SerializeField] private float hitRadius = 0.7f;
         [SerializeField] private float noiseRadius = 8f;
         [SerializeField, Tooltip("The ring lands a little ahead of a running Pip")] private float lead = 0.35f;
 
         [Header("Pictures")]
         [SerializeField] private SpriteRenderer body;
-        [SerializeField] private Sprite headUp;
-        [SerializeField] private Sprite headDown;
+        [SerializeField, Tooltip("For the editor; its name also tells if this is the snow level")] private Sprite headUp;
         [SerializeField] private Transform mouth;
         [SerializeField] private SpriteRenderer drop;
         [SerializeField] private SpriteRenderer ring;
@@ -31,59 +42,185 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip landClip;
 
-        private Step step = Step.Waiting;
+        private GiraffeLook look;
+        private AudioClip bonk; // on Pip's head
+        private Step step = Step.Grazing;
         private float timer;
         private Vector2 target;
+        private Vector2 mouthHome; // where the lowered mouth is when it looks to the left
+        private float homeX;
+        private float strollTo;
+        private float strollAt;    // the next time it walks a few steps
+        private bool heardPip;
+        private bool hit;
+
+        private bool LooksRight => body.flipX;
+
+        private void Awake()
+        {
+            if (headUp != null && headUp.name.EndsWith(SnowEnding))
+            {
+                // No giraffes in the snow: a lost little penguin lives here.
+                GameObject penguin = Resources.Load<GameObject>(PenguinName);
+                if (penguin != null)
+                    Instantiate(penguin, transform.position, Quaternion.identity);
+                gameObject.SetActive(false);
+                return;
+            }
+            look = new GiraffeLook(Resources.Load<Texture2D>(SheetName));
+            bonk = Resources.Load<AudioClip>(BonkName);
+            mouthHome = mouth.localPosition;
+            homeX = strollTo = transform.position.x;
+            strollAt = Time.time + Random.Range(2f, 5f);
+        }
+
+        private void OnEnable()
+        {
+            if (onNoise != null)
+                onNoise.Raised += OnNoise;
+        }
+
+        private void OnDisable()
+        {
+            if (onNoise != null)
+                onNoise.Raised -= OnNoise;
+        }
 
         private void Start() => Hide();
+
+        // The same rule as for the other animals: it hears a noise when it stands inside the noise circle.
+        // Sneaking is always safe, also on the crunchy snow.
+        private void OnNoise(NoiseEvent noise)
+        {
+            if (step == Step.Grazing && !pip.Locked && pip.State != PipState.Sneak && noise.Source == pip.gameObject
+                && noise.IsHeardAt(Chest) && Vector2.Distance(noise.Position, Chest) <= sight)
+                heardPip = true;
+        }
+
+        private Vector2 Chest => (Vector2)transform.position + Vector2.up * ChestHeight;
 
         private void Update()
         {
             timer += Time.deltaTime;
             switch (step)
             {
-                case Step.Waiting:
-                    if (!pip.Locked && Vector2.Distance(pip.transform.position, mouth.position) <= sight)
-                        Begin(Step.Aiming, headDown);
-                    break;
-
-                case Step.Aiming:
-                    if (timer < aimTime)
-                        break;
-                    target = (Vector2)pip.transform.position + pip.Velocity * lead;
-                    ring.transform.position = target;
-                    ring.enabled = true;
-                    drop.enabled = true;
-                    Begin(Step.Falling, headDown);
-                    MoveDrop(0f);
-                    break;
-
-                case Step.Falling:
-                    float t = Mathf.Clamp01(timer / fallTime);
-                    MoveDrop(t);
-                    if (t >= 1f)
-                        Land();
-                    break;
-
-                case Step.Resting:
-                    if (timer >= restTime)
-                        Begin(Step.Waiting, headUp);
-                    break;
+                case Step.Grazing: Graze(); break;
+                case Step.Aiming: Aim(); break;
+                case Step.Falling: Fall(); break;
+                case Step.Resting: Rest(); break;
             }
         }
 
-        private void Begin(Step next, Sprite picture)
+        private void Graze()
+        {
+            if (heardPip)
+            {
+                Turn(pip.transform.position.x > transform.position.x);
+                Begin(Step.Aiming);
+                return;
+            }
+
+            float x = transform.position.x;
+            if (Mathf.Abs(strollTo - x) < 0.02f)
+            {
+                body.sprite = look.Get(GiraffeLook.Clip.Graze, timer);
+                if (Time.time >= strollAt)
+                    ChooseStroll();
+                return;
+            }
+
+            if (!IsFree(Mathf.Sign(strollTo - x)))
+            {
+                strollTo = x; // something stands in the way: eat here
+                timer = 0f;
+                return;
+            }
+            transform.position += Vector3.right * (Mathf.MoveTowards(x, strollTo, StrollSpeed * Time.deltaTime) - x);
+            body.sprite = look.Get(GiraffeLook.Clip.Walk, timer);
+        }
+
+        private void ChooseStroll()
+        {
+            strollAt = Time.time + Random.Range(5f, 9f);
+            strollTo = homeX + Random.Range(-StrollWidth, StrollWidth);
+            Turn(strollTo > transform.position.x);
+            timer = 0f;
+        }
+
+        private bool IsFree(float way)
+        {
+            Vector2 front = (Vector2)transform.position + new Vector2(way * BodyWidth, 0.35f);
+            foreach (Collider2D other in Physics2D.OverlapCircleAll(front, 0.3f))
+                if (!other.isTrigger && other.gameObject != gameObject)
+                    return false;
+            return true;
+        }
+
+        private void Aim()
+        {
+            Turn(pip.transform.position.x > transform.position.x);
+            float down = GiraffeLook.Length(GiraffeLook.Clip.HeadDown);
+            body.sprite = timer < down ? look.Get(GiraffeLook.Clip.HeadDown, timer) : look.Get(GiraffeLook.Clip.Aim, timer);
+            if (timer < aimTime)
+                return;
+
+            if (pip.Locked || Vector2.Distance(pip.transform.position, Chest) > sight + GiveUp)
+            {
+                hit = false;
+                Begin(Step.Resting); // he is gone, back to the leaves
+                return;
+            }
+            target = (Vector2)pip.transform.position + pip.Velocity * lead;
+            ring.transform.position = target;
+            ring.enabled = true;
+            drop.enabled = true;
+            Begin(Step.Falling);
+            MoveDrop(0f);
+        }
+
+        private void Fall()
+        {
+            body.sprite = look.Get(GiraffeLook.Clip.Spit, timer);
+            float t = Mathf.Clamp01(timer / flyTime);
+            MoveDrop(t);
+            if (t >= 1f)
+                Land();
+        }
+
+        // After a hit it laughs first. Then the head goes up again and it eats on.
+        private void Rest()
+        {
+            float laugh = hit ? GiraffeLook.Length(GiraffeLook.Clip.Laugh) * 3f : 0f;
+            float up = timer - laugh;
+            if (up < 0f)
+                body.sprite = look.Get(GiraffeLook.Clip.Laugh, timer);
+            else if (up < GiraffeLook.Length(GiraffeLook.Clip.HeadDown))
+                body.sprite = look.Get(GiraffeLook.Clip.HeadDown, up, true);
+            else
+                body.sprite = look.Get(GiraffeLook.Clip.Graze, up);
+            if (timer >= restTime)
+                Begin(Step.Grazing);
+        }
+
+        private void Begin(Step next)
         {
             step = next;
             timer = 0f;
-            body.sprite = picture;
+            heardPip = false;
+            strollTo = transform.position.x;
+        }
+
+        private void Turn(bool right)
+        {
+            body.flipX = right;
+            mouth.localPosition = new Vector3(right ? -mouthHome.x : mouthHome.x, mouthHome.y, 0f);
         }
 
         private void MoveDrop(float t)
         {
             Vector2 way = Vector2.Lerp(mouth.position, target, t);
             way.y += Mathf.Sin(t * Mathf.PI) * 1.1f; // a small arc out of the mouth
-            drop.transform.SetPositionAndRotation(way, Quaternion.Euler(0f, 0f, 400f * t));
+            drop.transform.SetPositionAndRotation(way, Quaternion.Euler(0f, 0f, (LooksRight ? -400f : 400f) * t));
             ring.transform.localScale = Vector3.one * Mathf.Lerp(1.5f, 1f, t);
             ring.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.45f, 1f, t));
         }
@@ -92,15 +229,17 @@ namespace WhisperOnTheRails.Player
         {
             Hide();
             SnowPuff.Spawn(target, puff, 9, 2.4f);
-            if (audioSource != null && landClip != null)
-                audioSource.PlayOneShot(landClip);
             if (onNoise != null)
                 onNoise.Raise(new NoiseEvent(target, noiseRadius, NoiseKind.AcornLand, gameObject));
 
             Vector2 paws = pip.transform.position;
-            if (!pip.IsAirborne && !pip.Locked && Vector2.Distance(paws, target) <= hitRadius)
+            hit = !pip.IsAirborne && !pip.Locked && Vector2.Distance(paws, target) <= hitRadius;
+            AudioClip sound = hit && bonk != null ? bonk : landClip;
+            if (audioSource != null && sound != null)
+                audioSource.PlayOneShot(sound);
+            if (hit)
                 pip.Bump(-pip.Facing * 4f, target, pip.Data.hardHitSpeed);
-            Begin(Step.Resting, headUp);
+            Begin(Step.Resting);
         }
 
         private void Hide()
