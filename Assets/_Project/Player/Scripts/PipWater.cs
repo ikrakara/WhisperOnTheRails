@@ -13,8 +13,9 @@ namespace WhisperOnTheRails.Player
     [RequireComponent(typeof(PipMotor))]
     public sealed class PipWater : MonoBehaviour
     {
-        private const float StepEdge = 0.05f; // a paw may stick out this far over the edge of a stone
-        private const float LandingHelp = 0.3f; // a hop that just misses a stone or the shore still ends on it
+        private const float StepEdge = 0.15f; // a paw may stick out this far over the edge of a stone
+        private const float LandingHelp = 0.42f; // a hop that just misses a stone or the shore still ends on it
+        private const float HelpSpeed = 9f;
         private const float ShoreEdge = 0.4f; // he climbs out at least this far from the water
 
         private static readonly Vector2[] Sides = { Vector2.right, Vector2.left, Vector2.down, Vector2.up };
@@ -39,6 +40,7 @@ namespace WhisperOnTheRails.Player
         private float lastGroundedTime;
         private Vector3 firmGround;
         private bool inTheAir;
+        private Vector2 help; // the rest of the way onto the stone after a hop that was a bit short
 
         private Vector2 Feet => (Vector2)transform.position + Vector2.up * 0.1f;
         public bool IsFalling { get; private set; }
@@ -78,19 +80,22 @@ namespace WhisperOnTheRails.Player
             }
             Vector2 edge = step.ClosestPoint(Feet);
             Vector2 inside = Vector2.MoveTowards(edge, step.bounds.center, 0.1f);
-            transform.position += (Vector3)(inside - Feet);
+            help = inside - Feet;
         }
 
         // The same help for a hop that ends just before the shore.
         private void ReachShore()
         {
-            foreach (Vector2 side in Sides)
+            for (float way = 0.1f; way <= LandingHelp; way += 0.1f)
             {
-                Vector2 point = Feet + side * LandingHelp;
-                if (waters.Exists(water => water != null && water.OverlapPoint(point)))
-                    continue;
-                transform.position += (Vector3)(side * LandingHelp);
-                return;
+                foreach (Vector2 side in Sides)
+                {
+                    Vector2 point = Feet + side * way;
+                    if (waters.Exists(water => water != null && water.OverlapPoint(point)))
+                        continue;
+                    help = side * way;
+                    return;
+                }
             }
         }
 
@@ -107,6 +112,14 @@ namespace WhisperOnTheRails.Player
             {
                 inTheAir = false;
                 HelpLanding(); // before he can fall in
+            }
+            if (help != Vector2.zero)
+            {
+                Vector2 step = Vector2.ClampMagnitude(help, HelpSpeed * Time.deltaTime);
+                help -= step;
+                transform.position += (Vector3)step;
+                lastGroundedTime = Time.time;
+                return;
             }
             if (!OverWater)
             {

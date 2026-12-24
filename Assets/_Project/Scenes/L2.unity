@@ -8827,7 +8827,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &145478980
 SpriteRenderer:
   serializedVersion: 2
@@ -8873,8 +8873,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -10184,7 +10184,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &193765494
 SpriteRenderer:
   serializedVersion: 2
@@ -10230,8 +10230,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -10272,7 +10272,7 @@ Transform:
   m_GameObject: {fileID: 199742246}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -15.35, y: 0.7, z: 0}
+  m_LocalPosition: {x: -15.35, y: 0.0644068, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10292,7 +10292,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &199742249
 SpriteRenderer:
   serializedVersion: 2
@@ -10338,8 +10338,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 90a0b53953fdf4f48b21ae803bfa50c1, type: 3}
@@ -10401,7 +10401,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &208252798
 SpriteRenderer:
   serializedVersion: 2
@@ -10447,8 +10447,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -18822,7 +18822,7 @@ Transform:
   m_GameObject: {fileID: 384110989}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 23.55, y: 3.6, z: 0}
+  m_LocalPosition: {x: 23.55, y: 2.96441, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -18842,7 +18842,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &384110992
 SpriteRenderer:
   serializedVersion: 2
@@ -18888,8 +18888,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: f8e9fdac637fc7a42a188b66a0dfc050, type: 3}
@@ -21594,7 +21594,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &429809845
 SpriteRenderer:
   serializedVersion: 2
@@ -21640,8 +21640,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -30130,7 +30130,7 @@ Transform:
   m_GameObject: {fileID: 533592421}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8, y: -10.4, z: 0}
+  m_LocalPosition: {x: -8, y: -11.0356, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -30150,7 +30150,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &533592424
 SpriteRenderer:
   serializedVersion: 2
@@ -30196,8 +30196,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: ea202c6d5d61e5f429dc87b58ef28841, type: 3}
@@ -34933,7 +34933,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &628905372
 SpriteRenderer:
   serializedVersion: 2
@@ -34979,8 +34979,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -35196,7 +35196,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &650373481
 SpriteRenderer:
   serializedVersion: 2
@@ -35242,8 +35242,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -41080,7 +41080,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &796268146
 SpriteRenderer:
   serializedVersion: 2
@@ -41126,8 +41126,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -74061,7 +74061,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &1000185090
 SpriteRenderer:
   serializedVersion: 2
@@ -74107,8 +74107,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -74725,7 +74725,7 @@ Transform:
   m_GameObject: {fileID: 1005963773}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11, y: 6.5, z: 0}
+  m_LocalPosition: {x: 19.5, y: 8.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -76318,7 +76318,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &1048174276
 SpriteRenderer:
   serializedVersion: 2
@@ -76364,8 +76364,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -79539,7 +79539,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &1103979023
 SpriteRenderer:
   serializedVersion: 2
@@ -79585,8 +79585,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -87558,7 +87558,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &1173192950
 SpriteRenderer:
   serializedVersion: 2
@@ -87604,8 +87604,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -89024,7 +89024,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &1205726563
 SpriteRenderer:
   serializedVersion: 2
@@ -89070,8 +89070,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -92270,7 +92270,7 @@ Transform:
   m_GameObject: {fileID: 1282445150}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -17.5, y: -10.3, z: 0}
+  m_LocalPosition: {x: -17.5, y: -10.9356, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -92290,7 +92290,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &1282445153
 SpriteRenderer:
   serializedVersion: 2
@@ -92336,8 +92336,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 87b3b75d1d045d98834d542c8e66c941, type: 3}
@@ -102533,7 +102533,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &1373102813
 SpriteRenderer:
   serializedVersion: 2
@@ -102579,8 +102579,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -139979,7 +139979,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!212 &2056125219
 SpriteRenderer:
   serializedVersion: 2
@@ -140025,8 +140025,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -143381,8 +143381,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c78181d3677a573ea6cb7b729916b68a, type: 3}
@@ -143409,7 +143409,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!4 &203694312
 Transform:
   m_ObjectHideFlags: 0
@@ -148088,7 +148088,7 @@ MonoBehaviour:
   picture: {fileID: 991000017}
   whole: {fileID: 21300000, guid: 5b3a9db1bba355e4b1042e888b97ce7d, type: 3}
   cracked: {fileID: 21300000, guid: 64723e1aeb0c513fa3bb6e886fc501df, type: 3}
-  holdTime: 0.65
+  holdTime: 0.8
   sinkTime: 0.3
   returnTime: 2.5
   audioSource: {fileID: 367016180}
@@ -148292,7 +148292,7 @@ MonoBehaviour:
   picture: {fileID: 991000025}
   whole: {fileID: 21300000, guid: 5b3a9db1bba355e4b1042e888b97ce7d, type: 3}
   cracked: {fileID: 21300000, guid: 64723e1aeb0c513fa3bb6e886fc501df, type: 3}
-  holdTime: 0.65
+  holdTime: 0.8
   sinkTime: 0.3
   returnTime: 2.5
   audioSource: {fileID: 367016180}
@@ -148496,7 +148496,7 @@ MonoBehaviour:
   picture: {fileID: 991000033}
   whole: {fileID: 21300000, guid: 5b3a9db1bba355e4b1042e888b97ce7d, type: 3}
   cracked: {fileID: 21300000, guid: 64723e1aeb0c513fa3bb6e886fc501df, type: 3}
-  holdTime: 0.65
+  holdTime: 0.8
   sinkTime: 0.3
   returnTime: 2.5
   audioSource: {fileID: 367016180}
@@ -148700,7 +148700,7 @@ MonoBehaviour:
   picture: {fileID: 991000041}
   whole: {fileID: 21300000, guid: 5b3a9db1bba355e4b1042e888b97ce7d, type: 3}
   cracked: {fileID: 21300000, guid: 64723e1aeb0c513fa3bb6e886fc501df, type: 3}
-  holdTime: 0.65
+  holdTime: 0.8
   sinkTime: 0.3
   returnTime: 2.5
   audioSource: {fileID: 367016180}
@@ -149093,8 +149093,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 1600179b62b453bcb44d66c66a94527e, type: 3}
@@ -149121,7 +149121,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!1 &991000057
 GameObject:
   m_ObjectHideFlags: 0
@@ -149748,8 +149748,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: e46d86243b7057e5b05c7110419127b3, type: 3}
@@ -149776,7 +149776,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!1 &993000006
 GameObject:
   m_ObjectHideFlags: 0
@@ -149856,8 +149856,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: e46d86243b7057e5b05c7110419127b3, type: 3}
@@ -149884,7 +149884,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!1 &993000010
 GameObject:
   m_ObjectHideFlags: 0
@@ -149964,8 +149964,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: e46d86243b7057e5b05c7110419127b3, type: 3}
@@ -149992,7 +149992,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!1 &993000014
 GameObject:
   m_ObjectHideFlags: 0
@@ -150072,8 +150072,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: e46d86243b7057e5b05c7110419127b3, type: 3}
@@ -150100,7 +150100,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!1 &993000018
 GameObject:
   m_ObjectHideFlags: 0
@@ -150180,8 +150180,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: e46d86243b7057e5b05c7110419127b3, type: 3}
@@ -150208,7 +150208,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!1 &993000022
 GameObject:
   m_ObjectHideFlags: 0
@@ -150288,8 +150288,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: e46d86243b7057e5b05c7110419127b3, type: 3}
@@ -150316,7 +150316,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!1 &993000026
 GameObject:
   m_ObjectHideFlags: 0
@@ -150396,8 +150396,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: e46d86243b7057e5b05c7110419127b3, type: 3}
@@ -150424,7 +150424,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!1 &993000042
 GameObject:
   m_ObjectHideFlags: 0
@@ -151942,7 +151942,7 @@ Transform:
   m_GameObject: {fileID: 993000097}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.5, y: -1.5, z: 0}
+  m_LocalPosition: {x: 22.5, y: -1.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -154177,9 +154177,9 @@ MonoBehaviour:
     approach: {fileID: 994000017}
     hide: {fileID: 994000019}
   - house: {fileID: 994000021}
-    chimney: {x: -0.75, y: 1.5625}
-    lit: {fileID: 21300000, guid: 2c5a6824665358c89c6b537f8bf40b53, type: 3}
-    dark: {fileID: 21300000, guid: ec246a4e56db5be5a21df9e63664a06b, type: 3}
+    chimney: {x: 0.7, y: 0.97}
+    lit: {fileID: 21300000, guid: fb4e697a4df441b3a0ad1ee13a0551da, type: 3}
+    dark: {fileID: 21300000, guid: 7affdebace244492835421424f2d1e65, type: 3}
     wait: {fileID: 994000023}
     approach: {fileID: 994000025}
     hide: {fileID: 994000027}
@@ -169927,8 +169927,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: bf23b472c03554bb982775af7bcf3b3a, type: 3}
@@ -169955,7 +169955,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!1 &997000059
 GameObject:
   m_ObjectHideFlags: 0
@@ -170213,8 +170213,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: bf23b472c03554bb982775af7bcf3b3a, type: 3}
@@ -170241,7 +170241,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!1 &997000069
 GameObject:
   m_ObjectHideFlags: 0
@@ -170499,8 +170499,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1666203047
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: bf23b472c03554bb982775af7bcf3b3a, type: 3}
@@ -170527,7 +170527,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.SortByY
   pivot: {fileID: 0}
   offset: 0
-  isStatic: 0
+  isStatic: 1
 --- !u!1 &997000079
 GameObject:
   m_ObjectHideFlags: 0
@@ -174698,7 +174698,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.22}
+  m_Offset: {x: 0, y: 0.18}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -174744,7 +174744,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.22}
+  m_Offset: {x: 0, y: 0.18}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -174790,7 +174790,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.22}
+  m_Offset: {x: 0, y: 0.18}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -174836,7 +174836,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.22}
+  m_Offset: {x: 0, y: 0.18}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -174882,7 +174882,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.22}
+  m_Offset: {x: 0, y: 0.18}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -174928,7 +174928,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.22}
+  m_Offset: {x: 0, y: 0.18}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -174974,7 +174974,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.22}
+  m_Offset: {x: 0, y: 0.18}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -176117,6 +176117,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 999800002}
+  - component: {fileID: 996000001}
   m_Layer: 0
   m_Name: Presents
   m_TagString: Untagged
@@ -176426,7 +176427,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 995200004}
-  - component: {fileID: 995200005}
   m_Layer: 0
   m_Name: PresentPile_1
   m_TagString: Untagged
@@ -176452,19 +176452,6 @@ Transform:
   - {fileID: 995200055}
   m_Father: {fileID: 999800002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &995200005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 995200003}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 29876a8d94d55b54ae74d4b91debf3bd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.BoxLuck
-  emptyBoxes: 2
 --- !u!1 &995200006
 GameObject:
   m_ObjectHideFlags: 0
@@ -176694,9 +176681,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200012}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -177352,9 +177339,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200036}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -178010,9 +177997,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200060}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -178448,7 +178435,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 995200079}
-  - component: {fileID: 995200080}
   m_Layer: 0
   m_Name: PresentPile_2
   m_TagString: Untagged
@@ -178474,19 +178460,6 @@ Transform:
   - {fileID: 995200130}
   m_Father: {fileID: 999800002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &995200080
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 995200078}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 29876a8d94d55b54ae74d4b91debf3bd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.BoxLuck
-  emptyBoxes: 2
 --- !u!1 &995200081
 GameObject:
   m_ObjectHideFlags: 0
@@ -178716,9 +178689,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200087}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -179374,9 +179347,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200111}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -180032,9 +180005,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200135}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -180470,7 +180443,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 995200154}
-  - component: {fileID: 995200155}
   m_Layer: 0
   m_Name: PresentPile_3
   m_TagString: Untagged
@@ -180496,19 +180468,6 @@ Transform:
   - {fileID: 995200205}
   m_Father: {fileID: 999800002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &995200155
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 995200153}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 29876a8d94d55b54ae74d4b91debf3bd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.BoxLuck
-  emptyBoxes: 2
 --- !u!1 &995200156
 GameObject:
   m_ObjectHideFlags: 0
@@ -180738,9 +180697,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200162}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -181396,9 +181355,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200186}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -182054,9 +182013,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200210}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -182492,7 +182451,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 995200229}
-  - component: {fileID: 995200230}
   m_Layer: 0
   m_Name: PresentPile_4
   m_TagString: Untagged
@@ -182518,19 +182476,6 @@ Transform:
   - {fileID: 995200280}
   m_Father: {fileID: 999800002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &995200230
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 995200228}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 29876a8d94d55b54ae74d4b91debf3bd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.BoxLuck
-  emptyBoxes: 2
 --- !u!1 &995200231
 GameObject:
   m_ObjectHideFlags: 0
@@ -182760,9 +182705,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200237}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -183418,9 +183363,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200261}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -184076,9 +184021,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200285}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -184514,7 +184459,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 995200304}
-  - component: {fileID: 995200305}
   m_Layer: 0
   m_Name: PresentPile_5
   m_TagString: Untagged
@@ -184540,19 +184484,6 @@ Transform:
   - {fileID: 995200355}
   m_Father: {fileID: 999800002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &995200305
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 995200303}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 29876a8d94d55b54ae74d4b91debf3bd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.BoxLuck
-  emptyBoxes: 2
 --- !u!1 &995200306
 GameObject:
   m_ObjectHideFlags: 0
@@ -184782,9 +184713,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200312}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -185440,9 +185371,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200336}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -186098,9 +186029,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a22e43e9a25d59cc88b4d7083209a7cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.HealthPickup
-  amount: 20
+  amount: 10
   picture: {fileID: 995200360}
-  takenText: "+2 hearts!"
+  takenText: '+1 heart!'
   fullText: Save it for later!
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
@@ -186527,6 +186458,19 @@ MonoBehaviour:
   pivot: {fileID: 0}
   offset: 0
   isStatic: 1
+--- !u!114 &996000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999800001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29876a8d94d55b54ae74d4b91debf3bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.BoxLuck
+  emptyBoxes: 13
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -14,7 +14,9 @@ namespace WhisperOnTheRails.Player
         private int bushCount;
 
         public bool InBush => bushCount > 0;
-        public bool IsHidden => InBush && motor.State != PipState.Run;
+        private bool BehindLeaves => InBush && motor.State != PipState.Run;
+        // While he is helpless (in the water, in a pit, cleaning his paws) the hunters lose sight of him too.
+        public bool IsHidden => BehindLeaves || motor.Locked;
 
         private void Awake() => motor = GetComponent<PipMotor>();
 
@@ -26,7 +28,7 @@ namespace WhisperOnTheRails.Player
             if (body == null)
                 return;
             Color color = body.color;
-            color.a = IsHidden ? hiddenAlpha : 1f;
+            color.a = BehindLeaves ? hiddenAlpha : 1f;
             body.color = color;
         }
     }

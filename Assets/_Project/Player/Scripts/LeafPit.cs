@@ -18,7 +18,8 @@ namespace WhisperOnTheRails.Player
         [SerializeField, Tooltip("The sticks on the leaves")] private SpriteRenderer cover;
         [SerializeField, Tooltip("The open pit")] private SpriteRenderer pit;
         [SerializeField, Tooltip("Nobody walks through the open pit")] private Collider2D edge;
-        [SerializeField, Tooltip("Half width and half height of the place that breaks")] private Vector2 size = new Vector2(0.75f, 0.4f);
+        [SerializeField, Tooltip("Half width and half height of the place that breaks")] private Vector2 size = new Vector2(0.6f, 0.36f);
+        [SerializeField, Tooltip("The leaves carry him this long: a last chance to hop away")] private float crackTime = 0.12f;
         [SerializeField, Tooltip("One heart = 10")] private int damage = 10;
         [SerializeField] private float stayTime = 0.7f;
         [SerializeField] private float climbDistance = 1.55f;
@@ -33,6 +34,8 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private AudioClip squelch;
         [SerializeField] private HudBanner banner;
 
+        private float onLeaves;
+
         private void Awake()
         {
             pit.enabled = false;
@@ -43,9 +46,18 @@ namespace WhisperOnTheRails.Player
         private void Update()
         {
             if (pip.IsAirborne || pip.Locked)
+            {
+                onLeaves = 0f;
                 return;
+            }
             Vector2 way = pip.transform.position - transform.position;
-            if (Mathf.Abs(way.x) < size.x && Mathf.Abs(way.y) < size.y)
+            if (Mathf.Abs(way.x) >= size.x || Mathf.Abs(way.y) >= size.y)
+            {
+                onLeaves = 0f;
+                return;
+            }
+            onLeaves += Time.deltaTime;
+            if (onLeaves >= crackTime)
             {
                 enabled = false;
                 StartCoroutine(FallIn());
