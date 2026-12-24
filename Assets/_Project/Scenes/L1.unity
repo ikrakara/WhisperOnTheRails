@@ -107117,7 +107117,7 @@ MonoBehaviour:
   pages:
   - title: Meet Pip!
     body: 'Tonight is the Lantern Festival in the Whisper Woods.'
-    left: {fileID: 21300000, guid: 0aa259915de1c6d4f9523e56a6c91365, type: 3}
+    left: {fileID: 21300000, guid: f2c641f5820340c1a51984351fa8c2c6, type: 3}
     right: {fileID: 21300000, guid: 49dd812e5eb513a40845311dc3a7ea81, type: 3}
     middle: {fileID: 0}
     keys: {fileID: 21300000, guid: b157d97fe088a954687751b49e9dec30, type: 3}
@@ -107130,7 +107130,7 @@ MonoBehaviour:
   - title: Shh... be quiet!
     body: 'Throw an acorn (Q) to lure Hazel away, then sneak past (C).'
     left: {fileID: 21300000, guid: 48b6b20c923954959305793057ffb518, type: 3}
-    right: {fileID: 21300000, guid: 2618201dd529cc842a9334de472c7c0e, type: 3}
+    right: {fileID: 21300000, guid: ea44b9f18188462ca4f14b6f3ea87b31, type: 3}
     middle: {fileID: 0}
     keys: {fileID: 21300000, guid: a565cc8547b18b84d8b9329011206569, type: 3}
   - title: 'Watch the light!'

@@ -77523,7 +77523,7 @@ MonoBehaviour:
   pages:
   - title: 'Chapter 2: Midnight Snow'
     body: 'Snow crunches: every step is louder.'
-    left: {fileID: 21300000, guid: 0aa259915de1c6d4f9523e56a6c91365, type: 3}
+    left: {fileID: 21300000, guid: f2c641f5820340c1a51984351fa8c2c6, type: 3}
     right: {fileID: 21300000, guid: 14c7e10397e46a640880b477a0323c69, type: 3}
     middle: {fileID: 0}
     keys: {fileID: 0}
@@ -77541,7 +77541,7 @@ MonoBehaviour:
     keys: {fileID: 0}
   - title: The foxes are hungry
     body: 'Two foxes and two owls tonight. Sneak, hide and throw snowballs!'
-    left: {fileID: 21300000, guid: 2618201dd529cc842a9334de472c7c0e, type: 3}
+    left: {fileID: 21300000, guid: ea44b9f18188462ca4f14b6f3ea87b31, type: 3}
     right: {fileID: 21300000, guid: 7e978beb82c25f1cb20cd08a438e030c, type: 3}
     middle: {fileID: 0}
     keys: {fileID: 21300000, guid: 8591b6de5d635d3faab6b39bfd700c3b, type: 3}
