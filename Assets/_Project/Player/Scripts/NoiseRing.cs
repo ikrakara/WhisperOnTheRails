@@ -18,13 +18,15 @@ namespace WhisperOnTheRails.Player
         private float elapsed;
         private float duration;
         private float radius;
+        private float light = 1f;
         private Color color;
 
-        public void Play(Vector2 position, float noiseRadius, Color tint)
+        public void Play(Vector2 position, float noiseRadius, Color tint, float lightScale)
         {
             transform.position = position;
             radius = noiseRadius;
             color = tint;
+            light = lightScale;
             duration = baseDuration + durationPerUnit * noiseRadius;
             elapsed = 0f;
             gameObject.SetActive(true);
@@ -57,7 +59,7 @@ namespace WhisperOnTheRails.Player
             glow.color = color;
             glow.pointLightOuterRadius = r;
             glow.pointLightInnerRadius = r * 0.4f;
-            glow.intensity = peakIntensity * (1f - t) * (1f - t);
+            glow.intensity = light * peakIntensity * (1f - t) * (1f - t);
         }
     }
 }
