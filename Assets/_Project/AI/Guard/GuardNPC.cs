@@ -19,6 +19,8 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private float catchDistance = 0.8f;
         [SerializeField, Tooltip("He leaves the player alone for a while after a catch")] private float restTime = 6f;
         [SerializeField, Tooltip("How far he hears a thrown acorn or snowball land")] private float acornDistance = 6f;
+        [SerializeField, Tooltip("How near he has to be to see footprints in the snow")] private float trailDistance = 2.2f;
+        [SerializeField, Tooltip("After a trail he walks his round again for a while")] private float trailRest = 8f;
         [SerializeField] private float turnSpeed = 220f;
         [SerializeField] private Color calmColor = new Color(1f, 0.86f, 0.5f);
         [SerializeField] private Color alarmColor = new Color(1f, 0.3f, 0.22f);
@@ -32,6 +34,8 @@ namespace WhisperOnTheRails.AI
         private GuardPatrolState patrolState;
         private GuardSuspectState suspectState;
         private GuardChaseState chaseState;
+        private GuardTrackState trackState;
+        private float nextTrailAt;
         private SpriteRenderer body;
         private Vector3 lastPosition;
         private float lookAngle;       // where the light points now, degrees
@@ -55,6 +59,7 @@ namespace WhisperOnTheRails.AI
             patrolState = new GuardPatrolState(this);
             suspectState = new GuardSuspectState(this);
             chaseState = new GuardChaseState(this);
+            trackState = new GuardTrackState(this);
             body = spriteRoot != null ? spriteRoot.GetComponent<SpriteRenderer>() : null;
             lastPosition = transform.position;
         }
@@ -119,6 +124,21 @@ namespace WhisperOnTheRails.AI
 
         public void ClearLure() => HasLure = false;
 
+        public Footprints.Print TrailStart { get; private set; }
+
+        // Does he see fresh footprints next to him?
+        public bool FindsTrail()
+        {
+            if (Time.time < nextTrailAt || Time.time < restUntil ||
+                !Footprints.FindNear(transform.position, trailDistance, out Footprints.Print print))
+                return false;
+            TrailStart = print;
+            return true;
+        }
+
+        public void RestFromTrails() => nextTrailAt = Time.time + trailRest;
+        public bool WalkTo(Vector2 point) => SetDestination((Vector3)point);
+
         public void LookAt(Vector2 point)
         {
             Vector2 to = point - (Vector2)transform.position;
@@ -175,5 +195,6 @@ namespace WhisperOnTheRails.AI
         public void ToPatrol() => ChangeState(patrolState);
         public void ToSuspect() => ChangeState(suspectState);
         public void ToChase() => ChangeState(chaseState);
+        public void ToTrack() => ChangeState(trackState);
     }
 }

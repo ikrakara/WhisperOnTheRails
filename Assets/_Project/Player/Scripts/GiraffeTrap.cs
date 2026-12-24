@@ -15,6 +15,7 @@ namespace WhisperOnTheRails.Player
         private const string SheetName = "giraffe_sheet";
         private const string SnowEnding = "_snow";
         private const string BonkName = "giraffe_bonk";
+        private const string PenguinName = "Penguin";
         private const float ChestHeight = 1.2f;
         private const float GiveUp = 1.4f;       // Pip is this much farther away than it can see: it forgets him
         private const float StrollSpeed = 0.45f;
@@ -59,7 +60,11 @@ namespace WhisperOnTheRails.Player
         {
             if (headUp != null && headUp.name.EndsWith(SnowEnding))
             {
-                gameObject.SetActive(false); // no giraffes in the snow
+                // No giraffes in the snow: a lost little penguin lives here.
+                GameObject penguin = Resources.Load<GameObject>(PenguinName);
+                if (penguin != null)
+                    Instantiate(penguin, transform.position, Quaternion.identity);
+                gameObject.SetActive(false);
                 return;
             }
             look = new GiraffeLook(Resources.Load<Texture2D>(SheetName));

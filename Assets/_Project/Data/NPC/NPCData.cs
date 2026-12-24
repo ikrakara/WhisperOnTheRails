@@ -43,7 +43,7 @@ namespace WhisperOnTheRails.Data
         [Min(0f)] public float calmSightRange = 2.6f;
         [Tooltip("When the player takes the letters out of her burrow, he has this long to get away.")]
         [Min(0f)] public float emptyBurrowTime = 1.5f;
-        [Tooltip("Slower than this counts as sneaking (units per second).")]
+        [Tooltip("Quieter steps than this count as sneaking (noise radius: sneak 1.5, walk 3).")]
         [Min(0f)] public float calmSneakSpeed = 2f;
         [Tooltip("The bite lands if the player is this close when the crouch ends (she lunges forward).")]
         [Min(0f)] public float biteReach = 2f;

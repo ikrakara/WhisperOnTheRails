@@ -78,7 +78,7 @@ namespace WhisperOnTheRails.AI
             bool run = Hurries;
             CountSteps(run ? look.runFps : look.walkFps);
 
-            int now = npc.IsHiddenNow ? 1 : Attacks ? (npc.IsBitingNow ? 3 : 2) : Suspects ? 4 : 0;
+            int now = npc.IsHiddenNow ? 1 : Attacks ? (npc.IsBitingNow ? 3 : 2) : Suspects ? 4 : npc.IsPlayingNow ? 5 : 0;
             if (now != pose)
             {
                 poseStart = Time.time;
@@ -100,7 +100,8 @@ namespace WhisperOnTheRails.AI
         private void Move()
         {
             string state = npc.StateName;
-            if (state != lastState && (state == "GuardSuspectState" ||
+            if (state != lastState && (state == "GuardSuspectState" || state == "GuardTrackState" ||
+                state == "PenguinFollowState" || (state == "PenguinPlayState" && lastState != null) ||
                 (state == "EnemyChaseState" && lastState != "EnemyAttackState")))
                 motion.Start(); // it heard or saw him
             lastState = state;

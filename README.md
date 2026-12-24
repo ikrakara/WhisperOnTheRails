@@ -69,6 +69,7 @@ lure enemies away, and get back on the train before it leaves.
 | Music "A Christmas Tale" (L2) | lena_orsa ([freesound.org/s/414673](https://freesound.org/s/414673)) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
 | "Footsteps In Slush" (L1 footsteps, cut into single steps) | theplax ([freesound.org/s/614939](https://freesound.org/s/614939)) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | "Footsteps in Snow" (L2 footsteps) | SoundBiterSFX / VoiceBosch ([freesound.org/s/730914](https://freesound.org/s/730914)) | CC0 |
+| "Snow cracking steps" (steps of the penguin in L2, cut into single steps) | Ar_heo ([freesound.org/s/785480](https://freesound.org/s/785480)) | CC0 |
 | "Four Voices Whispering 6" (whisper) | geoneo0 ([freesound.org/s/193812](https://freesound.org/s/193812)) | CC0 |
 | Jump sounds | 0f9ran, EZduzziteh (OpenGameArt) | CC0 |
 | Tiny Town tiles | Kenney | CC0 |

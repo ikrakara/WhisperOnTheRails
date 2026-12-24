@@ -52,6 +52,8 @@ namespace WhisperOnTheRails.AI
             NoiseHeard?.Invoke(noise);
         }
 
+        public void UseAnchorOf(NPCPerception other) => anchor = other.anchor;
+
         public Vector3 RayEnd { get; private set; }
         public bool RayClear { get; private set; }
 
