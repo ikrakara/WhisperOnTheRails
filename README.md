@@ -40,7 +40,7 @@ Pip is invisible to all animals while he hides in a bush. A thrown acorn or snow
   and some leaf piles hide a pit.
 - **L2 Midnight Snow:** ice is slippery, snow is louder, and there are two foxes, two badgers, two owls and two
   penguins. Only three of the six houses expect a letter, and they change every time. Pip also needs his train
-  ticket from the island in the frozen lake. One of the seven presents is full, one of the three winter feeders is
+  ticket: a snowman conductor on the ice island has it. One of the seven presents is full, one of the three winter feeders is
   open, and some snow hides a pit.
 
 ## Rubric
