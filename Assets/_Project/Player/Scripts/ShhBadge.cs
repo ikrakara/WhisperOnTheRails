@@ -6,7 +6,7 @@ namespace WhisperOnTheRails.Player
 {
     // A round "Shh! Be quiet!" badge with Mother Owl: she lifts a wing to her beak and
     // blows softly, because her little ones are asleep.
-    // It pops up once when the intro cards close, and once more (smaller) the first time Pip gets LOUD.
+    // It pops up once after the intro cards, when the train has arrived, and once more (smaller) the first time Pip gets LOUD.
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class ShhBadge : MonoBehaviour
     {
@@ -24,6 +24,7 @@ namespace WhisperOnTheRails.Player
         private Sprite[] frames;
         private CanvasGroup group;
         private bool reminded;
+        private bool cardsRead;
         private Coroutine running;
 
         private void Awake()
@@ -65,17 +66,25 @@ namespace WhisperOnTheRails.Player
 
         private void OnEnable()
         {
-            IntroCards.Finished += OnStart;
+            IntroCards.Finished += OnCardsRead;
+            TrainArrivalView.Finished += OnArrived;
             EarMeter.WentLoud += OnLoud;
         }
 
         private void OnDisable()
         {
-            IntroCards.Finished -= OnStart;
+            IntroCards.Finished -= OnCardsRead;
+            TrainArrivalView.Finished -= OnArrived;
             EarMeter.WentLoud -= OnLoud;
         }
 
-        private void OnStart() => Play(1f, showTime);
+        private void OnCardsRead() => cardsRead = true;
+
+        private void OnArrived()
+        {
+            if (cardsRead)
+                Play(1f, showTime);
+        }
 
         private void OnLoud()
         {

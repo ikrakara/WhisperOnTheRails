@@ -9,6 +9,8 @@ namespace WhisperOnTheRails.Player
     [RequireComponent(typeof(PipInput))]
     public sealed class PipMotor : MonoBehaviour
     {
+        private const float SlideAroundSpeed = 2.4f;
+
         [SerializeField] private PipData data;
         [SerializeField] private PipWater water;
         [SerializeField, Tooltip("Ice and deep snow (optional)")] private PipTerrain terrain;
@@ -152,12 +154,33 @@ namespace WhisperOnTheRails.Player
             if (collision.rigidbody != null && collision.rigidbody.bodyType == RigidbodyType2D.Dynamic)
                 return;
 
+            // Animals are soft: Pip stops in front of them, but he does not bounce or get hurt.
+            if (IsAnimal(collision))
+                return;
+
             float hitSpeed = collision.relativeVelocity.magnitude;
             if (hitSpeed < data.bumpMinSpeed)
                 return;
 
             ContactPoint2D contact = collision.GetContact(0);
             Bump(contact.normal * hitSpeed * data.bumpBounce, contact.point, hitSpeed);
+        }
+
+        private static bool IsAnimal(Collision2D collision) => collision.gameObject.layer == LayerMask.NameToLayer("NPC");
+
+        // Pip walks around an animal that stands in his way instead of pushing against him.
+        private void OnCollisionStay2D(Collision2D collision)
+        {
+            if (!IsAnimal(collision) || collision.contactCount == 0 || State == PipState.Bump || Locked)
+                return;
+            Vector2 away = collision.GetContact(0).normal;
+            Vector2 wish = input.Move.normalized;
+            if (Vector2.Dot(wish, away) > -0.3f)
+                return;
+            Vector2 side = new Vector2(-away.y, away.x);
+            if (Vector2.Dot(wish, side) < 0f)
+                side = -side;
+            body.linearVelocity += side * (SlideAroundSpeed - Vector2.Dot(body.linearVelocity, side));
         }
 
         // Also used by enemies (for example a bite) to push Pip back.
