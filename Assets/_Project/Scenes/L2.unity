@@ -8973,7 +8973,7 @@ GameObject:
   - component: {fileID: 145478980}
   - component: {fileID: 145478979}
   - component: {fileID: 986000001}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9348,7 +9348,7 @@ GameObject:
   - component: {fileID: 151932037}
   - component: {fileID: 151932036}
   - component: {fileID: 996500001}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Mailbox
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10330,7 +10330,7 @@ GameObject:
   - component: {fileID: 193765494}
   - component: {fileID: 193765493}
   - component: {fileID: 986000002}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10439,7 +10439,7 @@ GameObject:
   - component: {fileID: 199742249}
   - component: {fileID: 199742248}
   - component: {fileID: 992500001}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Sign sign_stream
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10547,7 +10547,7 @@ GameObject:
   - component: {fileID: 208252798}
   - component: {fileID: 208252797}
   - component: {fileID: 986000003}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12076,7 +12076,7 @@ GameObject:
   - component: {fileID: 257163281}
   - component: {fileID: 257163280}
   - component: {fileID: 996500013}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Mailbox
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14467,7 +14467,7 @@ GameObject:
   - component: {fileID: 298165101}
   - component: {fileID: 298165100}
   - component: {fileID: 298165099}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lamp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15121,7 +15121,7 @@ GameObject:
   - component: {fileID: 309949113}
   - component: {fileID: 309949112}
   - component: {fileID: 309949111}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lamp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -17056,7 +17056,7 @@ GameObject:
   - component: {fileID: 353292446}
   - component: {fileID: 353292445}
   - component: {fileID: 353292444}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lamp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -18987,7 +18987,7 @@ GameObject:
   - component: {fileID: 384110992}
   - component: {fileID: 384110991}
   - component: {fileID: 992500002}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Sign sign_grove
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -21739,7 +21739,7 @@ GameObject:
   - component: {fileID: 429809845}
   - component: {fileID: 429809844}
   - component: {fileID: 986000004}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -21848,7 +21848,7 @@ GameObject:
   - component: {fileID: 435836448}
   - component: {fileID: 435836447}
   - component: {fileID: 435836446}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lamp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -29540,6 +29540,8 @@ GameObject:
   - component: {fileID: 501257217}
   - component: {fileID: 501257216}
   - component: {fileID: 501257215}
+  - component: {fileID: 999200001}
+  - component: {fileID: 999200002}
   m_Layer: 0
   m_Name: Leaves
   m_TagString: Untagged
@@ -30477,7 +30479,7 @@ GameObject:
   - component: {fileID: 533592424}
   - component: {fileID: 533592423}
   - component: {fileID: 992500003}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Sign sign_meadow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -33401,7 +33403,7 @@ AudioSource:
   m_GameObject: {fileID: 601228411}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 4654292376795010623, guid: a453a4c8d39dc7c40a529611d4609298, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -35352,7 +35354,7 @@ GameObject:
   - component: {fileID: 628905372}
   - component: {fileID: 628905371}
   - component: {fileID: 986000005}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -35615,7 +35617,7 @@ GameObject:
   - component: {fileID: 650373481}
   - component: {fileID: 650373480}
   - component: {fileID: 986000006}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -40539,7 +40541,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be6adc9ec899a664a8d9bacde7d7af59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.AI.EnemyNPC
-  data: {fileID: 11400000, guid: 995641fcb4a8c0f428d781578bfcbd30, type: 2}
+  data: {fileID: 11400000, guid: 9496b71d005044ee8929b88ec7c7c577, type: 2}
   grid: {fileID: 1852122256}
   mover: {fileID: 773100230}
   perception: {fileID: 773100229}
@@ -41499,7 +41501,7 @@ GameObject:
   - component: {fileID: 796268146}
   - component: {fileID: 796268145}
   - component: {fileID: 986000007}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -71285,7 +71287,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be6adc9ec899a664a8d9bacde7d7af59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.AI.EnemyNPC
-  data: {fileID: 11400000, guid: 995641fcb4a8c0f428d781578bfcbd30, type: 2}
+  data: {fileID: 11400000, guid: 9496b71d005044ee8929b88ec7c7c577, type: 2}
   grid: {fileID: 1852122256}
   mover: {fileID: 0}
   perception: {fileID: 0}
@@ -74480,7 +74482,7 @@ GameObject:
   - component: {fileID: 1000185090}
   - component: {fileID: 1000185089}
   - component: {fileID: 986000008}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -76737,7 +76739,7 @@ GameObject:
   - component: {fileID: 1048174276}
   - component: {fileID: 1048174275}
   - component: {fileID: 986000009}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -78044,7 +78046,7 @@ RectTransform:
   m_GameObject: {fileID: 1064980846}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.86, y: 0.86, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 962000006}
@@ -79958,7 +79960,7 @@ GameObject:
   - component: {fileID: 1103979023}
   - component: {fileID: 1103979022}
   - component: {fileID: 986000010}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -87977,7 +87979,7 @@ GameObject:
   - component: {fileID: 1173192950}
   - component: {fileID: 1173192949}
   - component: {fileID: 986000011}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -89443,7 +89445,7 @@ GameObject:
   - component: {fileID: 1205726563}
   - component: {fileID: 1205726562}
   - component: {fileID: 986000012}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -89677,6 +89679,8 @@ GameObject:
   - component: {fileID: 1210972161}
   - component: {fileID: 1210972160}
   - component: {fileID: 1210972159}
+  - component: {fileID: 999200005}
+  - component: {fileID: 999200006}
   m_Layer: 0
   m_Name: Leaves
   m_TagString: Untagged
@@ -89951,7 +89955,7 @@ GameObject:
   - component: {fileID: 1221700951}
   - component: {fileID: 1221700950}
   - component: {fileID: 996500007}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Mailbox
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -90501,7 +90505,7 @@ GameObject:
   - component: {fileID: 1232309315}
   - component: {fileID: 1232309314}
   - component: {fileID: 1232309313}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lamp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -92708,7 +92712,7 @@ GameObject:
   - component: {fileID: 1282445153}
   - component: {fileID: 1282445152}
   - component: {fileID: 992500004}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Sign sign_village
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -102251,6 +102255,8 @@ GameObject:
   - component: {fileID: 1363929430}
   - component: {fileID: 1363929429}
   - component: {fileID: 1363929428}
+  - component: {fileID: 999200007}
+  - component: {fileID: 999200008}
   m_Layer: 0
   m_Name: Leaves
   m_TagString: Untagged
@@ -103222,7 +103228,7 @@ GameObject:
   - component: {fileID: 1373102813}
   - component: {fileID: 1373102812}
   - component: {fileID: 986000013}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -107850,7 +107856,7 @@ GameObject:
   - component: {fileID: 1457216037}
   - component: {fileID: 1457216036}
   - component: {fileID: 1457216035}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lamp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -109520,6 +109526,8 @@ GameObject:
   - component: {fileID: 1505531877}
   - component: {fileID: 1505531876}
   - component: {fileID: 1505531875}
+  - component: {fileID: 999200009}
+  - component: {fileID: 999200010}
   m_Layer: 0
   m_Name: Leaves
   m_TagString: Untagged
@@ -123426,6 +123434,8 @@ GameObject:
   - component: {fileID: 1819633830}
   - component: {fileID: 1819633829}
   - component: {fileID: 1819633828}
+  - component: {fileID: 999200011}
+  - component: {fileID: 999200012}
   m_Layer: 0
   m_Name: Leaves
   m_TagString: Untagged
@@ -125352,7 +125362,7 @@ MonoBehaviour:
   groundTilemap: {fileID: 921698278}
   blockingMask:
     serializedVersion: 2
-    m_Bits: 256
+    m_Bits: 16640
   probeSize: {x: 0.8, y: 0.8}
   deepWater:
   - {fileID: 991000004}
@@ -131531,7 +131541,7 @@ AudioSource:
   m_GameObject: {fileID: 1961224580}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 4654292376795010623, guid: a453a4c8d39dc7c40a529611d4609298, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -139820,6 +139830,8 @@ GameObject:
   - component: {fileID: 2041776055}
   - component: {fileID: 2041776054}
   - component: {fileID: 2041776053}
+  - component: {fileID: 999200013}
+  - component: {fileID: 999200014}
   m_Layer: 0
   m_Name: Leaves
   m_TagString: Untagged
@@ -140662,7 +140674,7 @@ GameObject:
   - component: {fileID: 2056125219}
   - component: {fileID: 2056125218}
   - component: {fileID: 986000014}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -141237,7 +141249,7 @@ GameObject:
   - component: {fileID: 2065046619}
   - component: {fileID: 2065046618}
   - component: {fileID: 2065046617}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lamp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -144121,7 +144133,7 @@ GameObject:
   - component: {fileID: 947876999}
   - component: {fileID: 1497871144}
   - component: {fileID: 986000015}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Lantern
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -147644,7 +147656,7 @@ GameObject:
   - component: {fileID: 950000003}
   - component: {fileID: 986000017}
   - component: {fileID: 986000018}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: TrainGate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -149830,7 +149842,7 @@ GameObject:
   - component: {fileID: 991000055}
   - component: {fileID: 991000056}
   - component: {fileID: 986000016}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: SignalPost
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -150486,7 +150498,7 @@ GameObject:
   - component: {fileID: 993000004}
   - component: {fileID: 993000005}
   - component: {fileID: 996500019}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Decor_stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -150594,7 +150606,7 @@ GameObject:
   - component: {fileID: 993000008}
   - component: {fileID: 993000009}
   - component: {fileID: 996500020}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Decor_stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -150702,7 +150714,7 @@ GameObject:
   - component: {fileID: 993000012}
   - component: {fileID: 993000013}
   - component: {fileID: 996500021}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Decor_stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -150810,7 +150822,7 @@ GameObject:
   - component: {fileID: 993000016}
   - component: {fileID: 993000017}
   - component: {fileID: 996500022}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Decor_stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -150918,7 +150930,7 @@ GameObject:
   - component: {fileID: 993000020}
   - component: {fileID: 993000021}
   - component: {fileID: 996500023}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Decor_stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -151026,7 +151038,7 @@ GameObject:
   - component: {fileID: 993000024}
   - component: {fileID: 993000025}
   - component: {fileID: 996500024}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Decor_stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -151134,7 +151146,7 @@ GameObject:
   - component: {fileID: 993000028}
   - component: {fileID: 993000029}
   - component: {fileID: 996500025}
-  m_Layer: 8
+  m_Layer: 14
   m_Name: Decor_stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -170661,7 +170673,8 @@ GameObject:
   - component: {fileID: 997000056}
   - component: {fileID: 997000057}
   - component: {fileID: 997000058}
-  m_Layer: 0
+  - component: {fileID: 999200015}
+  m_Layer: 8
   m_Name: ChristmasTree
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -170683,6 +170696,7 @@ Transform:
   m_Children:
   - {fileID: 997000060}
   - {fileID: 997000063}
+  - {fileID: 999200017}
   m_Father: {fileID: 2110642462}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &997000057
@@ -170945,7 +170959,8 @@ GameObject:
   - component: {fileID: 997000066}
   - component: {fileID: 997000067}
   - component: {fileID: 997000068}
-  m_Layer: 0
+  - component: {fileID: 999200020}
+  m_Layer: 8
   m_Name: ChristmasTree
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -170967,6 +170982,7 @@ Transform:
   m_Children:
   - {fileID: 997000070}
   - {fileID: 997000073}
+  - {fileID: 999200022}
   m_Father: {fileID: 2110642462}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &997000067
@@ -171229,7 +171245,8 @@ GameObject:
   - component: {fileID: 997000076}
   - component: {fileID: 997000077}
   - component: {fileID: 997000078}
-  m_Layer: 0
+  - component: {fileID: 999200025}
+  m_Layer: 8
   m_Name: ChristmasTree
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -171251,6 +171268,7 @@ Transform:
   m_Children:
   - {fileID: 997000080}
   - {fileID: 997000083}
+  - {fileID: 999200027}
   m_Father: {fileID: 2110642462}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &997000077
@@ -175876,6 +175894,1080 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.72, y: 0.3}
   m_EdgeRadius: 0
+--- !u!82 &999200001
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 501257213}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 4654292376795010623, guid: a453a4c8d39dc7c40a529611d4609298, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &999200002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 501257213}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70b9f17af89753169bcb66b0d0168459, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.LeafKick
+  leaf: {fileID: 21300000, guid: ecbadfc99fc6506096cbf3302d25020b, type: 3}
+  audioSource: {fileID: 999200001}
+  kickClip: {fileID: 8300000, guid: 7eb4134cc88a510597449e2d9fecaf15, type: 3}
+  firstLeaves: 12
+  kickDistance: 0.7
+--- !u!82 &999200005
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1210972157}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 4654292376795010623, guid: a453a4c8d39dc7c40a529611d4609298, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &999200006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1210972157}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70b9f17af89753169bcb66b0d0168459, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.LeafKick
+  leaf: {fileID: 21300000, guid: ecbadfc99fc6506096cbf3302d25020b, type: 3}
+  audioSource: {fileID: 999200005}
+  kickClip: {fileID: 8300000, guid: 7eb4134cc88a510597449e2d9fecaf15, type: 3}
+  firstLeaves: 12
+  kickDistance: 0.7
+--- !u!82 &999200007
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1363929426}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 4654292376795010623, guid: a453a4c8d39dc7c40a529611d4609298, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &999200008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1363929426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70b9f17af89753169bcb66b0d0168459, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.LeafKick
+  leaf: {fileID: 21300000, guid: ecbadfc99fc6506096cbf3302d25020b, type: 3}
+  audioSource: {fileID: 999200007}
+  kickClip: {fileID: 8300000, guid: 7eb4134cc88a510597449e2d9fecaf15, type: 3}
+  firstLeaves: 12
+  kickDistance: 0.7
+--- !u!82 &999200009
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1505531873}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 4654292376795010623, guid: a453a4c8d39dc7c40a529611d4609298, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &999200010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1505531873}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70b9f17af89753169bcb66b0d0168459, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.LeafKick
+  leaf: {fileID: 21300000, guid: ecbadfc99fc6506096cbf3302d25020b, type: 3}
+  audioSource: {fileID: 999200009}
+  kickClip: {fileID: 8300000, guid: 7eb4134cc88a510597449e2d9fecaf15, type: 3}
+  firstLeaves: 12
+  kickDistance: 0.7
+--- !u!82 &999200011
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1819633826}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 4654292376795010623, guid: a453a4c8d39dc7c40a529611d4609298, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &999200012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1819633826}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70b9f17af89753169bcb66b0d0168459, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.LeafKick
+  leaf: {fileID: 21300000, guid: ecbadfc99fc6506096cbf3302d25020b, type: 3}
+  audioSource: {fileID: 999200011}
+  kickClip: {fileID: 8300000, guid: 7eb4134cc88a510597449e2d9fecaf15, type: 3}
+  firstLeaves: 12
+  kickDistance: 0.7
+--- !u!82 &999200013
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2041776051}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 4654292376795010623, guid: a453a4c8d39dc7c40a529611d4609298, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &999200014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2041776051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70b9f17af89753169bcb66b0d0168459, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.LeafKick
+  leaf: {fileID: 21300000, guid: ecbadfc99fc6506096cbf3302d25020b, type: 3}
+  audioSource: {fileID: 999200013}
+  kickClip: {fileID: 8300000, guid: 7eb4134cc88a510597449e2d9fecaf15, type: 3}
+  firstLeaves: 12
+  kickDistance: 0.7
+--- !u!58 &999200015
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 997000055}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0.35}
+  m_Radius: 0.6
+--- !u!1 &999200016
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 999200017}
+  - component: {fileID: 999200018}
+  - component: {fileID: 999200019}
+  m_Layer: 0
+  m_Name: Canopy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &999200017
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999200016}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 997000056}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &999200018
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999200016}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 1.7}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1.6, y: 1.6}
+  m_EdgeRadius: 0
+--- !u!114 &999200019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999200016}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c9f1c53906f0f459574bb2e18b82e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.CanopyFade
+  sprite: {fileID: 997000057}
+  fadedAlpha: 0.45
+  fadeSpeed: 5
+--- !u!58 &999200020
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 997000065}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0.35}
+  m_Radius: 0.6
+--- !u!1 &999200021
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 999200022}
+  - component: {fileID: 999200023}
+  - component: {fileID: 999200024}
+  m_Layer: 0
+  m_Name: Canopy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &999200022
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999200021}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 997000066}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &999200023
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999200021}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 1.7}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1.6, y: 1.6}
+  m_EdgeRadius: 0
+--- !u!114 &999200024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999200021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c9f1c53906f0f459574bb2e18b82e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.CanopyFade
+  sprite: {fileID: 997000067}
+  fadedAlpha: 0.45
+  fadeSpeed: 5
+--- !u!58 &999200025
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 997000075}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0.35}
+  m_Radius: 0.6
+--- !u!1 &999200026
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 999200027}
+  - component: {fileID: 999200028}
+  - component: {fileID: 999200029}
+  m_Layer: 0
+  m_Name: Canopy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &999200027
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999200026}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 997000076}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &999200028
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999200026}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 1.7}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1.6, y: 1.6}
+  m_EdgeRadius: 0
+--- !u!114 &999200029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999200026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c9f1c53906f0f459574bb2e18b82e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.CanopyFade
+  sprite: {fileID: 997000077}
+  fadedAlpha: 0.45
+  fadeSpeed: 5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
