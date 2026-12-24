@@ -37,7 +37,7 @@ namespace WhisperOnTheRails.Player
                 arrows[i].color = new Color(1f, 1f, 1f, Mathf.Lerp(1f, 0.25f, Mathf.Min(1f, wave)));
             }
             if (glow != null)
-                glow.intensity = ready ? 1.4f + Mathf.Sin(Time.time * 6f) * 0.3f : 0.4f;
+                glow.intensity = ready ? 0.7f + Mathf.Sin(Time.time * 6f) * 0.15f : 0.25f;
         }
     }
 }
