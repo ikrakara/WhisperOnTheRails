@@ -17,6 +17,9 @@ namespace WhisperOnTheRails.Player
         private struct Plot
         {
             public Transform house;
+            [Tooltip("Where the smoke comes out, seen from the middle of the house")] public Vector2 chimney;
+            [Tooltip("The house that stands here: somebody is home")] public Sprite lit;
+            [Tooltip("The same house when it is empty")] public Sprite dark;
             public Transform wait;
             public Transform approach;
             public Transform hide;
@@ -58,17 +61,33 @@ namespace WhisperOnTheRails.Player
             for (int i = 0; i < homes.Length; i++)
                 Place(homes[i], plots[order[i]]);
             for (int i = 0; i < emptyHouses.Length; i++)
-                emptyHouses[i].MoveTo(plots[order[homes.Length + i]].house.position);
+            {
+                Plot plot = plots[order[homes.Length + i]];
+                emptyHouses[i].MoveTo(plot.house.position);
+                Paint(emptyHouses[i].transform, plot.dark);
+            }
         }
 
         private static void Place(Home home, Plot plot)
         {
             home.station.position = plot.house.position;
+            Paint(home.station, plot.lit);
+            Transform smoke = home.station.Find("Cottage/Smoke");
+            if (smoke != null)
+                smoke.localPosition = plot.chimney;
             home.recipient.position = plot.wait.position;
             home.wait.position = plot.wait.position;
             home.approach.position = plot.approach.position;
             home.hide.position = plot.hide.position;
             home.bush.position = plot.hide.position + BushOffset;
+        }
+
+        // The mushroom house is always the mushroom house; only its windows tell who lives there tonight.
+        private static void Paint(Transform house, Sprite picture)
+        {
+            Transform cottage = house.Find("Cottage");
+            if (cottage != null && picture != null)
+                cottage.GetComponent<SpriteRenderer>().sprite = picture;
         }
 
         private static List<int> Shuffled(int count)

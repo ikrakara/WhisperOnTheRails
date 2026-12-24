@@ -5,12 +5,12 @@ using UnityEngine.UI;
 
 namespace WhisperOnTheRails.Player
 {
-    // The extra task of L2: the lamp of the train signal is missing and the train may not leave in
-    // the dark. Pip fetches it from the island in the frozen lake (only cracking ice floes lead
-    // there), carries it back and hangs it on the signal post. TrainBoarding waits for IsLit.
+    // The extra task of L2: the train may not leave before its signal is lit. The lantern stands on
+    // the island in the frozen lake; only cracking ice floes lead there. Pip carries it back and
+    // hangs it on the signal post. TrainBoarding waits for IsLit.
     public sealed class SignalLamp : MonoBehaviour
     {
-        private enum Stage { Lost, Carried, Lit }
+        private enum Stage { OnIsland, Carried, Lit }
 
         [SerializeField] private PipMotor pip;
         [SerializeField, Tooltip("The lamp itself; starts on the island")] private SpriteRenderer lamp;
@@ -30,9 +30,8 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private AudioClip takeClip;
         [SerializeField] private AudioClip lightClip;
 
-        private Stage stage = Stage.Lost;
+        private Stage stage = Stage.OnIsland;
         private Vector3 lampHome;
-        private float announceAt;
 
         public bool IsLit => stage == Stage.Lit;
         public event Action Changed;
@@ -43,23 +42,15 @@ namespace WhisperOnTheRails.Player
             postLight.enabled = false;
             hudIcon.color = new Color(0.6f, 0.62f, 0.72f, 0.75f);
             mapMarker.position = lampHome;
-            announceAt = Time.time + 4f; // after the train has arrived
         }
 
         private void Update()
         {
-            if (announceAt > 0f && Time.time >= announceAt)
-            {
-                announceAt = 0f;
-                if (stage == Stage.Lost)
-                    banner.Show(lampPicture, "The signal lamp is lost!");
-            }
-
             float swing = Mathf.Sin(Time.time * 3f);
             Vector2 paws = pip.transform.position;
             switch (stage)
             {
-                case Stage.Lost:
+                case Stage.OnIsland:
                     lamp.transform.position = lampHome + Vector3.up * (0.06f + 0.06f * swing);
                     lampLight.intensity = 1.1f + 0.25f * swing;
                     if (!pip.IsAirborne && Vector2.Distance(paws, lampHome) <= reach)

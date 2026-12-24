@@ -38,7 +38,7 @@ lure enemies away, and get back on the train before it leaves.
    the frozen lake and hang it on the signal post.
 8. When all letters are delivered, board the train at the glowing sign before the clock reaches midnight.
 
-**Win:** board the train after the last delivery. **Lose:** the train leaves (timer runs out) or Pip's health reaches zero.
+**Win:** board the train after the last delivery. **Lose:** the train leaves (timer runs out) or Pip loses all three hearts.
 
 ## Levels
 - **L1 Lantern Woods**: three sections with rising difficulty: Lantern Village (safe, learn to deliver),
@@ -55,8 +55,8 @@ lure enemies away, and get back on the train before it leaves.
 | Player control and game feel (15) | New Input System, acceleration curve, **coyote time** and **hop buffer**, screen shake, squash and stretch, dust and noise rings, sinking rafts and ice floes that need the coyote-time hop, deep water, controls explained in game (cards, key bar) | `Player/Scripts/PipMotor.cs`, `PipWater.cs` (coyote time), `PipInput.cs`, `PipData.asset` |
 | Core loop and game state (10) | Clear goal, win (board the train) and lose (time out / health), main menu, pause, game over, restart, next level, central `GameStateManager` | `Core/Runtime/GameStateManager.cs`, `UI` |
 | Level design (10) | Two levels; L1 has three sections with rising difficulty; ground built on a **Tilemap**; guided by the lantern path, signs and the minimap | `Scenes/L1.unity`, `Scenes/L2.unity`, `Player/Editor/ZonesSetup.cs` |
-| 2D physics and interaction (8) | Rigidbody2D, colliders, triggers and layers; interactive objects: acorns and snowballs (throw and pick up), bushes (hide), deep water, cracking steps, the signal lamp, mailboxes, burrow (get letters back), train door | `Player/Scripts`, `Delivery` |
-| UI and HUD (8) | Health, acorns, invitations, train clock, noise meter, minimap, prompts; text updates through events (`OnTimerTick`, `OnDeliveryCompleted`, acorn `CountChanged`); keyboard and gamepad menus | `Player/Scripts/TopBar.cs`, `UI` |
+| 2D physics and interaction (8) | Rigidbody2D, colliders, triggers and layers; interactive objects: acorns and snowballs (throw and pick up), bushes (hide), deep water, cracking steps, the signal lamp, a giraffe that drops things on Pip, mailboxes, burrow (get letters back), train door | `Player/Scripts`, `Delivery` |
+| UI and HUD (8) | Three hearts that break, acorns, invitations, train clock, noise meter, minimap, prompts; text updates through events (`OnTimerTick`, `OnDeliveryCompleted`, acorn `CountChanged`); keyboard and gamepad menus | `Player/Scripts/TopBar.cs`, `UI` |
 | Visuals and animation (7) | Animator with transitions for Pip (idle, walk, run, sneak, hop, whisper, hit), four walking directions and outfits to choose in the menu; NPC frame animation; particles for dust, steam, hearts, falling leaves (L1) and snow (L2); flowing water; URP 2D lights that fade from dusk to night as the clock runs, and post-processing | `Art/Characters`, `Player/Data` |
 | Audio (5) | Music for the menu and each level, and sound effects for steps (per surface), hop, splash, whisper, acorns, delivery and train whistle; volume sliders in the settings menu | `Audio` |
 | Code architecture (7) | Small single-purpose components, ScriptableObject data and event channels between systems, interfaces (`IStationRecipient`, `IInteractable`), meaningful Git history through feature branches and pull requests | whole project |
@@ -72,7 +72,7 @@ lure enemies away, and get back on the train before it leaves.
 | "Four Voices Whispering 6" (whisper) | geoneo0 ([freesound.org/s/193812](https://freesound.org/s/193812)) | CC0 |
 | Jump sounds | 0f9ran, EZduzziteh (OpenGameArt) | CC0 |
 | Tiny Town tiles | Kenney | CC0 |
-| Font Liberation Sans | Red Hat | SIL Open Font License |
+| Font Bree Serif | TypeTogether | SIL Open Font License |
 | Other sprites and sound effects | made for this project by the team (see the AI note) | - |
 
 ## AI note
