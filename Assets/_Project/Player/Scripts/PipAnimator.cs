@@ -46,6 +46,12 @@ namespace WhisperOnTheRails.Player
         private float width = 1f; // gets narrow and wide again while he turns
         private float stepClock;  // walk or run frame, grows with the way he goes
         private bool moving;
+        private bool performs;    // a little scene moves him, not the player
+        private Vector2 performedVelocity;
+
+        private Vector2 Velocity => performs ? performedVelocity : motor.Velocity;
+        private Vector2 Facing => performs ? performedVelocity : motor.Facing;
+        private bool Runs => performs || motor.State == PipState.Run;
 
         // How wide the sprite is drawn right now, with the side as its sign; the letters on his back follow it.
         public float Turn => (view == View.Side ? side : 1f) * Mathf.Max(0.2f, width);
@@ -87,12 +93,12 @@ namespace WhisperOnTheRails.Player
         private void CountSteps()
         {
             bool sliding = terrain != null && terrain.IsSliding;
-            float speed = motor.Velocity.magnitude;
+            float speed = Velocity.magnitude;
             moving = speed > 0.3f && !sliding;
             if (!moving)
                 return;
             float perUnit = view != View.Side ? walkFramesPerUnit * Mathf.Lerp(1f, 0.75f, (speed - 3.2f) / 2.6f)
-                : motor.State == PipState.Run ? runFramesPerUnit
+                : Runs ? runFramesPerUnit
                 : motor.State == PipState.Sneak ? sneakFramesPerUnit : walkFramesPerUnit;
             stepClock = Mathf.Repeat(stepClock + speed * perUnit * Time.deltaTime, AllSteps);
         }
@@ -121,13 +127,24 @@ namespace WhisperOnTheRails.Player
         private void ShowState()
         {
             bool hop = motor.IsAirborne && motor.State != PipState.Bump;
-            int state = hop ? HopState : (int)motor.State;
+            int state = hop ? HopState : (int)(performs ? PipState.Run : motor.State);
             if (state == shownState)
                 return;
             shownState = state;
             freezeAfter = Time.time + 0.06f; // let the new picture appear before the ice stops his paws
             animator.SetInteger(StateParam, state);
         }
+
+        // For small scenes like getting off the train: he runs this way although nobody steers him.
+        public void Perform(Vector2 velocity)
+        {
+            if (!performs) // he already looks the right way when he appears
+                view = Mathf.Abs(velocity.y) > Mathf.Abs(velocity.x) ? (velocity.y > 0f ? View.Up : View.Down) : View.Side;
+            performs = true;
+            performedVelocity = velocity;
+        }
+
+        public void StopPerforming() => performs = false;
 
         // Trembles for a moment, for example with cold paws.
         public void Shiver(float seconds) => shiverUntil = Time.time + seconds;
@@ -141,7 +158,7 @@ namespace WhisperOnTheRails.Player
         // He keeps his view until he clearly walks another way, so diagonals do not flicker.
         private void TurnToFacing()
         {
-            Vector2 f = motor.Facing;
+            Vector2 f = Facing;
             bool onlySide = motor.IsAirborne || motor.IsStunned || motor.State == PipState.Whisper;
             float edge = view == View.Side ? 1.3f : 0.8f;
             View wanted = !onlySide && Mathf.Abs(f.y) > Mathf.Abs(f.x) * edge ? (f.y < 0f ? View.Down : View.Up) : View.Side;
@@ -204,10 +221,10 @@ namespace WhisperOnTheRails.Player
                 return;
             }
             bool side = view == View.Side;
-            int frames = side && motor.State == PipState.Run ? RunFrames : side && motor.State == PipState.Sneak ? SneakFrames : StepFrames;
+            int frames = side && Runs ? RunFrames : side && motor.State == PipState.Sneak ? SneakFrames : StepFrames;
             float phase = stepClock / frames * 2f * Mathf.PI;
             extra = 0.034f * Mathf.Sin(phase * 2f - 0.9f);
-            tilt = side ? (motor.State == PipState.Run ? -4f : -2f) : 1.7f * Mathf.Sin(phase - 0.5f);
+            tilt = side ? (Runs ? -4f : -2f) : 1.7f * Mathf.Sin(phase - 0.5f);
         }
     }
 }

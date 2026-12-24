@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.Player
 {
-    // Opening shot: the mail train rolls into the station and brakes, and Pip hops off onto the platform.
+    // Opening shot: the mail train rolls into the station and brakes, and Pip hops out of the door and runs
+    // onto the platform, away from us.
     // So the player sees where the game ends: back on this train before midnight.
     public sealed class TrainArrival : MonoBehaviour
     {
@@ -15,7 +16,9 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private ParticleSystem steam;
         [SerializeField] private float rollDistance = 14f;
         [SerializeField] private float rollTime = 2.4f;
-        [SerializeField] private float stepTime = 1f;
+        [SerializeField, Tooltip("How far he hops out of the door")] private float hopDistance = 0.9f;
+        [SerializeField] private float hopTime = 0.34f;
+        [SerializeField] private float runSpeed = 4.6f;
 
         private IEnumerator Start()
         {
@@ -53,19 +56,18 @@ namespace WhisperOnTheRails.Player
             train.position = trainEnd;
             yield return new WaitForSeconds(0.4f);
 
-            // Pip steps out of the door and walks down onto the platform right in front of it.
+            // First a hop out of the door, then he runs up the platform right in front of it.
             Vector3 pipStart = door != null ? door.position : pipEnd;
             if (door != null)
                 pipEnd = new Vector3(door.position.x, pipEnd.y, pipEnd.z);
             foreach (SpriteRenderer s in sprites)
                 s.enabled = true;
-            for (float t = 0f; t < stepTime; t += Time.deltaTime)
-            {
-                float k = Mathf.SmoothStep(0f, 1f, t / stepTime);
-                float bob = Mathf.Abs(Mathf.Sin(k * Mathf.PI * 3f)) * 0.08f; // three small steps
-                pip.transform.position = Vector3.Lerp(pipStart, pipEnd, k) + Vector3.up * bob;
-                yield return null;
-            }
+            var look = pip.GetComponent<PipAnimator>();
+            var steps = pip.GetComponent<PipFootsteps>();
+            yield return PipScene.Hop(pip.transform, look, pipStart, Vector3.MoveTowards(pipStart, pipEnd, hopDistance), hopTime);
+            yield return PipScene.Run(pip.transform, look, steps, pipEnd, runSpeed);
+            if (look != null)
+                look.StopPerforming();
             pip.transform.position = pipEnd;
             SetControl(motor, input, body, true);
         }
