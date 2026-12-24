@@ -107020,18 +107020,12 @@ MonoBehaviour:
     right: {fileID: 21300000, guid: bcccab48b5814d21a123889e0b09456a, type: 3}
     middle: {fileID: 21300000, guid: a0feaf43bcfc4f788262f14723703b98, type: 3}
     keys: {fileID: 21300000, guid: fec41f27f975f2d4b97eea897e8b7a61, type: 3}
-  - title: Shh... be quiet!
-    body: 'Throw an acorn (Q) to lure Hazel away, then sneak past (C).'
-    left: {fileID: 21300000, guid: 48b6b20c923954959305793057ffb518, type: 3}
-    right: {fileID: 21300000, guid: ea44b9f18188462ca4f14b6f3ea87b31, type: 3}
+  - title: 'Stay hidden!'
+    body: 'Hazel hears you and the badger sees you.'
+    left: {fileID: 21300000, guid: ea44b9f18188462ca4f14b6f3ea87b31, type: 3}
+    right: {fileID: 21300000, guid: fe1036b84502c82feb2632e426bc3a06, type: 3}
     middle: {fileID: 0}
     keys: {fileID: 21300000, guid: a565cc8547b18b84d8b9329011206569, type: 3}
-  - title: 'Watch the light!'
-    body: 'The badger sees everything in its light. Sneak around it!'
-    left: {fileID: 21300000, guid: fe1036b84502c82feb2632e426bc3a06, type: 3}
-    right: {fileID: 21300000, guid: c9e42848e283e5b458b4b2e210ffd58c, type: 3}
-    middle: {fileID: 0}
-    keys: {fileID: 0}
   card: {fileID: 268008649}
   title: {fileID: 1386930201}
   body: {fileID: 164268180}

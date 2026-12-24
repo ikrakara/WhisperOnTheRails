@@ -77043,7 +77043,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1058436065
 RectTransform:
   m_ObjectHideFlags: 0
@@ -77077,24 +77077,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.IntroCards
   pages:
-  - title: 'Chapter 2: Midnight Snow'
-    body: 'Snow is loud, ice is slippery. Snowdrifts are slow, but they hide Pip.'
-    left: {fileID: 21300000, guid: 9d3fbd344cd99d84eb6f0f99b84ab583, type: 3}
-    right: {fileID: 21300000, guid: 4399efb91ddd1a749a7ccd95e71a18c2, type: 3}
-    middle: {fileID: 0}
-    keys: {fileID: 0}
-  - title: 'Who is at home?'
-    body: 'Only houses with lit windows wait for mail.'
-    left: {fileID: 21300000, guid: 3a05efcf07205f198c6ea69c1d41d1a0, type: 3}
-    right: {fileID: 21300000, guid: 81f38e6866ed5a7aa417ac1159b8e84a, type: 3}
-    middle: {fileID: 0}
-    keys: {fileID: 0}
-  - title: The foxes are hungry
-    body: 'Two foxes and two owls tonight. Sneak, hide and throw snowballs!'
-    left: {fileID: 21300000, guid: ea44b9f18188462ca4f14b6f3ea87b31, type: 3}
-    right: {fileID: 21300000, guid: 7e978beb82c25f1cb20cd08a438e030c, type: 3}
+  - title: 'Midnight Snow'
+    body: 'Snow is loud, ice is slippery. Only lit houses wait for mail.'
+    left: {fileID: 21300000, guid: 4399efb91ddd1a749a7ccd95e71a18c2, type: 3}
+    right: {fileID: 21300000, guid: 3a05efcf07205f198c6ea69c1d41d1a0, type: 3}
     middle: {fileID: 0}
     keys: {fileID: 21300000, guid: 8591b6de5d635d3faab6b39bfd700c3b, type: 3}
+  - title: 'Find the ticket!'
+    body: 'After the last letter, take the ticket from the ice island.'
+    left: {fileID: 21300000, guid: baff6ae9731d4ac0af3b0250ef31bb4e, type: 3}
+    right: {fileID: 21300000, guid: fdfed84424cd4d14b23e36dea1b85526, type: 3}
+    middle: {fileID: 0}
+    keys: {fileID: 0}
   card: {fileID: 2062504900}
   title: {fileID: 895002834}
   body: {fileID: 1083309359}
