@@ -33,6 +33,7 @@ namespace WhisperOnTheRails.AI
         private bool noiseRequested;
         private float noiseRequestTime = -100f;
         private Vector2 noisePosition;
+        private Vector2 lastKnownPlace; // of the player, during a chase
         private bool carryingLetter;
         private float acornFocusUntil;
         private bool biting;
@@ -48,7 +49,7 @@ namespace WhisperOnTheRails.AI
         public bool FleeToHornPoint => fleeToHornPoint;
         public Transform BurrowTarget => burrow != null ? burrow.transform : null;
         public FleePointSet FleePoints => fleePointSet;
-        public bool CanAttack => Train != null && data != null &&
+        public bool CanAttack => Train != null && data != null && !Train.IsHidden &&
             Vector2.Distance(transform.position, Train.Position) <= data.attackRange;
         // An acorn has her attention: she ignores the player's noises and sees only what is very close.
         public bool IsLured => Time.time < acornFocusUntil;
@@ -196,6 +197,7 @@ namespace WhisperOnTheRails.AI
             noiseRequested = true;
             noiseRequestTime = Time.time;
             noisePosition = noise.Position;
+            EndSearch(); // a fresh noise is a better clue
         }
 
         public void ConsumeNoiseRequest() => noiseRequested = false;
@@ -227,6 +229,27 @@ namespace WhisperOnTheRails.AI
         }
 
         public void ChangeToInvestigate() => ChangeState(investigateState);
+
+        public bool PlayerIsHidden => Train != null && Train.IsHidden;
+
+        public void RememberPlayerPlace()
+        {
+            if (Train != null)
+                lastKnownPlace = Train.Position;
+        }
+
+        // The player got away: she checks the place where she lost him, just like a noise, and then patrols again.
+        public void SearchLastKnownPlace()
+        {
+            noiseRequested = true;
+            noiseRequestTime = Time.time;
+            noisePosition = lastKnownPlace;
+            IsSearching = true;
+            ChangeState(investigateState);
+        }
+
+        public bool IsSearching { get; private set; }
+        public void EndSearch() => IsSearching = false;
         public void ConsumeHornRequest() => hornRequested = false;
         public void ClearHornTarget() => fleeToHornPoint = false;
         public void ChangeToPatrol() => ChangeState(patrolState);

@@ -16,7 +16,7 @@ MonoBehaviour:
   looks:
   - {fileID: 11400000, guid: 02f614e20d4843c0a3505d1aa7ebdeea, type: 2}
   - {fileID: 11400000, guid: e4cdb587be4b4a70b68f8f0d6285bd86, type: 2}
-  moveSpeed: 2
+  moveSpeed: 2.8
   arriveDistance: 0.3
   stuckTime: 1.5
   repathInterval: 0.5

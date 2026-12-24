@@ -25,6 +25,11 @@ namespace WhisperOnTheRails.AI
         public void Tick()
         {
             npc.Listen();
+            if (npc.IsCalled)
+            {
+                npc.ChangeStateToAlert();
+                return;
+            }
 
             if (!reachedHidePoint && npc.ArrivedAtTarget)
             {

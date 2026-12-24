@@ -2,24 +2,29 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using WhisperOnTheRails.Core;
+using WhisperOnTheRails.Train;
 
 namespace WhisperOnTheRails.Player
 {
     // Deep water. Pip can only cross it on stones, rafts and ice floes, and the gaps between them must
     // be hopped. When the ground is gone (he walked off a stone, or a floe sank under him) he may still
     // hop for a very short moment: coyote time, see CanTakeOff. After that he falls in with a loud
-    // splash and climbs out where he last stood on firm ground.
+    // splash, jumps out where he last stood on firm ground and loses a heart.
     [RequireComponent(typeof(PipMotor))]
     public sealed class PipWater : MonoBehaviour
     {
-        private const float StepEdge = 0.05f; // a paw may stick out this far over the edge of a stone
-        private const float LandingHelp = 0.3f; // a hop that just misses a stone or the shore still ends on it
+        private const float StepEdge = 0.15f; // a paw may stick out this far over the edge of a stone
+        private const float LandingHelp = 0.42f; // a hop that just misses a stone or the shore still ends on it
+        private const float HelpSpeed = 9f;
         private const float ShoreEdge = 0.4f; // he climbs out at least this far from the water
 
         private static readonly Vector2[] Sides = { Vector2.right, Vector2.left, Vector2.down, Vector2.up };
 
         [SerializeField] private float splashNoise = 7f;
         [SerializeField, Tooltip("Seconds until Pip has climbed out again")] private float climbTime = 1.1f;
+        [SerializeField, Tooltip("One heart = 10")] private int fallDamage = 10;
+        [SerializeField] private float shiverTime = 0.7f;
+        [SerializeField] private float jumpOutTime = 0.45f;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip splashClip;
         [SerializeField] private ParticleSystem splash;
@@ -31,9 +36,11 @@ namespace WhisperOnTheRails.Player
         private PipMotor motor;
         private PipNoise noise;
         private PipAnimator look;
+        private TrainDurability health;
         private float lastGroundedTime;
         private Vector3 firmGround;
         private bool inTheAir;
+        private Vector2 help; // the rest of the way onto the stone after a hop that was a bit short
 
         private Vector2 Feet => (Vector2)transform.position + Vector2.up * 0.1f;
         public bool IsFalling { get; private set; }
@@ -46,6 +53,7 @@ namespace WhisperOnTheRails.Player
             motor = GetComponent<PipMotor>();
             noise = GetComponent<PipNoise>();
             look = GetComponent<PipAnimator>();
+            health = GetComponent<TrainDurability>();
             firmGround = transform.position;
         }
 
@@ -72,19 +80,22 @@ namespace WhisperOnTheRails.Player
             }
             Vector2 edge = step.ClosestPoint(Feet);
             Vector2 inside = Vector2.MoveTowards(edge, step.bounds.center, 0.1f);
-            transform.position += (Vector3)(inside - Feet);
+            help = inside - Feet;
         }
 
         // The same help for a hop that ends just before the shore.
         private void ReachShore()
         {
-            foreach (Vector2 side in Sides)
+            for (float way = 0.1f; way <= LandingHelp; way += 0.1f)
             {
-                Vector2 point = Feet + side * LandingHelp;
-                if (waters.Exists(water => water != null && water.OverlapPoint(point)))
-                    continue;
-                transform.position += (Vector3)(side * LandingHelp);
-                return;
+                foreach (Vector2 side in Sides)
+                {
+                    Vector2 point = Feet + side * way;
+                    if (waters.Exists(water => water != null && water.OverlapPoint(point)))
+                        continue;
+                    help = side * way;
+                    return;
+                }
             }
         }
 
@@ -101,6 +112,14 @@ namespace WhisperOnTheRails.Player
             {
                 inTheAir = false;
                 HelpLanding(); // before he can fall in
+            }
+            if (help != Vector2.zero)
+            {
+                Vector2 step = Vector2.ClampMagnitude(help, HelpSpeed * Time.deltaTime);
+                help -= step;
+                transform.position += (Vector3)step;
+                lastGroundedTime = Time.time;
+                return;
             }
             if (!OverWater)
             {
@@ -145,10 +164,26 @@ namespace WhisperOnTheRails.Player
             Show(false);
 
             yield return new WaitForSeconds(climbTime);
-            transform.position = firmGround;
+            // He jumps out of the water onto the firm ground.
+            Vector3 surface = transform.position;
+            if (splash != null)
+                splash.Emit(10);
             Show(true);
+            yield return PipScene.Hop(transform, look, surface, firmGround, jumpOutTime);
             if (look != null)
-                look.Shiver(0.6f); // cold and wet
+                look.StopPerforming();
+            transform.position = firmGround;
+            motor.Locked = false;
+            yield return null; // PipAiBridge tells the health that he is on the ground again
+            yield return null;
+            if (health != null)
+                health.TakeDamage(fallDamage); // while IsFalling is on, PipHurt does not knock him back into the water
+
+            // Cold and wet: he shivers for a moment, so a key that is still held does not send him straight back in.
+            motor.Locked = true;
+            if (look != null)
+                look.Shiver(shiverTime);
+            yield return new WaitForSeconds(shiverTime);
             motor.Locked = false;
             lastGroundedTime = Time.time;
             IsFalling = false;

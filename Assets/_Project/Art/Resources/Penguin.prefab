@@ -464,13 +464,13 @@ MonoBehaviour:
   debugRegistry: {fileID: 11400000, guid: a8532115946f6594cbd12f099f09be72, type: 2}
   animator: {fileID: 0}
   spriteRoot: {fileID: 2379610722924881260}
-  noticeRange: 3.2
+  noticeRange: 4.5
   followDistance: 1.3
   loseRange: 9
   followTime: 25
   snowballRange: 7
   playTime: 5
-  boredTime: 9
+  boredTime: 5
   strollRange: 3
 --- !u!82 &1332515383392515459
 AudioSource:

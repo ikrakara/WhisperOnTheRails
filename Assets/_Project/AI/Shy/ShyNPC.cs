@@ -138,6 +138,7 @@ namespace WhisperOnTheRails.AI
             if (noise.Kind == NoiseKind.Whisper)
             {
                 lastWhisperTime = Time.time;
+                lastScareTime = -100f; // a soft whisper calms him
                 return;
             }
 
@@ -173,6 +174,9 @@ namespace WhisperOnTheRails.AI
             if (!UsesNoise && IsTrainHeard())
                 MarkHeard();
         }
+
+        // Pip whispers right now, and nothing has scared him since.
+        public bool IsCalled => Time.time - lastWhisperTime < 0.5f && lastScareTime < lastWhisperTime;
 
         public bool HeardJustNow => Time.time - lastHeardTime < 0.5f;
 

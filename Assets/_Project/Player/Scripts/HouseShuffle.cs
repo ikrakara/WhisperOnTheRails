@@ -38,7 +38,7 @@ namespace WhisperOnTheRails.Player
         }
 
         private static readonly Vector3 BushOffset = new Vector3(-0.2f, 0.45f, 0f);
-        private static int lastLit = -1; // the plots with mail last time, one bit each
+        private const string LastKey = "L2LastHouses"; // the plots with mail last time, one bit each
 
         [SerializeField] private Plot[] plots;
         [SerializeField] private Home[] homes;
@@ -46,6 +46,7 @@ namespace WhisperOnTheRails.Player
 
         private void Awake()
         {
+            int lastLit = PlayerPrefs.GetInt(LastKey, -1); // saved, so a new start of the game is different too
             List<int> order;
             int lit;
             do
@@ -56,7 +57,7 @@ namespace WhisperOnTheRails.Player
                     lit |= 1 << order[i];
             }
             while (lit == lastLit); // never the same houses twice in a row
-            lastLit = lit;
+            PlayerPrefs.SetInt(LastKey, lit);
 
             for (int i = 0; i < homes.Length; i++)
                 Place(homes[i], plots[order[i]]);

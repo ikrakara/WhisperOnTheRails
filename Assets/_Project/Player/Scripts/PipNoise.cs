@@ -5,7 +5,8 @@ using WhisperOnTheRails.Core;
 
 namespace WhisperOnTheRails.Player
 {
-    // Turns Pip's movement into noises: every footstep, landing and whisper raises a NoiseEvent.
+    // Turns Pip's movement into noises: every footstep, hop, landing and whisper raises a NoiseEvent.
+    // Bushes, reeds, chests and doors add theirs through Emit. All of them fill the noise meter.
     // The ground under Pip (GroundSurface) makes steps louder or quieter.
     [RequireComponent(typeof(PipMotor))]
     public sealed class PipNoise : MonoBehaviour
@@ -16,6 +17,8 @@ namespace WhisperOnTheRails.Player
 
         private readonly List<GroundSurface> surfaces = new List<GroundSurface>();
         private PipMotor motor;
+        private const float WhisperLoudness = 0.25f; // one bar: Hazel does not come for a whisper
+
         private float stepTimer;
         private bool wasMoving;
 
@@ -54,19 +57,23 @@ namespace WhisperOnTheRails.Player
         private void OnEnable()
         {
             motor.Landed += OnLanded;
+            motor.Hopped += OnHopped;
         }
 
         private void OnDisable()
         {
             motor.Landed -= OnLanded;
+            motor.Hopped -= OnHopped;
         }
 
         private void OnLanded()
         {
             GroundSurface surface = CurrentSurface;
-            float radius = motor.Data.walkNoise * (surface != null ? surface.NoiseMultiplier : 1f);
+            float radius = motor.Data.landingNoise * (surface != null ? surface.NoiseMultiplier : 1f);
             Emit(radius, NoiseKind.Footstep);
         }
+
+        private void OnHopped() => Emit(motor.Data.hopNoise, NoiseKind.Footstep);
 
         private void Update()
         {
@@ -130,8 +137,8 @@ namespace WhisperOnTheRails.Player
         {
             if (kind == NoiseKind.Footstep || kind == NoiseKind.Run)
                 radius *= levelLoudness;
-            if (kind != NoiseKind.Whisper)
-                Loudness = Mathf.Max(Loudness, Mathf.Clamp01(radius / motor.Data.runNoise));
+            float loud = kind == NoiseKind.Whisper ? WhisperLoudness : Mathf.Clamp01(radius / motor.Data.runNoise);
+            Loudness = Mathf.Max(Loudness, loud);
             if (onNoise != null)
                 onNoise.Raise(new NoiseEvent(transform.position, radius, kind, gameObject));
         }

@@ -13,13 +13,13 @@ namespace WhisperOnTheRails.AI
     public sealed class PenguinNPC : NPCBase
     {
         [Header("Penguin")]
-        [SerializeField, Tooltip("Pip has to walk this close to be interesting")] private float noticeRange = 3.2f;
+        [SerializeField, Tooltip("Pip has to walk this close to be interesting")] private float noticeRange = 4.5f;
         [SerializeField, Tooltip("It stops this far behind him")] private float followDistance = 1.3f;
         [SerializeField, Tooltip("It loses him when he is farther away than this")] private float loseRange = 9f;
         [SerializeField, Tooltip("It gets tired of following after this many seconds")] private float followTime = 25f;
         [SerializeField, Tooltip("How far it hears a snowball land")] private float snowballRange = 7f;
         [SerializeField, Tooltip("Seconds it plays with a snowball")] private float playTime = 5f;
-        [SerializeField, Tooltip("Afterwards it leaves Pip alone for a while")] private float boredTime = 9f;
+        [SerializeField, Tooltip("Afterwards it leaves Pip alone for a while")] private float boredTime = 5f;
         [SerializeField, Tooltip("How far it walks around its place")] private float strollRange = 3f;
 
         private static readonly List<PenguinNPC> All = new List<PenguinNPC>();

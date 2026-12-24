@@ -33,7 +33,7 @@ namespace WhisperOnTheRails.AI
                 lastSeen = Time.time;
             if (Time.time - lastSeen > npc.Data.loseSightTime)
             {
-                npc.ToPatrol();
+                npc.ToSearch();
                 return;
             }
 

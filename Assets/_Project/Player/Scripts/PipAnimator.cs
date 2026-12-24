@@ -19,6 +19,8 @@ namespace WhisperOnTheRails.Player
         private const float BreathTime = 2.2f; // seconds for one breath
         private const float BlinkEvery = 3.4f;
         private const float BlinkTime = 0.14f;
+        public const float ShakePause = 0.5f; // from one shake to the next
+        private const float ShakeTime = 0.36f;
         private const int HopState = 7; // the Animator's hop, next to the PipState numbers
 
         [SerializeField] private Animator animator;
@@ -39,6 +41,8 @@ namespace WhisperOnTheRails.Player
         private int shownState = -1;
         private float freezeAfter;
         private float shiverUntil;
+        private float shakeFrom;
+        private float shakeUntil;
         private Vector2 squash; // x = stretch amount, recovers to zero
         private Vector3 bodyBase;
         private View view = View.Side;
@@ -65,6 +69,8 @@ namespace WhisperOnTheRails.Player
         {
             string[] parts = animatorFrame.Split('_');
             string clip = parts.Length > 1 ? parts[1] : "";
+            if (IsShaking && view == View.Side)
+                return ShakePower > 0f ? "pip_idle_5" : "pip_idle_1"; // eyes closed
             if (view != View.Side)
                 return "pip_" + (view == View.Down ? "down" : "up") + (moving ? "_" + Step(StepFrames) : "idle_" + Breath());
             switch (clip)
@@ -150,6 +156,18 @@ namespace WhisperOnTheRails.Player
         // Trembles for a moment, for example with cold paws.
         public void Shiver(float seconds) => shiverUntil = Time.time + seconds;
 
+        // Shakes something off like a wet dog, once every ShakePause.
+        public void Shake(float seconds)
+        {
+            shakeFrom = Time.time;
+            shakeUntil = Time.time + seconds;
+        }
+
+        private bool IsShaking => Time.time < shakeUntil;
+        // 1 at the start of every shake, then it dies down to 0.
+        private float ShakePower => IsShaking ? Mathf.Clamp01(1f - ShakePhase / ShakeTime) : 0f;
+        private float ShakePhase => Mathf.Repeat(Time.time - shakeFrom, ShakePause);
+
         // A short crouch, for example when he scoops snow.
         public void Duck() => squash = new Vector2(squashAmount, -squashAmount);
 
@@ -160,7 +178,7 @@ namespace WhisperOnTheRails.Player
         private void TurnToFacing()
         {
             Vector2 f = Facing;
-            bool onlySide = motor.IsAirborne || motor.IsStunned || motor.State == PipState.Whisper;
+            bool onlySide = IsShaking || motor.IsAirborne || motor.IsStunned || motor.State == PipState.Whisper;
             float edge = view == View.Side ? 1.3f : 0.8f;
             View wanted = !onlySide && Mathf.Abs(f.y) > Mathf.Abs(f.x) * edge ? (f.y < 0f ? View.Down : View.Up) : View.Side;
             float wantedSide = Mathf.Abs(f.x) > 0.05f ? Mathf.Sign(f.x) : side;
@@ -192,6 +210,9 @@ namespace WhisperOnTheRails.Player
             float targetLean = sliding && view == View.Side ? -slideLean * look : 0f;
             lean = Mathf.MoveTowards(lean, targetLean, slideLean * 8f * Time.deltaTime);
             Weight(out float extra, out float tilt);
+            float wag = ShakePhase * 2f * Mathf.PI * 6.5f;
+            tilt += 13f * Mathf.Sin(wag) * ShakePower;
+            extra -= 0.07f * Mathf.Sin(wag + 1f) * ShakePower;
             Quaternion turn = Quaternion.Euler(0f, 0f, lean + tilt * (view == View.Side ? look : 1f));
             body.transform.localRotation = turn;
 

@@ -89,6 +89,22 @@ namespace WhisperOnTheRails.Train
             }
         }
 
+        // A strawberry or a potion. Returns false when nothing is missing.
+        public bool Heal(int amount)
+        {
+            if (amount <= 0 || current <= 0 || current >= Max)
+            {
+                return false;
+            }
+
+            current = Mathf.Min(Max, current + amount);
+            if (onDurabilityChanged != null)
+            {
+                onDurabilityChanged.Raise(current);
+            }
+            return true;
+        }
+
         private void EndInvulnerability()
         {
             invulnerableLeft = 0f;

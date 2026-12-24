@@ -13,7 +13,9 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private RectTransform badge;
         [SerializeField, Tooltip("Shows Mother Owl; the frames come from the sheet in Resources")] private Image picture;
         [SerializeField] private float showTime = 2.6f;
-        [SerializeField] private float reminderScale = 0.6f;
+        [SerializeField] private float reminderScale = 0.55f;
+        [SerializeField, Tooltip("The reminder shows under the noise meter, so Pip stays visible (from the top right corner)")]
+        private Vector2 reminderPlace = new Vector2(-225f, -200f);
 
         private const string PictureName = "Cat"; // the name of the picture in L1 and L2
         private const string SheetName = "shh_owl_sheet";
@@ -91,6 +93,8 @@ namespace WhisperOnTheRails.Player
             if (reminded || Time.timeSinceLevelLoad < 2f)
                 return;
             reminded = true;
+            badge.anchorMin = badge.anchorMax = Vector2.one;
+            badge.anchoredPosition = reminderPlace;
             Play(reminderScale, showTime * 0.6f);
         }
 

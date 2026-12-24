@@ -55,6 +55,7 @@ namespace WhisperOnTheRails.Data
         [Min(0f)] public float whisperLureTime = 3f;
         [Tooltip("Hazel looks around this long at the place of a noise before patrolling again.")]
         [Min(0f)] public float investigateLookTime = 1.5f;
+        [Min(0f), Tooltip("Seconds she looks around at the place where she lost the player")] public float searchLookTime = 2.5f;
         [Tooltip("Hazel ignores a noise older than this when she gets back to patrol.")]
         [Min(0f)] public float noiseRequestLifetime = 1.5f;
         [Tooltip("Longest time an acorn can keep Hazel busy; the lure ends earlier when she has finished looking.")]

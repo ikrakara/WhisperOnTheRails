@@ -35,9 +35,11 @@ Empty folders carry a `.gitkeep` so their `.meta` files never become orphans.
 
 ## 3. Layers, sorting, physics, project settings (indices are frozen)
 
-| Index | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
-|---|---|---|---|---|---|---|---|
-| Layer | Train | NPC | Obstacle | Rail | Hazard | Interactable | Sensor |
+| Index | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
+|---|---|---|---|---|---|---|---|---|---|
+| Layer | Train | NPC | Obstacle | Rail | Hazard | Interactable | Sensor | Minimap | LowObstacle |
+
+`LowObstacle` = mailboxes, stumps, signs and lantern posts: they block walking (Pip and the NPC grid) but not the NPC sight rays.
 
 Sorting layers (bottom to top): `Default` < `Ground` < `Rails` < `Characters` < `Overlay`
 
@@ -204,8 +206,8 @@ done
 
 ## 10. Sandbox rules
 
-- Dummies and probes (`TriggerProbe`, `NpcDebugDummy`, `RecipientDummy`, `DamageProbe`, `TrainDummy`) live only in `Sandbox_Ikranur` / `Sandbox_Sema`, never in L1, L2, MainMenu or any prefab used by them.
-- Temporary exception (contract-v2): `L1.unity` and `L2.unity` contain `RecipientDummy` objects under `TEMP_RecipientDummies_RemoveWhenWorldIsIn` until the `L1_World` / `L2_World` instances with the real recipients are added. Ikranur removes them in that PR. Until then the dummy check may list these two scenes besides the sandboxes.
+- Dummies (`RecipientDummy`, `TrainDummy`) live only in `Sandbox_Sema`, never in L1, L2, MainMenu or any prefab used by them.
+- `Sandbox_Ikranur`, its probes and the one-time scene setup tools were removed before the submission; they stay in the Git history.
 - Sema's temporary rails live in `Assets/_Project/Level/SandboxOnly/`. They are deleted in the same PR that adds the `L1_Rails` instance to `Sandbox_Sema`. After that PR, `git ls-files Assets/_Project/Level/SandboxOnly` prints nothing, and there is exactly one Rail-layer tilemap in the sandbox.
 - Sandboxes are never added to the build scene list (Ikranur owns the list: MainMenu, L1, L2).
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,9 +8,9 @@ using UnityEngine.UI;
 
 namespace WhisperOnTheRails.Player
 {
-    // The story and the controls at the start of the game as a few illustrated pop-up cards.
-    // The game waits (time scale 0) until the last card is closed. Shown once per run of the game:
-    // not again after a restart, and level 2 has no cards.
+    // The story, the controls and what is new, as a few illustrated pop-up cards at the start of a level.
+    // The game waits (time scale 0) until the last card is closed. Every level shows its own cards
+    // once per run of the game, not again after a restart.
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class IntroCards : MonoBehaviour
     {
@@ -38,7 +39,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private AudioClip pageSound;
         [SerializeField] private float popTime = 0.28f;
 
-        private static bool shown;
+        private static readonly HashSet<string> Read = new HashSet<string>(); // levels whose cards were read
 
         private CanvasGroup group;
 
@@ -46,11 +47,11 @@ namespace WhisperOnTheRails.Player
         public static event Action Finished;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetShown() => shown = false;
+        private static void ForgetRead() => Read.Clear();
 
         private void Awake()
         {
-            if (shown)
+            if (Read.Contains(gameObject.scene.name))
                 gameObject.SetActive(false);
         }
 
@@ -75,7 +76,7 @@ namespace WhisperOnTheRails.Player
                     audioSource.PlayOneShot(pageSound);
             }
 
-            shown = true;
+            Read.Add(gameObject.scene.name);
             Time.timeScale = 1f;
             Finished?.Invoke();
             for (float t = 0f; t < 0.3f; t += Time.unscaledDeltaTime)

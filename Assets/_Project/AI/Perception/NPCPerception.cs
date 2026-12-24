@@ -18,6 +18,7 @@ namespace WhisperOnTheRails.AI
 
         public bool HasTrainAnchor => anchor != null;
         public bool UsesNoise => onNoise != null;
+        public NoiseEventChannel NoiseChannel => onNoise; // for animals that make noise themselves
 
         // Raised for every noise this NPC can hear (inside the noise radius, not made by itself).
         public event Action<NoiseEvent> NoiseHeard;
@@ -75,7 +76,7 @@ namespace WhisperOnTheRails.AI
         public bool CanSeeTrain(float sightRange)
         {
             TrainRuntimeState train = Train;
-            if (train == null)
+            if (train == null || train.IsHidden) // a bush hides him from everybody
             {
                 RayEnd = transform.position;
                 RayClear = false;

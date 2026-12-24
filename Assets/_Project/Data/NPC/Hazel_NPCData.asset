@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Hazel
   looks:
   - {fileID: 11400000, guid: ab2487ef3f694f7cae17e10bf2e72e34, type: 2}
-  moveSpeed: 2.5
+  moveSpeed: 2.7
   arriveDistance: 0.3
   stuckTime: 1.5
   repathInterval: 0.5
