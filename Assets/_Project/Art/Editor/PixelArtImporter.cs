@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.Art
 {
-    // Imports every texture under Art/Characters as a crisp pixel-art sprite:
-    // 32 pixels per unit (one grid cell), point filtering, no compression.
+    // Imports a new texture under Art/Characters as a crisp pixel-art sprite: 120 pixels per unit,
+    // point filtering, no compression. A texture that already has a .meta file keeps its own settings.
     public sealed class PixelArtImporter : AssetPostprocessor
     {
         private const string Folder = "Assets/_Project/Art/Characters/";
@@ -15,9 +15,12 @@ namespace WhisperOnTheRails.Art
                 return;
 
             TextureImporter importer = (TextureImporter)assetImporter;
+            if (!importer.importSettingsMissing)
+                return;
+
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spritePixelsPerUnit = 32f;
+            importer.spritePixelsPerUnit = 120f;
             importer.filterMode = FilterMode.Point;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.alphaIsTransparency = true;
