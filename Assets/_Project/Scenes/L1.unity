@@ -17712,6 +17712,7 @@ MonoBehaviour:
   bumpShake: 0.18
   dashShake: 0.06
   flashColor: {r: 1, g: 0.55, b: 0.55, a: 1}
+  stepDust: {r: 0.93, g: 0.84, b: 0.66, a: 0.4}
 --- !u!114 &367016189
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -76223,7 +76224,7 @@ MonoBehaviour:
   m_BlendStyleIndex: 0
   m_FalloffIntensity: 0.5
   m_Color: {r: 0.75, g: 0.8, b: 1, a: 1}
-  m_Intensity: 0.55
+  m_Intensity: 0.3
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
   m_ApplyToSortingLayers: 00000000c5a94d285dd8e23559c2af9c13c9029e
@@ -76247,7 +76248,7 @@ MonoBehaviour:
   m_PointLightInnerAngle: 360
   m_PointLightOuterAngle: 360
   m_PointLightInnerRadius: 0
-  m_PointLightOuterRadius: 2.6
+  m_PointLightOuterRadius: 2.2
   m_ShapeLightParametricSides: 5
   m_ShapeLightParametricAngleOffset: 0
   m_ShapeLightParametricRadius: 1
@@ -107014,7 +107015,7 @@ MonoBehaviour:
     middle: {fileID: 0}
     keys: {fileID: 21300000, guid: b157d97fe088a954687751b49e9dec30, type: 3}
   - title: Deliver 3 invitations
-    body: 'Follow the lanterns. Press E at a mailbox.'
+    body: 'Press E at a mailbox. Get back on the train before midnight!'
     left: {fileID: 21300000, guid: 4590b47d97224a6d8d8760755282ec5d, type: 3}
     right: {fileID: 21300000, guid: bcccab48b5814d21a123889e0b09456a, type: 3}
     middle: {fileID: 21300000, guid: a0feaf43bcfc4f788262f14723703b98, type: 3}
@@ -107030,12 +107031,6 @@ MonoBehaviour:
     left: {fileID: 21300000, guid: fe1036b84502c82feb2632e426bc3a06, type: 3}
     right: {fileID: 21300000, guid: c9e42848e283e5b458b4b2e210ffd58c, type: 3}
     middle: {fileID: 0}
-    keys: {fileID: 0}
-  - title: Catch the night train!
-    body: 'Deliver all 3 letters and get back on board before midnight!'
-    left: {fileID: 0}
-    right: {fileID: 0}
-    middle: {fileID: 21300000, guid: 21d05adf796b5d26a6990e21038e3d51, type: 3}
     keys: {fileID: 0}
   card: {fileID: 268008649}
   title: {fileID: 1386930201}
@@ -116982,7 +116977,7 @@ Transform:
   m_GameObject: {fileID: 1819633826}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -19.7, y: 5.1, z: 0}
+  m_LocalPosition: {x: -18.7, y: 7.7, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -125122,6 +125117,7 @@ MonoBehaviour:
   whistle: {fileID: 8300000, guid: 3a8242be90e4ecf4a98525afad37b859, type: 3}
   steam: {fileID: 448373514}
   departTime: 2.2
+  ticket: {fileID: 0}
 --- !u!82 &1961224583
 AudioSource:
   m_ObjectHideFlags: 0
@@ -125324,7 +125320,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: ba629c21ba1fb0946a4882b7dd4ac1e8, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -125451,7 +125447,7 @@ ParticleSystem:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-  moveWithTransform: 1
+  moveWithTransform: 0
   moveWithCustomTransform: {fileID: 0}
   scalingMode: 1
   randomSeed: 0
@@ -171341,7 +171337,9 @@ MonoBehaviour:
   pip: {fileID: 367016191}
   picture: {fileID: 1921141714}
   eatenPicture: {fileID: 21300000, guid: 93c3e659164b521e94b6a8d25f981526, type: 3}
-  strawberry: {fileID: 21300000, guid: fa636282abb65b6ab2fde561bf359f09, type: 3}
+  closedPicture: {fileID: 0}
+  lamp: {fileID: 0}
+  food: {fileID: 21300000, guid: fa636282abb65b6ab2fde561bf359f09, type: 3}
   hint: {fileID: 999980070}
   strength: 10
   reach: 1.8
@@ -171599,12 +171597,13 @@ MonoBehaviour:
   climbDistance: 1.55
   audioSource: {fileID: 367016180}
   thud: {fileID: 8300000, guid: 3220637e25267234e947ab5759015733, type: 3}
-  cleanTime: 5
+  cleanTime: 2
   pipBody: {fileID: 1025545583}
   mud: {fileID: 995300003}
   mudDrop: {fileID: 21300000, guid: 05befee5514454c68683626d677e3a64, type: 3}
   squelch: {fileID: 8300000, guid: 45f39be20fad2884fa634d50b1dd5180, type: 3}
   banner: {fileID: 981000021}
+  message: Muddy paws!
 --- !u!1 &995100009
 GameObject:
   m_ObjectHideFlags: 0
@@ -171856,12 +171855,13 @@ MonoBehaviour:
   climbDistance: 1.55
   audioSource: {fileID: 367016180}
   thud: {fileID: 8300000, guid: 3220637e25267234e947ab5759015733, type: 3}
-  cleanTime: 5
+  cleanTime: 2
   pipBody: {fileID: 1025545583}
   mud: {fileID: 995300006}
   mudDrop: {fileID: 21300000, guid: 05befee5514454c68683626d677e3a64, type: 3}
   squelch: {fileID: 8300000, guid: 45f39be20fad2884fa634d50b1dd5180, type: 3}
   banner: {fileID: 981000021}
+  message: Muddy paws!
 --- !u!1 &995300001
 GameObject:
   m_ObjectHideFlags: 0

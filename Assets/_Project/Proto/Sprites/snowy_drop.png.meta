@@ -1,15 +1,15 @@
 fileFormatVersion: 2
-guid: cd7dcb311c665b5781441648503a59e6
+guid: 6ac7be034b3849b3a3b31d6f9ebc5480
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6270072182535826064
-    second: train_icon_0
+      213: 6545382614753218560
+    second: bush_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 1
+    enableMipMap: 0
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -48,10 +48,10 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 1
   spriteExtrude: 1
-  spriteMeshType: 0
+  spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 256
+  spritePixelsToUnits: 150
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: train_icon_0
+      name: bush_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 64
-        height: 36
+        width: 44
+        height: 30
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 075d4ebf19a3cf8a0800000000000000
-      internalID: -6270072182535826064
+      spriteID: 00012672fced5da50800000000000000
+      internalID: 6545382614753218560
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      train_icon_0: -6270072182535826064
+      bush_0: 6545382614753218560
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
