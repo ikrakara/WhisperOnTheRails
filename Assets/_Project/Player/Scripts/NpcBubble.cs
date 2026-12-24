@@ -5,7 +5,8 @@ namespace WhisperOnTheRails.Player
 {
     // Shows what an NPC is thinking above its head, so the player can read the AI:
     // Mino waiting for mail = letter, alarmed or hiding = question mark, coming over = heart;
-    // Hazel or the guard chasing = red exclamation mark, the guard having doubts = question mark.
+    // Hazel or the guard chasing = red exclamation mark, the guard having doubts or reading footprints =
+    // question mark, the penguin following Pip or playing = heart.
     public sealed class NpcBubble : MonoBehaviour
     {
         [SerializeField] private NPCBase npc;
@@ -37,10 +38,13 @@ namespace WhisperOnTheRails.Player
                 case "GuardChaseState":
                     return alert;
                 case "GuardSuspectState":
+                case "GuardTrackState":
                 case "ShyAlertState":
                 case "ShyHideState":
                     return question;
                 case "ShyApproachState":
+                case "PenguinFollowState":
+                case "PenguinPlayState":
                     return heart;
                 case "ShyIdleState":
                     return npc is ShyNPC shy && !shy.IsDelivered ? letter : null;

@@ -8,6 +8,7 @@ namespace WhisperOnTheRails.AI
     // Owl on a branch: Sleep -> (hears a noise) -> Awake, looks around -> (sees the player) -> Alarm.
     // The alarm is a loud noise event at the player's position, so Hazel comes and Mino hides.
     // The owl never moves, so it needs no grid or mover.
+    [DefaultExecutionOrder(5)] // after SpriteFacing, before the picture is drawn
     public sealed class OwlNPC : MonoBehaviour, INpcDebugSource
     {
         [SerializeField] private NPCData data;
@@ -25,6 +26,9 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private Sprite[] alarmFrames;
         [SerializeField, Min(0.1f)] private float framesPerSecond = 3f;
 
+        private static readonly Vector2[] LookAround = { Vector2.down, Vector2.left, Vector2.down, Vector2.right };
+        private const float LookTime = 0.9f;
+
         private readonly NPCStateMachine stateMachine = new NPCStateMachine();
         private static readonly List<Vector3> NoPath = new List<Vector3>();
 
@@ -32,6 +36,10 @@ namespace WhisperOnTheRails.AI
         private OwlAwakeState awakeState;
         private OwlAlarmState alarmState;
         private Sprite[] frames;
+        private NpcLook look;
+        private SpriteFacing facing;
+        private BodyMotion motion;
+        private IState shownState;
         private bool woken;
 
         public NPCData Data => data;
@@ -53,6 +61,10 @@ namespace WhisperOnTheRails.AI
                 perception = GetComponent<NPCPerception>();
             if (body == null)
                 body = GetComponentInChildren<SpriteRenderer>();
+            facing = GetComponent<SpriteFacing>();
+            look = data != null && body != null ? data.FindLook(body.sprite) : null;
+            if (look != null)
+                motion = new BodyMotion(body.transform, look.FeetBelow, look.Bounce);
 
             sleepState = new OwlSleepState(this);
             awakeState = new OwlAwakeState(this);
@@ -129,11 +141,53 @@ namespace WhisperOnTheRails.AI
 
         private void Animate()
         {
+            if (body != null && look != null)
+            {
+                AnimateLook();
+                return;
+            }
             if (body == null || frames == null || frames.Length == 0)
                 return;
             int index = Mathf.FloorToInt(Time.time * framesPerSecond) % frames.Length;
             if (frames[index] != null)
                 body.sprite = frames[index];
+        }
+
+        // Breathes, starts when it wakes up or gives the alarm, and moves up and down with its wings.
+        private void LateUpdate()
+        {
+            if (motion == null)
+                return;
+            IState state = stateMachine.CurrentState;
+            if (state != shownState && shownState != null && state != sleepState)
+                motion.Start();
+            shownState = state;
+            float flap = state == alarmState ? 0.06f * Mathf.Sin(Time.time * look.SpecialFps * 0.2f * Mathf.PI) : 0f;
+            motion.Apply(facing != null ? facing.Width : 1f, -1f, false, 0f, flap);
+        }
+
+        // Asleep it faces us, awake it turns its head around, in alarm it stares at the player and flaps.
+        private void AnimateLook()
+        {
+            bool asleep = stateMachine.CurrentState == sleepState;
+            bool alarm = stateMachine.CurrentState == alarmState;
+            Vector2 where = Vector2.down;
+            if (alarm && perception.Train != null)
+                where = (Vector2)perception.Train.Position - (Vector2)transform.position;
+            else if (!asleep)
+                where = LookAround[Mathf.FloorToInt(Time.time / LookTime) % LookAround.Length];
+
+            NpcView view = NpcView.Front;
+            if (facing != null)
+            {
+                facing.Face(where);
+                view = facing.View;
+            }
+
+            if (asleep)
+                body.sprite = look.Sleep();
+            else
+                body.sprite = alarm ? look.Special(view, Time.time * look.SpecialFps) : look.Idle(view, Time.time);
         }
     }
 }

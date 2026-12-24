@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Owl_NPCData
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Data.NPCData
   displayName: Owl
+  looks:
+  - {fileID: 11400000, guid: e3c203d47ecf4f7e832faa5964b46f92, type: 2}
   moveSpeed: 0
   arriveDistance: 0.3
   stuckTime: 1.5

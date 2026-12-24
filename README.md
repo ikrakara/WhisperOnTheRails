@@ -33,7 +33,7 @@ lure enemies away, and get back on the train before it leaves.
    burrow; touch the burrow to get it back. The owl wakes up on noise and calls Hazel.
 5. The badger guard cannot hear well, but he sees everything in the light of his lantern and brings Pip back to the
    train. Sneak past behind him, or throw something so that he looks the other way.
-6. Deep water can only be crossed by hopping. Rafts and ice floes crack and sink under Pip, so keep moving.
+6. Deep water can only be crossed by hopping. Lily pads and ice floes crack and sink under Pip, so keep moving.
 7. In L2 only houses with lit windows wait for mail, and the train needs its signal lamp: fetch it from the island in
    the frozen lake and hang it on the signal post.
 8. When all letters are delivered, board the train at the glowing sign before the clock reaches midnight.
@@ -42,7 +42,7 @@ lure enemies away, and get back on the train before it leaves.
 
 ## Levels
 - **L1 Lantern Woods**: three sections with rising difficulty: Lantern Village (safe, learn to deliver),
-  Willow Stream (a broken bridge with a sinking raft, stepping stones, a badger guard), Whisper Grove (dark, Hazel on guard, a sleeping owl).
+  Willow Stream (a broken bridge with sinking lily pads, stepping stones, a badger guard), Whisper Grove (dark, Hazel on guard, a sleeping owl).
 - **L2 Midnight Snow**: a new, harder map in the first snow: Lantern Village, Frozen Brook, Snowy Meadow and Moonlit Pines. Pip slides on the ice,
   snowdrifts slow him down but hide him, steps are 35% louder on crunchy snow, and there is a
   second Hazel, a second owl and two badger guards. Six houses, but only three of them wait for mail, and it is
@@ -52,7 +52,7 @@ lure enemies away, and get back on the train before it leaves.
 | Criterion | What we built | Where |
 |---|---|---|
 | NPC and enemy AI (25) | **Hazel** (enemy): Patrol, Investigate (noise), Chase, Attack (steals a letter), Flee to burrow. **Mino / Turtle / Mother Owl** (shy recipients): Idle, Alert, Hide, Approach. **Owl**: Sleep, Awake, Alarm (alerts Hazel). **Badger guard**: Patrol, Suspect, Chase; he sees in a cone of light and can be distracted with an acorn. Detection: range + line of sight with `Physics2D.Raycast`, plus hearing through noise events. Grid A* pathfinding around obstacles. All values in `NPCData` ScriptableObjects. Debug: press F1 in game for the AI overlay (state, sight ray, A* path); scene `Level/Sandbox_Sema` + T runs 16 automated AI checks | `Assets/_Project/AI`, `Data/NPC` |
-| Player control and game feel (15) | New Input System, acceleration curve, **coyote time** and **hop buffer**, screen shake, squash and stretch, dust and noise rings, sinking rafts and ice floes that need the coyote-time hop, deep water, controls explained in game (cards, key bar) | `Player/Scripts/PipMotor.cs`, `PipWater.cs` (coyote time), `PipInput.cs`, `PipData.asset` |
+| Player control and game feel (15) | New Input System, acceleration curve, **coyote time** and **hop buffer**, screen shake, squash and stretch, dust and noise rings, sinking lily pads and ice floes that need the coyote-time hop, deep water, controls explained in game (cards, key bar) | `Player/Scripts/PipMotor.cs`, `PipWater.cs` (coyote time), `PipInput.cs`, `PipData.asset` |
 | Core loop and game state (10) | Clear goal, win (board the train) and lose (time out / health), main menu, pause, game over, restart, next level, central `GameStateManager` | `Core/Runtime/GameStateManager.cs`, `UI` |
 | Level design (10) | Two levels; L1 has three sections with rising difficulty; ground built on a **Tilemap**; guided by the lantern path, signs and the minimap | `Scenes/L1.unity`, `Scenes/L2.unity`, `Player/Editor/ZonesSetup.cs` |
 | 2D physics and interaction (8) | Rigidbody2D, colliders, triggers and layers; interactive objects: acorns and snowballs (throw and pick up), bushes (hide), deep water, cracking steps, the signal lamp, a giraffe that drops things on Pip, mailboxes, burrow (get letters back), train door | `Player/Scripts`, `Delivery` |
@@ -69,6 +69,7 @@ lure enemies away, and get back on the train before it leaves.
 | Music "A Christmas Tale" (L2) | lena_orsa ([freesound.org/s/414673](https://freesound.org/s/414673)) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
 | "Footsteps In Slush" (L1 footsteps, cut into single steps) | theplax ([freesound.org/s/614939](https://freesound.org/s/614939)) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | "Footsteps in Snow" (L2 footsteps) | SoundBiterSFX / VoiceBosch ([freesound.org/s/730914](https://freesound.org/s/730914)) | CC0 |
+| "Snow cracking steps" (steps of the penguin in L2, cut into single steps) | Ar_heo ([freesound.org/s/785480](https://freesound.org/s/785480)) | CC0 |
 | "Four Voices Whispering 6" (whisper) | geoneo0 ([freesound.org/s/193812](https://freesound.org/s/193812)) | CC0 |
 | Jump sounds | 0f9ran, EZduzziteh (OpenGameArt) | CC0 |
 | Tiny Town tiles | Kenney | CC0 |
@@ -76,6 +77,6 @@ lure enemies away, and get back on the train before it leaves.
 | Other sprites and sound effects | made for this project by the team (see the AI note) | - |
 
 ## AI note
-We used AI tools as assistants during development: to draft pixel-art sprites and synthesized sound
+We used AI tools as assistants during development: to draft sprites and synthesized sound
 effects, to suggest and review code, and to help write editor tools and this README. All gameplay and AI
 code was reviewed, tested and integrated by us, and we can explain every part of it.

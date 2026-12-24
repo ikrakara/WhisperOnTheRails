@@ -10,6 +10,15 @@ namespace WhisperOnTheRails.Player
     public sealed class PipAnimator : MonoBehaviour
     {
         private static readonly int StateParam = Animator.StringToHash("State");
+        private const int StepFrames = 16;
+        private const int RunFrames = 10;
+        private const int SneakFrames = 12;
+        private const int AllSteps = 240; // every clip starts again here
+        private const float FeetBelow = 0.6f; // from the middle of the picture to his paws
+        private const int HopFrames = 6;
+        private const float BreathTime = 2.2f; // seconds for one breath
+        private const float BlinkEvery = 3.4f;
+        private const float BlinkTime = 0.14f;
         private const int HopState = 7; // the Animator's hop, next to the PipState numbers
 
         [SerializeField] private Animator animator;
@@ -18,7 +27,9 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private float squashRecovery = 6f;
         [SerializeField, Tooltip("Degrees Pip leans while he slides on ice")] private float slideLean = 12f;
         [SerializeField, Tooltip("Seconds for a turn from one view to another")] private float turnTime = 0.16f;
-        [SerializeField, Tooltip("Steps per second when he walks up or down")] private float verticalStepRate = 7f;
+        [SerializeField, Tooltip("Walk frames per unit he moves, so his paws fit his speed")] private float walkFramesPerUnit = 10.5f;
+        [SerializeField, Tooltip("The same for the run")] private float runFramesPerUnit = 5.6f;
+        [SerializeField, Tooltip("The same for the sneak")] private float sneakFramesPerUnit = 10f;
 
         private enum View { Side, Down, Up }
 
@@ -33,15 +44,64 @@ namespace WhisperOnTheRails.Player
         private View view = View.Side;
         private float side = 1f;  // 1 = looks right, -1 = looks left
         private float width = 1f; // gets narrow and wide again while he turns
-        private float stepClock;
+        private float stepClock;  // walk or run frame, grows with the way he goes
+        private bool moving;
+        private bool performs;    // a little scene moves him, not the player
+        private Vector2 performedVelocity;
+
+        private Vector2 Velocity => performs ? performedVelocity : motor.Velocity;
+        private Vector2 Facing => performs ? performedVelocity : motor.Facing;
+        private bool Runs => performs || motor.State == PipState.Run;
 
         // How wide the sprite is drawn right now, with the side as its sign; the letters on his back follow it.
         public float Turn => (view == View.Side ? side : 1f) * Mathf.Max(0.2f, width);
         public bool FacesCamera => view == View.Down;
         public bool FacesAway => view == View.Up;
 
-        // The picture for walking up or down, or null when he is seen from the side.
-        public string VerticalFrame { get; private set; }
+        // The Animator chose the clip (pip_walk_2 is the walk); this picks the frame that fits how far he went.
+        // Walking towards or away from the camera has clips of its own.
+        public string PickFrame(string animatorFrame)
+        {
+            string[] parts = animatorFrame.Split('_');
+            string clip = parts.Length > 1 ? parts[1] : "";
+            if (view != View.Side)
+                return "pip_" + (view == View.Down ? "down" : "up") + (moving ? "_" + Step(StepFrames) : "idle_" + Breath());
+            switch (clip)
+            {
+                case "idle": return "pip_idle_" + Breath();
+                case "walk": return "pip_walk_" + Step(StepFrames);
+                case "run": return "pip_run_" + Step(RunFrames);
+                case "sneak": return "pip_sneak_" + Step(SneakFrames);
+                case "hop":
+                    float progress = motor.IsAirborne ? motor.HopProgress : 1f;
+                    return "pip_hop_" + (Mathf.Min((int)(progress * HopFrames), HopFrames - 1) + 1);
+                default: return animatorFrame; // hit, whisper and dash
+            }
+        }
+
+        private int Step(int count) => (int)stepClock % count + 1;
+
+        // 1 to 4 = breathing in, 5 = blink.
+        private static int Breath()
+        {
+            if (Mathf.Repeat(Time.time, BlinkEvery) < BlinkTime)
+                return 5;
+            return Mathf.RoundToInt(1.5f - 1.5f * Mathf.Cos(Time.time / BreathTime * 2f * Mathf.PI)) + 1;
+        }
+
+        // The paws move with the distance he really goes; on ice they stop.
+        private void CountSteps()
+        {
+            bool sliding = terrain != null && terrain.IsSliding;
+            float speed = Velocity.magnitude;
+            moving = speed > 0.3f && !sliding;
+            if (!moving)
+                return;
+            float perUnit = view != View.Side ? walkFramesPerUnit * Mathf.Lerp(1f, 0.75f, (speed - 3.2f) / 2.6f)
+                : Runs ? runFramesPerUnit
+                : motor.State == PipState.Sneak ? sneakFramesPerUnit : walkFramesPerUnit;
+            stepClock = Mathf.Repeat(stepClock + speed * perUnit * Time.deltaTime, AllSteps);
+        }
 
         private void Awake()
         {
@@ -67,13 +127,24 @@ namespace WhisperOnTheRails.Player
         private void ShowState()
         {
             bool hop = motor.IsAirborne && motor.State != PipState.Bump;
-            int state = hop ? HopState : (int)motor.State;
+            int state = hop ? HopState : (int)(performs ? PipState.Run : motor.State);
             if (state == shownState)
                 return;
             shownState = state;
             freezeAfter = Time.time + 0.06f; // let the new picture appear before the ice stops his paws
             animator.SetInteger(StateParam, state);
         }
+
+        // For small scenes like getting off the train: he runs this way although nobody steers him.
+        public void Perform(Vector2 velocity)
+        {
+            if (!performs) // he already looks the right way when he appears
+                view = Mathf.Abs(velocity.y) > Mathf.Abs(velocity.x) ? (velocity.y > 0f ? View.Up : View.Down) : View.Side;
+            performs = true;
+            performedVelocity = velocity;
+        }
+
+        public void StopPerforming() => performs = false;
 
         // Trembles for a moment, for example with cold paws.
         public void Shiver(float seconds) => shiverUntil = Time.time + seconds;
@@ -87,7 +158,7 @@ namespace WhisperOnTheRails.Player
         // He keeps his view until he clearly walks another way, so diagonals do not flicker.
         private void TurnToFacing()
         {
-            Vector2 f = motor.Facing;
+            Vector2 f = Facing;
             bool onlySide = motor.IsAirborne || motor.IsStunned || motor.State == PipState.Whisper;
             float edge = view == View.Side ? 1.3f : 0.8f;
             View wanted = !onlySide && Mathf.Abs(f.y) > Mathf.Abs(f.x) * edge ? (f.y < 0f ? View.Down : View.Up) : View.Side;
@@ -100,15 +171,6 @@ namespace WhisperOnTheRails.Player
                 view = wanted;
                 side = wantedSide;
             }
-
-            VerticalFrame = null;
-            if (view == View.Side)
-                return;
-            bool walking = motor.Velocity.sqrMagnitude > 0.1f && (terrain == null || !terrain.IsSliding);
-            float rate = verticalStepRate * Mathf.Clamp(motor.Velocity.magnitude / 3.2f, 0.6f, 1.7f);
-            stepClock = walking ? stepClock + rate * Time.deltaTime : 0f;
-            int step = walking ? 2 + Mathf.FloorToInt(stepClock) % 2 : 1;
-            VerticalFrame = (view == View.Down ? "pip_down_" : "pip_up_") + step;
         }
 
         private void LateUpdate()
@@ -116,6 +178,7 @@ namespace WhisperOnTheRails.Player
             if (body == null)
                 return;
             TurnToFacing();
+            CountSteps();
             body.flipX = view == View.Side && side < 0f;
 
             bool sliding = terrain != null && terrain.IsSliding;
@@ -127,13 +190,41 @@ namespace WhisperOnTheRails.Player
             float look = body.flipX ? -1f : 1f;
             float targetLean = sliding && view == View.Side ? -slideLean * look : 0f;
             lean = Mathf.MoveTowards(lean, targetLean, slideLean * 8f * Time.deltaTime);
-            body.transform.localRotation = Quaternion.Euler(0f, 0f, lean);
+            Weight(out float extra, out float tilt);
+            Quaternion turn = Quaternion.Euler(0f, 0f, lean + tilt * (view == View.Side ? look : 1f));
+            body.transform.localRotation = turn;
 
             squash = Vector2.MoveTowards(squash, Vector2.zero, squashRecovery * Time.deltaTime * squashAmount);
-            body.transform.localScale = new Vector3((1f + squash.x) * Mathf.Max(0.2f, width), 1f + squash.y, 1f);
+            float tall = (1f + squash.y) * (1f + extra);
+            body.transform.localScale = new Vector3((1f + squash.x) / (1f + extra) * Mathf.Max(0.2f, width), tall, 1f);
             float shake = Time.time < shiverUntil ? Mathf.Sin(Time.time * 70f) * 0.04f : 0f;
             float lift = Mathf.Sin(motor.HopProgress * Mathf.PI) * motor.Data.hopHeight;
-            body.transform.localPosition = bodyBase + new Vector3(shake, lift, 0f);
+            // He gets flat and leans around his paws, not around the middle of the picture.
+            Vector3 toPaws = Vector3.down * FeetBelow;
+            body.transform.localPosition = bodyBase + toPaws - turn * (toPaws * tall) + new Vector3(shake, lift, 0f);
+        }
+
+        // Weight: flat when a paw comes down, long between two steps and at the start of a hop, and he breathes.
+        private void Weight(out float extra, out float tilt)
+        {
+            if (motor.IsAirborne)
+            {
+                float p = motor.HopProgress;
+                extra = 0.13f * Mathf.Cos(p * Mathf.PI) * (p < 0.5f ? 1f : -0.6f);
+                tilt = 7f * Mathf.Cos(p * Mathf.PI); // nose up, then nose down
+                return;
+            }
+            if (!moving)
+            {
+                extra = 0.01f - 0.01f * Mathf.Cos(Time.time / BreathTime * 2f * Mathf.PI);
+                tilt = 0f;
+                return;
+            }
+            bool side = view == View.Side;
+            int frames = side && Runs ? RunFrames : side && motor.State == PipState.Sneak ? SneakFrames : StepFrames;
+            float phase = stepClock / frames * 2f * Mathf.PI;
+            extra = 0.034f * Mathf.Sin(phase * 2f - 0.9f);
+            tilt = side ? (Runs ? -4f : -2f) : 1.7f * Mathf.Sin(phase - 0.5f);
         }
     }
 }

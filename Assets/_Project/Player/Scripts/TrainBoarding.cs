@@ -18,6 +18,10 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private float departTime = 2.2f;
         [SerializeField, Tooltip("L2: the train waits for the signal lamp (optional)")] private SignalLamp signal;
 
+        private const float RunSpeed = 4.6f;
+        private const float HopIn = 0.5f;
+        private const float HopTime = 0.25f;
+
         private bool boarded;
 
         private void OnTriggerEnter2D(Collider2D other) => TryBoard(other);
@@ -35,7 +39,7 @@ namespace WhisperOnTheRails.Player
 
         private IEnumerator Depart(GameObject pip)
         {
-            // Pip steps in: stop him and hide him.
+            // Pip runs to the door and hops in; nobody steers him any more.
             if (pip.TryGetComponent(out Rigidbody2D body))
             {
                 body.linearVelocity = Vector2.zero;
@@ -44,6 +48,12 @@ namespace WhisperOnTheRails.Player
             foreach (MonoBehaviour behaviour in pip.GetComponents<MonoBehaviour>())
                 if (behaviour is PipInput || behaviour is PipMotor)
                     behaviour.enabled = false;
+
+            var look = pip.GetComponent<PipAnimator>();
+            Vector3 door = transform.position;
+            Vector3 before = Vector3.MoveTowards(door, pip.transform.position, HopIn);
+            yield return PipScene.Run(pip.transform, look, pip.GetComponent<PipFootsteps>(), before, RunSpeed);
+            yield return PipScene.Hop(pip.transform, look, pip.transform.position, door, HopTime);
             foreach (SpriteRenderer sprite in pip.GetComponentsInChildren<SpriteRenderer>())
                 sprite.enabled = false;
 

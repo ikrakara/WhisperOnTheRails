@@ -16,6 +16,7 @@ namespace WhisperOnTheRails.AI
         private VoidEventChannel onLetterStolen;
         [SerializeField, Tooltip("Letter shown over Hazel's head while she carries a stolen letter.")]
         private SpriteRenderer letterIcon;
+        private const float LetterHeight = 1.1f;
 
         private EnemyPatrolState patrolState;
         private EnemyChaseState chaseState;
@@ -36,6 +37,7 @@ namespace WhisperOnTheRails.AI
         private float acornFocusUntil;
         private bool biting;
         private float calmUntil;
+        private int lettersAtHome; // when she brought the last one
 
         public NPCData Data => data;
         public int WaypointIndex => waypointIndex;
@@ -50,9 +52,13 @@ namespace WhisperOnTheRails.AI
             Vector2.Distance(transform.position, Train.Position) <= data.attackRange;
         // An acorn has her attention: she ignores the player's noises and sees only what is very close.
         public bool IsLured => Time.time < acornFocusUntil;
-        public bool CanSeeTrainNow => !IsCalm && IsTrainVisible() && (!IsLured || PlayerIsVeryClose);
-        // Right after a theft she is content: she does not hunt the player for a moment, then she may steal again.
+        public bool CanSeeTrainNow => IsTrainVisible() &&
+            (IsCalm ? PlayerWalksUpToHer : !IsLured || PlayerIsVeryClose);
+        // Right after a theft she is content and does not hunt the player for a moment: a chance to sneak to the
+        // burrow. It is over when he walks right up to her, or soon after he took the letters back.
         public bool IsCalm => Time.time < calmUntil;
+        private bool PlayerWalksUpToHer => Train != null && Train.CurrentSpeed > data.calmSneakSpeed &&
+            Vector2.Distance(transform.position, Train.Position) <= data.calmSightRange;
         private bool PlayerIsVeryClose => Train != null &&
             Vector2.Distance(transform.position, Train.Position) <= data.luredSightRange;
 
@@ -68,6 +74,10 @@ namespace WhisperOnTheRails.AI
         public bool CarryingLetter => carryingLetter;
         public Burrow HomeBurrow => burrow;
         public override bool IsBitingNow => biting;
+        // She keeps her eyes on the player while she crouches and bites.
+        public override Vector2 LookDirection => stateMachine.CurrentState == attackState && Train != null
+            ? (Vector2)Train.Position - (Vector2)transform.position
+            : Vector2.zero;
         public int WaypointCount => patrolWaypoints != null ? patrolWaypoints.Length : 0;
 
         public Transform CurrentWaypoint =>
@@ -146,6 +156,16 @@ namespace WhisperOnTheRails.AI
             ChangeState(hornRequested ? fleeState : patrolState);
         }
 
+        protected override void Update()
+        {
+            if (IsCalm && burrow != null && burrow.StoredLetters < lettersAtHome)
+            {
+                lettersAtHome = burrow.StoredLetters;
+                calmUntil = Mathf.Min(calmUntil, Time.time + data.emptyBurrowTime); // hey, where are my letters?
+            }
+            base.Update();
+        }
+
         private void HandleHorn()
         {
             hornRequested = true;
@@ -210,7 +230,12 @@ namespace WhisperOnTheRails.AI
         public void ConsumeHornRequest() => hornRequested = false;
         public void ClearHornTarget() => fleeToHornPoint = false;
         public void ChangeToPatrol() => ChangeState(patrolState);
-        public void ChangeToChase() => ChangeState(chaseState);
+        public void ChangeToChase()
+        {
+            calmUntil = 0f;
+            ChangeState(chaseState);
+        }
+
         public void ChangeToAttack() => ChangeState(attackState);
 
         public void ChangeToFlee(bool hornTarget)
@@ -320,15 +345,20 @@ namespace WhisperOnTheRails.AI
         public void DropLetterAtBurrow()
         {
             if (carryingLetter)
+            {
                 calmUntil = Time.time + data.theftCalmTime;
+                lettersAtHome = burrow != null ? burrow.StoredLetters : 0;
+            }
             carryingLetter = false;
             ShowLetter(false);
         }
 
         private void ShowLetter(bool show)
         {
-            if (letterIcon != null)
-                letterIcon.enabled = show;
+            if (letterIcon == null)
+                return;
+            letterIcon.enabled = show;
+            letterIcon.transform.localPosition = new Vector3(0f, LetterHeight, 0f); // above her ears
         }
 
         public void SetAttackCooldown()

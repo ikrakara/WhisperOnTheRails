@@ -8,6 +8,8 @@ namespace WhisperOnTheRails.Data
     {
         [Header("Identity")]
         public string displayName = "NPC";
+        [Tooltip("Picture sheets of the characters that use this data; the first one is the default.")]
+        public NpcLook[] looks;
 
         [Header("Movement")]
         [Min(0f)] public float moveSpeed = 2f;
@@ -37,6 +39,12 @@ namespace WhisperOnTheRails.Data
         [Min(0f)] public float attackLungeTime = 0.3f;
         [Tooltip("After bringing a stolen letter home, Hazel leaves the player alone this long (a fair chance to get it back).")]
         [Min(0f)] public float theftCalmTime = 6f;
+        [Tooltip("But while she is calm she still notices a player who walks this close to her. Sneaking is safe.")]
+        [Min(0f)] public float calmSightRange = 2.6f;
+        [Tooltip("When the player takes the letters out of her burrow, he has this long to get away.")]
+        [Min(0f)] public float emptyBurrowTime = 1.5f;
+        [Tooltip("Quieter steps than this count as sneaking (noise radius: sneak 1.5, walk 3).")]
+        [Min(0f)] public float calmSneakSpeed = 2f;
         [Tooltip("The bite lands if the player is this close when the crouch ends (she lunges forward).")]
         [Min(0f)] public float biteReach = 2f;
 
@@ -63,5 +71,16 @@ namespace WhisperOnTheRails.Data
         [Min(0f)] public float owlAlarmRadius = 10f;
         [Tooltip("How long the owl stays in alarm before it can calm down.")]
         [Min(0f)] public float owlAlarmTime = 2f;
+
+        // Mino and Mother Owl share their numbers but not their looks: the sprite in the scene tells who it is.
+        public NpcLook FindLook(Sprite inScene)
+        {
+            if (looks == null || looks.Length == 0)
+                return null;
+            foreach (NpcLook look in looks)
+                if (look != null && look.Portrait == inScene)
+                    return look;
+            return looks[0];
+        }
     }
 }

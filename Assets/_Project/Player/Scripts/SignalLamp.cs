@@ -40,7 +40,7 @@ namespace WhisperOnTheRails.Player
         {
             lampHome = lamp.transform.position;
             postLight.enabled = false;
-            hudIcon.color = new Color(0.6f, 0.62f, 0.72f, 0.75f);
+            hudIcon.color = new Color(0.72f, 0.74f, 0.84f, 0.95f);
             mapMarker.position = lampHome;
         }
 

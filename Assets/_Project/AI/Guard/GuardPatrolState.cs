@@ -29,6 +29,12 @@ namespace WhisperOnTheRails.AI
                 return;
             }
 
+            if (npc.FindsTrail())
+            {
+                npc.ToTrack();
+                return;
+            }
+
             if (walking)
             {
                 if (npc.ArrivedAtTarget)

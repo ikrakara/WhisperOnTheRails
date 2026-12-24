@@ -34,8 +34,11 @@ namespace WhisperOnTheRails.AI
         public float LastHeardTime { get => lastHeardTime; set => lastHeardTime = value; }
         public float LastHornTime => lastHornTime;
         public bool HasDelivered => delivered;
+        public override bool HasLetter => delivered;
         public bool IsDelivered => stationId != null && stationId.IsDelivered;
         public NPCData Data => data;
+        // Standing still, they look at us.
+        public override Vector2 LookDirection => Mover != null && Mover.HasPath ? Vector2.zero : Vector2.down;
 
         public IState IdleState => idleState;
         public IState AlertState => alertState;

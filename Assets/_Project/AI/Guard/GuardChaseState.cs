@@ -46,6 +46,10 @@ namespace WhisperOnTheRails.AI
             }
         }
 
-        public void Exit() => npc.SetRunning(false);
+        public void Exit()
+        {
+            npc.SetRunning(false);
+            npc.ClearLure(); // an acorn that fell during the chase is old news now
+        }
     }
 }

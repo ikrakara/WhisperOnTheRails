@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Hazel_NPCData
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Data.NPCData
   displayName: Hazel
+  looks:
+  - {fileID: 11400000, guid: ab2487ef3f694f7cae17e10bf2e72e34, type: 2}
   moveSpeed: 2.5
   arriveDistance: 0.3
   stuckTime: 1.5

@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Badger_NPCData
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Data.NPCData
   displayName: Badger
+  looks:
+  - {fileID: 11400000, guid: 2c7bd8a7f1e24e5e8f83d36fd6d30127, type: 2}
   moveSpeed: 1.7
   arriveDistance: 0.3
   stuckTime: 1.5
