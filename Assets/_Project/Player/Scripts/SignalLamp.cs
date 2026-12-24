@@ -52,14 +52,11 @@ namespace WhisperOnTheRails.Player
             {
                 case Stage.OnIsland:
                     lamp.transform.position = lampHome + Vector3.up * (0.06f + 0.06f * swing);
-                    lampLight.intensity = 1.1f + 0.25f * swing;
+                    lampLight.intensity = 0.35f + 0.1f * swing; // Pip has his own glow, more than this turns him white
                     if (!pip.IsAirborne && Vector2.Distance(paws, lampHome) <= reach)
                         Take();
                     break;
                 case Stage.Carried:
-                    float side = pip.Facing.x < -0.05f ? -1f : 1f;
-                    lamp.transform.position = pip.transform.position + new Vector3(0.42f * side, 0.3f, 0f);
-                    lamp.transform.rotation = Quaternion.Euler(0f, 0f, 8f * swing);
                     if (Vector2.Distance(paws, post.transform.position) <= hangReach)
                         Hang();
                     break;
@@ -69,9 +66,8 @@ namespace WhisperOnTheRails.Player
         private void Take()
         {
             stage = Stage.Carried;
-            lamp.sortingLayerName = "Overlay";
-            lamp.transform.localScale = Vector3.one * 0.8f;
-            lampLight.intensity = 0.35f; // Pip carries a small light, not a sun
+            lamp.gameObject.AddComponent<HeldLamp>().Hold(lamp, pip); // from now on it hangs from his paw
+            lampLight.intensity = 0.2f; // Pip carries a small light, not a sun
             hudIcon.color = Color.white;
             mapMarker.position = post.transform.position;
             Say("Bring it to the train!", takeClip);

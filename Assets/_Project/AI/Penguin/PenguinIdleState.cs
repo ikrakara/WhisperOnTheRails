@@ -13,7 +13,6 @@ namespace WhisperOnTheRails.AI
         public void Enter()
         {
             npc.ClearMovement();
-            npc.StayHere();
             nextStroll = Time.time + Random.Range(2f, 4f);
         }
 

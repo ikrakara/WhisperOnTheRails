@@ -55,6 +55,7 @@ namespace WhisperOnTheRails.Player
 
         // How wide the sprite is drawn right now, with the side as its sign; the letters on his back follow it.
         public float Turn => (view == View.Side ? side : 1f) * Mathf.Max(0.2f, width);
+        public SpriteRenderer Body => body;
         public bool FacesCamera => view == View.Down;
         public bool FacesAway => view == View.Up;
 
