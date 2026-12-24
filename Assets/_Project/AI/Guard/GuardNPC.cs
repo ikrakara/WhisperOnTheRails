@@ -18,6 +18,8 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private float chaseSpeed = 4.1f;
         [SerializeField] private float catchDistance = 0.8f;
         [SerializeField, Tooltip("He leaves the player alone for a while after a catch")] private float restTime = 6f;
+        [SerializeField, Tooltip("Seconds he looks around at the place where he lost the player")] private float searchTime = 3f;
+        [SerializeField, Tooltip("While he searches he notices the player this close, even behind his back")] private float searchRadius = 1.5f;
         [SerializeField, Tooltip("How far he hears a thrown acorn or snowball land")] private float acornDistance = 6f;
         [SerializeField, Tooltip("How near he has to be to see footprints in the snow")] private float trailDistance = 2.2f;
         [SerializeField, Tooltip("After a trail he walks his round again for a while")] private float trailRest = 8f;
@@ -28,13 +30,15 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip whistle;
 
-        private static readonly Vector3[] AroundPlayer =
+        private static readonly Vector3[] Around =
             { Vector3.zero, Vector3.left, Vector3.right, Vector3.down, Vector3.up };
 
         private GuardPatrolState patrolState;
         private GuardSuspectState suspectState;
         private GuardChaseState chaseState;
         private GuardTrackState trackState;
+        private GuardSearchState searchState;
+        private Vector3 lastSeen; // where the player was when he saw him last
         private float nextTrailAt;
         private SpriteRenderer body;
         private Vector3 lastPosition;
@@ -45,10 +49,12 @@ namespace WhisperOnTheRails.AI
 
         public NPCData Data => data;
         public float NoticeTime => noticeTime;
+        public float SearchTime => searchTime;
         public bool SeesPlayer { get; private set; }
+        public bool NoticesPlayerNearby { get; private set; }
         public bool HasLure { get; private set; }
         public Vector2 LurePosition { get; private set; }
-        public bool CanCatch => Train != null && !Train.IsAirborne &&
+        public bool CanCatch => Train != null && !Train.IsAirborne && !Train.IsHidden &&
             Vector2.Distance(transform.position, Train.Position) <= catchDistance;
         public float LookAngle => lookAngle;
         public override Vector2 LookDirection => Quaternion.Euler(0f, 0f, lookAngle) * Vector2.right; // along his light
@@ -60,6 +66,7 @@ namespace WhisperOnTheRails.AI
             suspectState = new GuardSuspectState(this);
             chaseState = new GuardChaseState(this);
             trackState = new GuardTrackState(this);
+            searchState = new GuardSearchState(this);
             body = spriteRoot != null ? spriteRoot.GetComponent<SpriteRenderer>() : null;
             lastPosition = transform.position;
         }
@@ -100,7 +107,11 @@ namespace WhisperOnTheRails.AI
                 wantedAngle = Mathf.Atan2(step.y, step.x) * Mathf.Rad2Deg;
             lookAngle = Mathf.MoveTowardsAngle(lookAngle, wantedAngle, turnSpeed * Time.deltaTime);
             lantern.transform.rotation = Quaternion.Euler(0f, 0f, lookAngle - 90f);
-            SeesPlayer = Time.time >= restUntil && IsTrainVisible() && InCone(Train.Position);
+            bool inView = Time.time >= restUntil && IsTrainVisible();
+            SeesPlayer = inView && InCone(Train.Position);
+            NoticesPlayerNearby = inView && Vector2.Distance(transform.position, Train.Position) <= searchRadius;
+            if (SeesPlayer || (inView && stateMachine.CurrentState == chaseState))
+                lastSeen = Train.Position;
         }
 
         private bool InCone(Vector2 point)
@@ -164,10 +175,14 @@ namespace WhisperOnTheRails.AI
         }
 
         // The cell under the player may count as blocked (close to a tree), then a cell next to it will do.
-        public bool RunToPlayer()
+        // In a bush he is gone: the guard only knows where he was before.
+        public bool RunToPlayer() => GoNear(Train != null && Train.IsHidden ? lastSeen : PlayerPosition);
+        public bool WalkToLastSeen() => GoNear(lastSeen);
+
+        private bool GoNear(Vector3 point)
         {
-            foreach (Vector3 offset in AroundPlayer)
-                if (SetDestination(PlayerPosition + offset))
+            foreach (Vector3 offset in Around)
+                if (SetDestination(point + offset))
                     return true;
             return false;
         }
@@ -196,5 +211,6 @@ namespace WhisperOnTheRails.AI
         public void ToSuspect() => ChangeState(suspectState);
         public void ToChase() => ChangeState(chaseState);
         public void ToTrack() => ChangeState(trackState);
+        public void ToSearch() => ChangeState(searchState);
     }
 }

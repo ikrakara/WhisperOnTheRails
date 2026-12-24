@@ -75,7 +75,7 @@ namespace WhisperOnTheRails.AI
         public bool CanSeeTrain(float sightRange)
         {
             TrainRuntimeState train = Train;
-            if (train == null)
+            if (train == null || train.IsHidden) // a bush hides him from everybody
             {
                 RayEnd = transform.position;
                 RayClear = false;
