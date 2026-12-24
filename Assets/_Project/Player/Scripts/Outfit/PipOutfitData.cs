@@ -4,14 +4,14 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.Player
 {
-    // All pictures of Pip's outfits. Each sheet holds the same 21 frames (7 x 3 cells of 48 px) in one
+    // All pictures of Pip's outfits. Each sheet holds the same 27 frames (7 x 4 cells of 48 px) in one
     // colour combination. Get() cuts the wanted frame out of the sheet of the chosen look.
     [CreateAssetMenu(menuName = "Whisper on the Rails/Player/Pip Outfit Data", fileName = "PipOutfitData")]
     public sealed class PipOutfitData : ScriptableObject
     {
         private const int Cell = 48;
         private const int Columns = 7;
-        private const int Rows = 3;
+        private const int Rows = 4;
         private const float PixelsPerUnit = 32f;
 
         // Order of the frames in every sheet, left to right, top to bottom.
@@ -19,7 +19,8 @@ namespace WhisperOnTheRails.Player
         {
             "pip_idle_1", "pip_idle_2", "pip_walk_1", "pip_walk_2", "pip_walk_3", "pip_walk_4", "pip_run_1",
             "pip_run_2", "pip_run_3", "pip_run_4", "pip_sneak_1", "pip_sneak_2", "pip_dash_1", "pip_dash_2",
-            "pip_hit_1", "pip_hit_2", "pip_whisper_1", "pip_whisper_2", "pip_hop_1", "pip_hop_2", "pip_hop_3"
+            "pip_hit_1", "pip_hit_2", "pip_whisper_1", "pip_whisper_2", "pip_hop_1", "pip_hop_2", "pip_hop_3",
+            "pip_down_1", "pip_down_2", "pip_down_3", "pip_up_1", "pip_up_2", "pip_up_3"
         };
 
         [Header("Order in each list: blue, pink, red cap; each with brown, then green bag")]

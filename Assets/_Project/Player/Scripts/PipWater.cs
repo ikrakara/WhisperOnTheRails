@@ -1,85 +1,190 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using WhisperOnTheRails.Core;
 
 namespace WhisperOnTheRails.Player
 {
-    // Water and stepping stones. Standing in water (no stone or bridge under Pip) makes him wade:
-    // slow, and every step splashes loudly. Stepping stones are the quiet way across, but the gap
-    // between them must be hopped; right after leaving a stone Pip may still hop for a moment
-    // (coyote time, see CanTakeOff).
+    // Deep water. Pip can only cross it on stones, rafts and ice floes, and the gaps between them must
+    // be hopped. When the ground is gone (he walked off a stone, or a floe sank under him) he may still
+    // hop for a very short moment: coyote time, see CanTakeOff. After that he falls in with a loud
+    // splash and climbs out where he last stood on firm ground.
     [RequireComponent(typeof(PipMotor))]
     public sealed class PipWater : MonoBehaviour
     {
-        [SerializeField, Range(0.1f, 1f)] private float wadeSpeed = 0.45f;
-        [SerializeField] private float splashNoise = 5f;
+        private const float StepEdge = 0.05f; // a paw may stick out this far over the edge of a stone
+        private const float LandingHelp = 0.3f; // a hop that just misses a stone or the shore still ends on it
+        private const float ShoreEdge = 0.4f; // he climbs out at least this far from the water
+
+        private static readonly Vector2[] Sides = { Vector2.right, Vector2.left, Vector2.down, Vector2.up };
+
+        [SerializeField] private float splashNoise = 7f;
+        [SerializeField, Tooltip("Seconds until Pip has climbed out again")] private float climbTime = 1.1f;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip splashClip;
-        [SerializeField, Tooltip("Seconds between two splash sounds (the clip is longer than a step)")] private float splashSoundGap = 1f;
         [SerializeField] private ParticleSystem splash;
+        [SerializeField] private SpriteRenderer body;
+        [SerializeField] private SpriteRenderer shadow;
 
+        private readonly List<Collider2D> waters = new List<Collider2D>();
+        private readonly List<Collider2D> steps = new List<Collider2D>();
         private PipMotor motor;
         private PipNoise noise;
-        private int waterCount;
-        private int safeCount;
+        private PipAnimator look;
         private float lastGroundedTime;
-        private float nextSplashSoundAt;
+        private Vector3 firmGround;
+        private bool inTheAir;
 
-        public bool OverWater => waterCount > 0 && safeCount == 0;
-        public bool IsWading => OverWater && !motor.IsAirborne && Time.time - lastGroundedTime > motor.Data.coyoteTime;
-        public bool CanTakeOff => !OverWater || Time.time - lastGroundedTime <= motor.Data.coyoteTime;
-        public float SpeedMultiplier => IsWading ? wadeSpeed : 1f;
+        private Vector2 Feet => (Vector2)transform.position + Vector2.up * 0.1f;
+        public bool IsFalling { get; private set; }
+        public bool OnStep => Near(steps, StepEdge) != null;
+        public bool OverWater => Near(waters, 0f) != null && !OnStep;
+        public bool CanTakeOff => !IsFalling && (!OverWater || Time.time - lastGroundedTime <= motor.Data.coyoteTime);
 
         private void Awake()
         {
             motor = GetComponent<PipMotor>();
             noise = GetComponent<PipNoise>();
+            look = GetComponent<PipAnimator>();
+            firmGround = transform.position;
         }
 
-        private void OnEnable()
+        private void HelpLanding()
         {
-            if (noise != null)
-                noise.Stepped += OnStepped;
+            if (!OverWater)
+                return;
+            Collider2D step = null;
+            float best = LandingHelp;
+            foreach (SafeGround ground in SafeGround.All)
+            {
+                if (!ground.Area.enabled) // a floe that has just sunk
+                    continue;
+                float distance = Vector2.Distance(ground.Area.ClosestPoint(Feet), Feet);
+                if (distance >= best)
+                    continue;
+                step = ground.Area;
+                best = distance;
+            }
+            if (step == null)
+            {
+                ReachShore();
+                return;
+            }
+            Vector2 edge = step.ClosestPoint(Feet);
+            Vector2 inside = Vector2.MoveTowards(edge, step.bounds.center, 0.1f);
+            transform.position += (Vector3)(inside - Feet);
         }
 
-        private void OnDisable()
+        // The same help for a hop that ends just before the shore.
+        private void ReachShore()
         {
-            if (noise != null)
-                noise.Stepped -= OnStepped;
+            foreach (Vector2 side in Sides)
+            {
+                Vector2 point = Feet + side * LandingHelp;
+                if (waters.Exists(water => water != null && water.OverlapPoint(point)))
+                    continue;
+                transform.position += (Vector3)(side * LandingHelp);
+                return;
+            }
         }
 
         private void Update()
         {
-            if (!motor.IsAirborne && !OverWater)
+            if (IsFalling)
+                return;
+            if (motor.IsAirborne)
+            {
+                inTheAir = true;
+                return;
+            }
+            if (inTheAir)
+            {
+                inTheAir = false;
+                HelpLanding(); // before he can fall in
+            }
+            if (!OverWater)
+            {
                 lastGroundedTime = Time.time;
+                RememberFirmGround();
+            }
+            else if (Time.time - lastGroundedTime > motor.Data.coyoteTime)
+            {
+                StartCoroutine(FallIn());
+            }
         }
 
-        private void OnStepped(PipState state, GroundSurface surface)
+        // The shore, or the middle of a stone that does not sink.
+        private void RememberFirmGround()
         {
-            if (!IsWading)
-                return;
-            noise.Emit(splashNoise, NoiseKind.Run);
+            Collider2D step = Near(steps, StepEdge);
+            if (step != null)
+            {
+                if (step.GetComponent<CrackingStep>() == null)
+                    firmGround = step.bounds.center - Vector3.up * 0.1f;
+            }
+            else if (Near(waters, ShoreEdge) == null)
+            {
+                firmGround = transform.position;
+            }
+        }
+
+        private IEnumerator FallIn()
+        {
+            IsFalling = true;
+            motor.Locked = true;
             if (splash != null)
             {
                 splash.transform.position = transform.position;
-                splash.Emit(8);
+                splash.Emit(16);
             }
-            if (audioSource != null && splashClip != null && Time.time >= nextSplashSoundAt)
+            if (audioSource != null && splashClip != null)
+                audioSource.PlayOneShot(splashClip);
+            CameraFollow2D.Shake(0.1f, 0.2f);
+            if (noise != null)
+                noise.Emit(splashNoise, NoiseKind.Run);
+            Show(false);
+
+            yield return new WaitForSeconds(climbTime);
+            transform.position = firmGround;
+            Show(true);
+            if (look != null)
+                look.Shiver(0.6f); // cold and wet
+            motor.Locked = false;
+            lastGroundedTime = Time.time;
+            IsFalling = false;
+        }
+
+        private void Show(bool visible)
+        {
+            if (body != null)
+                body.enabled = visible;
+            if (shadow != null)
+                shadow.enabled = visible;
+        }
+
+        private Collider2D Near(List<Collider2D> areas, float distance)
+        {
+            foreach (Collider2D area in areas)
             {
-                nextSplashSoundAt = Time.time + splashSoundGap;
-                audioSource.PlayOneShot(splashClip, 0.6f);
+                if (area == null || !area.enabled)
+                    continue;
+                if (area.OverlapPoint(Feet) ||
+                    (distance > 0f && Vector2.Distance(area.ClosestPoint(Feet), Feet) <= distance))
+                    return area;
             }
+            return null;
         }
 
         private void OnTriggerEnter2D(Collider2D other)
         {
-            if (other.GetComponent<WaterZone>() != null) waterCount++;
-            if (other.GetComponent<SafeGround>() != null) safeCount++;
+            if (other.GetComponent<WaterZone>() != null && !waters.Contains(other)) waters.Add(other);
+            if (other.GetComponent<SafeGround>() != null && !steps.Contains(other)) steps.Add(other);
         }
 
         private void OnTriggerExit2D(Collider2D other)
         {
-            if (other.GetComponent<WaterZone>() != null) waterCount = Mathf.Max(0, waterCount - 1);
-            if (other.GetComponent<SafeGround>() != null) safeCount = Mathf.Max(0, safeCount - 1);
+            waters.Remove(other);
+            steps.Remove(other);
         }
     }
 }

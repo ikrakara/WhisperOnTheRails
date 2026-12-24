@@ -17,15 +17,20 @@ namespace WhisperOnTheRails.Player
         [SerializeField, Range(0f, 2f), Tooltip("Seconds the slide goes on after leaving the ice")] private float slideCarry = 1f;
 
         private const float steerGrip = 0.4f;
+        private const float gentleBrakeGrip = 0.3f;
 
         private PipMotor motor;
+        private PipWater water;
         private int iceCount;
+        private int gentleCount;
         private float leftIceAt = float.NegativeInfinity;
         private readonly System.Collections.Generic.List<SlowZone> slow = new System.Collections.Generic.List<SlowZone>();
 
-        public bool OnIce => iceCount > 0 && !motor.IsAirborne;
+        // Snow lies on the floes and the island in the lake: he does not slip there.
+        private bool OnSnow => water != null && water.OnStep;
+        public bool OnIce => iceCount > 0 && !motor.IsAirborne && !OnSnow;
         public float IceTopSpeed => OnIce ? iceTopSpeed : float.PositiveInfinity;
-        private bool Slippery => iceCount > 0 || Time.time - leftIceAt < slideCarry;
+        private bool Slippery => !OnSnow && (iceCount > 0 || Time.time - leftIceAt < slideCarry);
         public bool IsSliding => Slippery && !motor.IsAirborne && motor.Velocity.sqrMagnitude > 1f;
 
         // Going on in the same direction: the ice pushes. Turning: very little grip.
@@ -39,7 +44,7 @@ namespace WhisperOnTheRails.Player
         public float BrakeGrip(Vector2 velocity, Vector2 wanted)
         {
             if (!Slippery)
-                return 1f;
+                return gentleCount > 0 && !OnSnow ? gentleBrakeGrip : 1f;
             // Off the ice he may steer away again; without a key or straight on he keeps sliding.
             bool steering = wanted.sqrMagnitude > 0.01f && !SameWay(velocity, wanted);
             return iceCount == 0 && steering ? steerGrip : iceBrakeGrip;
@@ -59,20 +64,35 @@ namespace WhisperOnTheRails.Player
             }
         }
 
-        private void Awake() => motor = GetComponent<PipMotor>();
+        private void Awake()
+        {
+            motor = GetComponent<PipMotor>();
+            water = GetComponent<PipWater>();
+        }
 
         private void OnTriggerEnter2D(Collider2D other)
         {
-            if (other.GetComponent<IceZone>() != null) iceCount++;
+            if (other.TryGetComponent(out IceZone ice))
+            {
+                if (ice.Gentle) gentleCount++;
+                else iceCount++;
+            }
             if (other.TryGetComponent(out SlowZone z) && !slow.Contains(z)) slow.Add(z);
         }
 
         private void OnTriggerExit2D(Collider2D other)
         {
-            if (other.GetComponent<IceZone>() != null)
+            if (other.TryGetComponent(out IceZone ice))
             {
-                iceCount = Mathf.Max(0, iceCount - 1);
-                leftIceAt = Time.time;
+                if (ice.Gentle)
+                {
+                    gentleCount = Mathf.Max(0, gentleCount - 1);
+                }
+                else
+                {
+                    iceCount = Mathf.Max(0, iceCount - 1);
+                    leftIceAt = Time.time;
+                }
             }
             if (other.TryGetComponent(out SlowZone z)) slow.Remove(z);
         }

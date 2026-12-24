@@ -9,12 +9,18 @@ namespace WhisperOnTheRails.Player
         [SerializeField, Tooltip("The SpriteRenderer the Animator drives")] private SpriteRenderer body;
         [SerializeField, Tooltip("On in the snow level: Pip also wears his scarf")] private bool wearsScarf;
 
+        private PipAnimator look;
+
+        private void Awake() => look = GetComponent<PipAnimator>();
+
         private void LateUpdate()
         {
             if (data == null || body == null || body.sprite == null)
                 return;
 
-            Sprite dressed = data.Get(body.sprite.name, wearsScarf);
+            // Walking towards or away from the camera has pictures of its own, only in the outfit sheets.
+            string frame = look != null && look.VerticalFrame != null ? look.VerticalFrame : body.sprite.name;
+            Sprite dressed = data.Get(frame, wearsScarf);
             if (dressed != null && body.sprite != dressed)
                 body.sprite = dressed;
         }

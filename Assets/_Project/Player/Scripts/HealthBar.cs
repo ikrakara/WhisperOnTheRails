@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using WhisperOnTheRails.Core;
@@ -5,64 +6,94 @@ using WhisperOnTheRails.Train;
 
 namespace WhisperOnTheRails.Player
 {
-    // Pip's health next to the heart: a pink bar that shrinks on OnDurabilityChanged
-    // and flashes white on OnDamaged. Updated only by events.
+    // Pip's three hearts. A bite breaks one of them: the heart flashes, its two halves fall
+    // off the sign and a cracked grey heart stays behind. The last heart beats as a warning.
+    // The hearts change only when an event arrives.
     public sealed class HealthBar : MonoBehaviour
     {
         [SerializeField] private IntEventChannel onDurabilityChanged;
-        [SerializeField] private IntEventChannel onDamaged;
         [SerializeField] private TrainData data;
-        [SerializeField] private RectTransform fill;
-        [SerializeField] private Image fillImage;
-        [SerializeField] private Color normalColor = new Color(1f, 0.38f, 0.48f);
-        [SerializeField] private Color lowColor = new Color(0.85f, 0.15f, 0.22f);
-        [SerializeField, Range(0f, 1f)] private float lowRatio = 0.3f;
+        [SerializeField, Tooltip("From left to right; the right one breaks first")] private Image[] hearts;
+        [SerializeField] private Sprite whole;
+        [SerializeField] private Sprite broken;
+        [SerializeField, Tooltip("The two halves that fall down")] private RectTransform leftHalf;
+        [SerializeField] private RectTransform rightHalf;
+        [SerializeField] private float breakTime = 0.7f;
 
-        private int max = 100;
-        private float flashUntil;
-        private float ratio = 1f;
+        private int max = 30;
+        private int alive;
+        private Coroutine breaking;
 
         private void OnEnable()
         {
-            max = data != null ? Mathf.Max(1, data.maxDurability) : 100;
+            max = data != null ? Mathf.Max(1, data.maxDurability) : 30;
             if (onDurabilityChanged != null)
                 onDurabilityChanged.Raised += OnChanged;
-            if (onDamaged != null)
-                onDamaged.Raised += OnDamaged;
-            OnChanged(max);
+            HideHalves();
+            alive = hearts.Length;
+            Draw();
         }
 
         private void OnDisable()
         {
             if (onDurabilityChanged != null)
                 onDurabilityChanged.Raised -= OnChanged;
-            if (onDamaged != null)
-                onDamaged.Raised -= OnDamaged;
+            breaking = null;
         }
 
         private void OnChanged(int value)
         {
-            ratio = Mathf.Clamp01((float)value / max);
-            if (fill != null)
-                fill.anchorMax = new Vector2(ratio, 1f);
-            if (fillImage != null && Time.unscaledTime >= flashUntil)
-                fillImage.color = ratio <= lowRatio ? lowColor : normalColor;
+            int left = Mathf.CeilToInt(Mathf.Clamp01((float)value / max) * hearts.Length - 0.01f);
+            bool lost = left < alive;
+            alive = left;
+            Draw();
+            if (!lost || !isActiveAndEnabled)
+                return;
+            if (breaking != null)
+                StopCoroutine(breaking);
+            breaking = StartCoroutine(Break(hearts[alive].rectTransform));
         }
 
-        private void OnDamaged(int amount)
+        private void Draw()
         {
-            flashUntil = Time.unscaledTime + 0.2f;
-            if (fillImage != null)
-                fillImage.color = Color.white;
+            for (int i = 0; i < hearts.Length; i++)
+            {
+                hearts[i].sprite = i < alive ? whole : broken;
+                hearts[i].rectTransform.localScale = Vector3.one;
+            }
+        }
+
+        private IEnumerator Break(RectTransform heart)
+        {
+            Vector2 home = heart.anchoredPosition;
+            leftHalf.gameObject.SetActive(true);
+            rightHalf.gameObject.SetActive(true);
+            for (float t = 0f; t < breakTime; t += Time.unscaledDeltaTime)
+            {
+                float k = t / breakTime;
+                float fall = 34f * Mathf.Sin(k * Mathf.PI * 0.6f) - 190f * k * k;
+                leftHalf.anchoredPosition = home + new Vector2(-46f * k, fall);
+                rightHalf.anchoredPosition = home + new Vector2(46f * k, fall);
+                leftHalf.localRotation = Quaternion.Euler(0f, 0f, 70f * k);
+                rightHalf.localRotation = Quaternion.Euler(0f, 0f, -70f * k);
+                heart.localScale = Vector3.one * (1f + 0.35f * Mathf.Max(0f, 1f - k * 3f));
+                yield return null;
+            }
+            heart.localScale = Vector3.one;
+            HideHalves();
+            breaking = null;
+        }
+
+        private void HideHalves()
+        {
+            leftHalf.gameObject.SetActive(false);
+            rightHalf.gameObject.SetActive(false);
         }
 
         private void Update()
         {
-            if (flashUntil > 0f && Time.unscaledTime >= flashUntil)
-            {
-                flashUntil = 0f;
-                OnChanged(Mathf.RoundToInt(ratio * max));
-            }
+            if (alive == 1)
+                hearts[0].rectTransform.localScale = Vector3.one * (1f + 0.1f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)));
         }
     }
 }

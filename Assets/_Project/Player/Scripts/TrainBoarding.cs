@@ -16,6 +16,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private AudioClip whistle;
         [SerializeField] private ParticleSystem steam;
         [SerializeField] private float departTime = 2.2f;
+        [SerializeField, Tooltip("L2: the train waits for the signal lamp (optional)")] private SignalLamp signal;
 
         private bool boarded;
 
@@ -24,7 +25,7 @@ namespace WhisperOnTheRails.Player
 
         private void TryBoard(Collider2D other)
         {
-            if (boarded || game == null || !game.AllDelivered)
+            if (boarded || game == null || !game.AllDelivered || (signal != null && !signal.IsLit))
                 return;
             if (!other.TryGetComponent(out PipMotor motor))
                 return;

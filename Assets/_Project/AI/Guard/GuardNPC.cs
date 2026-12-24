@@ -1,0 +1,178 @@
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using WhisperOnTheRails.Core;
+using WhisperOnTheRails.Data;
+
+namespace WhisperOnTheRails.AI
+{
+    // The badger, the night guard with a lantern. The opposite of Hazel: he is hard of hearing but
+    // sees everything inside his cone of light. Sneak past behind his back, or throw something so he
+    // looks there. When he catches the player he brings him back to the train.
+    public sealed class GuardNPC : NPCBase
+    {
+        [Header("Guard")]
+        [SerializeField] private Transform[] waypoints;
+        [SerializeField] private Light2D lantern;
+        [SerializeField, Range(10f, 180f), Tooltip("Full angle of the cone he sees")] private float coneAngle = 62f;
+        [SerializeField, Tooltip("Seconds in the light before he is sure")] private float noticeTime = 0.45f;
+        [SerializeField] private float chaseSpeed = 4.1f;
+        [SerializeField] private float catchDistance = 0.8f;
+        [SerializeField, Tooltip("He leaves the player alone for a while after a catch")] private float restTime = 6f;
+        [SerializeField, Tooltip("How far he hears a thrown acorn or snowball land")] private float acornDistance = 6f;
+        [SerializeField] private float turnSpeed = 220f;
+        [SerializeField] private Color calmColor = new Color(1f, 0.86f, 0.5f);
+        [SerializeField] private Color alarmColor = new Color(1f, 0.3f, 0.22f);
+        [SerializeField] private VoidEventChannel onPlayerCaught;
+        [SerializeField] private AudioSource audioSource;
+        [SerializeField] private AudioClip whistle;
+
+        private static readonly Vector3[] AroundPlayer =
+            { Vector3.zero, Vector3.left, Vector3.right, Vector3.down, Vector3.up };
+
+        private GuardPatrolState patrolState;
+        private GuardSuspectState suspectState;
+        private GuardChaseState chaseState;
+        private SpriteRenderer body;
+        private Vector3 lastPosition;
+        private float lookAngle;       // where the light points now, degrees
+        private float wantedAngle;
+        private float restUntil;
+        private int waypoint;
+
+        public NPCData Data => data;
+        public float NoticeTime => noticeTime;
+        public bool SeesPlayer { get; private set; }
+        public bool HasLure { get; private set; }
+        public Vector2 LurePosition { get; private set; }
+        public bool CanCatch => Train != null && !Train.IsAirborne &&
+            Vector2.Distance(transform.position, Train.Position) <= catchDistance;
+        public float LookAngle => lookAngle;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            patrolState = new GuardPatrolState(this);
+            suspectState = new GuardSuspectState(this);
+            chaseState = new GuardChaseState(this);
+            body = spriteRoot != null ? spriteRoot.GetComponent<SpriteRenderer>() : null;
+            lastPosition = transform.position;
+        }
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            if (perception != null)
+                perception.NoiseHeard += HandleNoise;
+        }
+
+        protected override void OnDisable()
+        {
+            if (perception != null)
+                perception.NoiseHeard -= HandleNoise;
+            base.OnDisable();
+        }
+
+        private void Start()
+        {
+            if (!ValidateBaseReferences() || lantern == null || waypoints == null || waypoints.Length == 0)
+            {
+                Debug.LogError("GuardNPC needs the base references, a lantern light and waypoints.", this);
+                enabled = false;
+                return;
+            }
+            lantern.pointLightOuterAngle = coneAngle;
+            lantern.pointLightInnerAngle = coneAngle * 0.7f;
+            ChangeState(patrolState);
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            Vector2 step = transform.position - lastPosition;
+            lastPosition = transform.position;
+            if (step.sqrMagnitude > 0.00001f && mover.HasPath)
+                wantedAngle = Mathf.Atan2(step.y, step.x) * Mathf.Rad2Deg;
+            lookAngle = Mathf.MoveTowardsAngle(lookAngle, wantedAngle, turnSpeed * Time.deltaTime);
+            lantern.transform.rotation = Quaternion.Euler(0f, 0f, lookAngle - 90f);
+            SeesPlayer = Time.time >= restUntil && IsTrainVisible() && InCone(Train.Position);
+        }
+
+        private bool InCone(Vector2 point)
+        {
+            Vector2 to = point - (Vector2)transform.position;
+            if (to.magnitude < catchDistance)
+                return true; // he would bump into him
+            float angle = Mathf.Atan2(to.y, to.x) * Mathf.Rad2Deg;
+            return Mathf.Abs(Mathf.DeltaAngle(lookAngle, angle)) <= coneAngle * 0.5f;
+        }
+
+        // Footsteps do not bother him, only things that land near him.
+        private void HandleNoise(NoiseEvent noise)
+        {
+            if (noise.Kind != NoiseKind.AcornLand ||
+                Vector2.Distance(noise.Position, transform.position) > acornDistance)
+                return;
+            HasLure = true;
+            LurePosition = noise.Position;
+        }
+
+        public void ClearLure() => HasLure = false;
+
+        public void LookAt(Vector2 point)
+        {
+            Vector2 to = point - (Vector2)transform.position;
+            Look(Mathf.Atan2(to.y, to.x) * Mathf.Rad2Deg);
+        }
+
+        public void Look(float angle)
+        {
+            wantedAngle = angle;
+            if (body != null && Mathf.Abs(Mathf.Cos(angle * Mathf.Deg2Rad)) > 0.3f)
+                body.flipX = Mathf.Cos(angle * Mathf.Deg2Rad) < 0f;
+        }
+
+        public bool WalkToNextWaypoint()
+        {
+            for (int i = 0; i < waypoints.Length; i++)
+            {
+                waypoint = (waypoint + 1) % waypoints.Length;
+                if (waypoints[waypoint] != null && SetDestination(waypoints[waypoint]))
+                    return true;
+            }
+            return false;
+        }
+
+        // The cell under the player may count as blocked (close to a tree), then a cell next to it will do.
+        public bool RunToPlayer()
+        {
+            foreach (Vector3 offset in AroundPlayer)
+                if (SetDestination(PlayerPosition + offset))
+                    return true;
+            return false;
+        }
+
+        public void ShowAlarm(float amount) => lantern.color = Color.Lerp(calmColor, alarmColor, amount);
+
+        public void SetRunning(bool running) =>
+            mover.Configure(running ? chaseSpeed : data.moveSpeed, data.stuckTime, data.arriveDistance);
+
+        public void Whistle()
+        {
+            if (audioSource != null && whistle != null)
+                audioSource.PlayOneShot(whistle);
+        }
+
+        public void Catch()
+        {
+            restUntil = Time.time + restTime;
+            if (onPlayerCaught != null)
+                onPlayerCaught.Raise();
+            ToPatrol();
+        }
+
+        public Vector3 PlayerPosition => Train != null ? (Vector3)Train.Position : transform.position;
+        public void ToPatrol() => ChangeState(patrolState);
+        public void ToSuspect() => ChangeState(suspectState);
+        public void ToChase() => ChangeState(chaseState);
+    }
+}
