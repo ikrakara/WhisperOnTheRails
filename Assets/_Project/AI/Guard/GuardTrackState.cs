@@ -11,7 +11,7 @@ namespace WhisperOnTheRails.AI
         private const float LookTime = 1.6f;
 
         private readonly GuardNPC npc;
-        private int lastPrint;
+        private Footprints.Print lastPrint;
         private float giveUpAt;
         private float lookUntil;
         private float restAngle;
@@ -24,7 +24,7 @@ namespace WhisperOnTheRails.AI
             giveUpAt = Time.time + GiveUpTime;
             looks = false;
             npc.ShowAlarm(0.35f);
-            lastPrint = npc.TrailStart.Number;
+            lastPrint = npc.TrailStart;
             if (!npc.WalkTo(npc.TrailStart.Position))
                 FollowNext();
         }
@@ -55,7 +55,7 @@ namespace WhisperOnTheRails.AI
         {
             while (Footprints.FindNext(lastPrint, Skip, out Footprints.Print next))
             {
-                lastPrint = next.Number;
+                lastPrint = next;
                 if (npc.WalkTo(next.Position))
                     return;
             }

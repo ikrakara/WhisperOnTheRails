@@ -8,18 +8,22 @@ namespace WhisperOnTheRails.AI
     // makes, plays the step sound with it, and lets the prints fade. The badger reads them from here.
     public sealed class Footprints : MonoBehaviour
     {
-        // One footprint: number tells which one is newer.
+        // One footprint: trail is the penguin it belongs to, number tells which one is newer.
         public readonly struct Print
         {
+            public readonly Footprints Trail;
             public readonly int Number;
             public readonly Vector2 Position;
             public readonly float Time;
+            public readonly bool LeadsToPip;
 
-            public Print(int number, Vector2 position, float time)
+            public Print(Footprints trail, int number, Vector2 position, float time, bool leadsToPip)
             {
+                Trail = trail;
                 Number = number;
                 Position = position;
                 Time = time;
+                LeadsToPip = leadsToPip;
             }
         }
 
@@ -35,7 +39,7 @@ namespace WhisperOnTheRails.AI
         [SerializeField, Range(0f, 1f)] private float volume = 0.55f;
         [SerializeField] private int sortingOrder = -31500;
 
-        private static Footprints current;
+        private static readonly List<Footprints> Trails = new List<Footprints>(); // one for each penguin
 
         private readonly List<Collider2D> ice = new List<Collider2D>(); // and water
         private readonly List<Print> prints = new List<Print>();
@@ -46,9 +50,12 @@ namespace WhisperOnTheRails.AI
         private int lastClip = -1;
         private Transform ground;
 
+        // True while the penguin follows Pip: only such prints are worth a look.
+        public bool LeadsToPip { get; set; }
+
         private void OnEnable()
         {
-            current = this;
+            Trails.Add(this);
             last = transform.position;
         }
 
@@ -62,8 +69,7 @@ namespace WhisperOnTheRails.AI
 
         private void OnDisable()
         {
-            if (current == this)
-                current = null;
+            Trails.Remove(this);
         }
 
         private void OnDestroy()
@@ -72,38 +78,41 @@ namespace WhisperOnTheRails.AI
                 Destroy(ground.gameObject);
         }
 
-        // The newest print that somebody at this point can see.
+        // The newest print that somebody at this point can see, no matter which penguin made it.
         public static bool FindNear(Vector2 point, float range, out Print found)
         {
             found = default;
-            if (current == null)
-                return false;
-            for (int i = current.prints.Count - 1; i >= 0; i--)
-                if (Vector2.Distance(current.prints[i].Position, point) <= range)
-                {
-                    found = current.prints[i];
-                    return true;
-                }
-            return false;
+            bool any = false;
+            foreach (Footprints trail in Trails)
+                for (int i = trail.prints.Count - 1; i >= 0; i--)
+                    if (trail.prints[i].LeadsToPip && Vector2.Distance(trail.prints[i].Position, point) <= range)
+                    {
+                        if (!any || trail.prints[i].Time > found.Time)
+                            found = trail.prints[i];
+                        any = true;
+                        break; // the older ones of this trail do not matter
+                    }
+            return any;
         }
 
-        // The trail goes on from one print to a newer one.
-        public static bool FindNext(int after, int skip, out Print found)
+        // The trail goes on from one print to a newer one of the same penguin.
+        public static bool FindNext(Print after, int skip, out Print found)
         {
             found = default;
-            if (current == null || current.prints.Count == 0)
+            Footprints trail = after.Trail;
+            if (trail == null || trail.prints.Count == 0)
                 return false;
-            Print newest = current.prints[current.prints.Count - 1];
-            if (newest.Number <= after)
-                return false;
-            found = newest;
-            foreach (Print print in current.prints)
-                if (print.Number >= after + skip)
-                {
-                    found = print;
+            bool any = false;
+            foreach (Print print in trail.prints)
+            {
+                if (!print.LeadsToPip || print.Number <= after.Number)
+                    continue;
+                found = print; // the newest one if there are fewer than skip left
+                any = true;
+                if (print.Number >= after.Number + skip)
                     break;
-                }
-            return true;
+            }
+            return any;
         }
 
         private void Update()
@@ -129,7 +138,7 @@ namespace WhisperOnTheRails.AI
                 Quaternion.Euler(0f, 0f, Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg - 90f + Random.Range(-8f, 8f)));
             print.enabled = true;
             shown.Add(print);
-            prints.Add(new Print(count, at, Time.time));
+            prints.Add(new Print(this, count, at, Time.time, LeadsToPip));
         }
 
         // No prints on ice and water: there the badger loses the trail.

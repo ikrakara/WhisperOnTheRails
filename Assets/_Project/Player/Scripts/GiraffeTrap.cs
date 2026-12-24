@@ -21,6 +21,7 @@ namespace WhisperOnTheRails.Player
         private const float StrollSpeed = 0.45f;
         private const float StrollWidth = 0.9f;  // never farther from its place than this
         private const float BodyWidth = 0.75f;
+        private const float DropSize = 0.4f;     // about as big as the acorns Pip collects
 
         [SerializeField] private PipMotor pip;
         [SerializeField] private NoiseEventChannel onNoise;
@@ -31,6 +32,8 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private float hitRadius = 0.7f;
         [SerializeField] private float noiseRadius = 8f;
         [SerializeField, Tooltip("The ring lands a little ahead of a running Pip")] private float lead = 0.35f;
+
+        [SerializeField, Tooltip("Only in the snow: where the second penguin starts")] private Vector2 secondPenguin = new Vector2(-4f, -4f);
 
         [Header("Pictures")]
         [SerializeField] private SpriteRenderer body;
@@ -60,16 +63,20 @@ namespace WhisperOnTheRails.Player
         {
             if (headUp != null && headUp.name.EndsWith(SnowEnding))
             {
-                // No giraffes in the snow: a lost little penguin lives here.
+                // No giraffes in the snow: lost little penguins live here, one at this place and one in the middle of the map.
                 GameObject penguin = Resources.Load<GameObject>(PenguinName);
                 if (penguin != null)
+                {
                     Instantiate(penguin, transform.position, Quaternion.identity);
+                    Instantiate(penguin, secondPenguin, Quaternion.identity);
+                }
                 gameObject.SetActive(false);
                 return;
             }
             look = new GiraffeLook(Resources.Load<Texture2D>(SheetName));
             bonk = Resources.Load<AudioClip>(BonkName);
             mouthHome = mouth.localPosition;
+            drop.transform.localScale = Vector3.one * DropSize;
             homeX = strollTo = transform.position.x;
             strollAt = Time.time + Random.Range(2f, 5f);
         }

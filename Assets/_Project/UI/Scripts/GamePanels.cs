@@ -37,6 +37,9 @@ namespace WhisperOnTheRails.UI
         private void Awake()
         {
             HideAll();
+            EndCardLook.Dress(levelCompletePanel, "complete");
+            EndCardLook.Dress(victoryPanel, "victory");
+            EndCardLook.Dress(gameOverPanel, "over");
             if (gameState == null)
             {
                 Debug.LogError($"[GamePanels] '{name}' has no GameStateManager assigned.", this);
@@ -100,6 +103,7 @@ namespace WhisperOnTheRails.UI
             if (panel != null)
             {
                 panel.SetActive(true);
+                panel.transform.parent.SetAsLastSibling(); // nothing may cover it, like a hint that is still open
                 StartCoroutine(SelectNextFrame(firstButton));
             }
         }

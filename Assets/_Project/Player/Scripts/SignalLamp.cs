@@ -57,9 +57,6 @@ namespace WhisperOnTheRails.Player
                         Take();
                     break;
                 case Stage.Carried:
-                    float side = pip.Facing.x < -0.05f ? -1f : 1f;
-                    lamp.transform.position = pip.transform.position + new Vector3(0.42f * side, 0.3f, 0f);
-                    lamp.transform.rotation = Quaternion.Euler(0f, 0f, 8f * swing);
                     if (Vector2.Distance(paws, post.transform.position) <= hangReach)
                         Hang();
                     break;
@@ -69,8 +66,7 @@ namespace WhisperOnTheRails.Player
         private void Take()
         {
             stage = Stage.Carried;
-            lamp.sortingLayerName = "Overlay";
-            lamp.transform.localScale = Vector3.one * 0.8f;
+            lamp.gameObject.AddComponent<HeldLamp>().Hold(lamp, pip); // from now on it hangs from his paw
             lampLight.intensity = 0.35f; // Pip carries a small light, not a sun
             hudIcon.color = Color.white;
             mapMarker.position = post.transform.position;

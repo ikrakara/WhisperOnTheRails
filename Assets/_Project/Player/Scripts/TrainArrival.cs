@@ -20,6 +20,12 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private float hopTime = 0.34f;
         [SerializeField] private float runSpeed = 4.6f;
 
+        private void Awake()
+        {
+            if (train != null)
+                rollDistance += train.gameObject.AddComponent<TrainCars>().Couple(); // a longer train starts farther away
+        }
+
         private IEnumerator Start()
         {
             if (train == null || pip == null)
