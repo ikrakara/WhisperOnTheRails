@@ -1,0 +1,104 @@
+using System.Collections;
+using UnityEngine;
+using WhisperOnTheRails.Core;
+using WhisperOnTheRails.Train;
+
+namespace WhisperOnTheRails.Player
+{
+    // Some leaf piles hide a shallow pit that somebody has dug. Two sticks and a dark middle give it away.
+    // When Pip steps on it the leaves fly up, he falls in, loses a heart and climbs out where he came from.
+    // It works once; after that everybody can see the pit. Hopping over the pile is safe.
+    [RequireComponent(typeof(LeafKick))]
+    public sealed class LeafPit : MonoBehaviour
+    {
+        private static readonly Vector2[] Sides = { Vector2.left, Vector2.right, Vector2.down, Vector2.up };
+
+        [SerializeField] private PipMotor pip;
+        [SerializeField, Tooltip("The sticks on the leaves")] private SpriteRenderer cover;
+        [SerializeField, Tooltip("The open pit")] private SpriteRenderer pit;
+        [SerializeField, Tooltip("Nobody walks through the open pit")] private Collider2D edge;
+        [SerializeField, Tooltip("Half width and half height of the place that breaks")] private Vector2 size = new Vector2(0.75f, 0.4f);
+        [SerializeField, Tooltip("One heart = 10")] private int damage = 10;
+        [SerializeField] private float stayTime = 0.7f;
+        [SerializeField] private float climbDistance = 1.55f;
+        [SerializeField] private AudioSource audioSource;
+        [SerializeField] private AudioClip thud;
+
+        private void Awake()
+        {
+            pit.enabled = false;
+            edge.enabled = false;
+        }
+
+        private void Update()
+        {
+            if (pip.IsAirborne || pip.Locked)
+                return;
+            Vector2 way = pip.transform.position - transform.position;
+            if (Mathf.Abs(way.x) < size.x && Mathf.Abs(way.y) < size.y)
+            {
+                enabled = false;
+                StartCoroutine(FallIn());
+            }
+        }
+
+        private IEnumerator FallIn()
+        {
+            var look = pip.GetComponent<PipAnimator>();
+            Vector2 cameFrom = -pip.Facing;
+            pip.Locked = true;
+            cover.enabled = false;
+            pit.enabled = true;
+            GetComponent<LeafKick>().Burst();
+            if (audioSource != null && thud != null)
+                audioSource.PlayOneShot(thud);
+            CameraFollow2D.Shake(0.15f, 0.25f);
+            pip.GetComponent<PipNoise>().Emit(pip.Data.landingNoise, NoiseKind.Interact);
+
+            Vector3 floor = transform.position + Vector3.down * 0.12f;
+            Vector3 start = pip.transform.position;
+            for (float t = 0f; t < 0.14f; t += Time.deltaTime)
+            {
+                pip.transform.position = Vector3.Lerp(start, floor, t / 0.14f);
+                yield return null;
+            }
+            pip.transform.position = floor;
+            if (look != null)
+                look.Shiver(stayTime);
+            yield return new WaitForSeconds(stayTime);
+
+            Vector3 ground = FreeGround(cameFrom);
+            yield return PipScene.Hop(pip.transform, look, floor, ground, 0.35f);
+            if (look != null)
+                look.StopPerforming();
+            pip.transform.position = ground;
+            edge.enabled = true;
+            pip.Locked = false;
+            yield return null; // PipAiBridge tells the health that he is on the ground again
+            yield return null;
+            pip.GetComponent<TrainDurability>().TakeDamage(damage);
+        }
+
+        // Back where he came from; if a tree stands there, on another side.
+        private Vector3 FreeGround(Vector2 first)
+        {
+            if (IsFree(first))
+                return Beside(first);
+            foreach (Vector2 side in Sides)
+                if (IsFree(side))
+                    return Beside(side);
+            return Beside(first);
+        }
+
+        private Vector3 Beside(Vector2 side) =>
+            transform.position + new Vector3(side.x * climbDistance, side.y * climbDistance * 0.7f, 0f);
+
+        private bool IsFree(Vector2 side)
+        {
+            foreach (Collider2D other in Physics2D.OverlapCircleAll(Beside(side), 0.35f))
+                if (!other.isTrigger && other.gameObject != pip.gameObject)
+                    return false;
+            return side != Vector2.zero;
+        }
+    }
+}

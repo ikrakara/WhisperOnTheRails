@@ -13,7 +13,8 @@ namespace WhisperOnTheRails.Core
         Whisper,
         AcornLand,
         Bush,
-        OwlAlarm
+        OwlAlarm,
+        Interact // opening a chest or a present, knocking
     }
 
     // One noise in the world: where it happened, how far it can be heard and what made it.

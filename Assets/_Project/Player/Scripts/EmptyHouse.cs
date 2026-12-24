@@ -46,7 +46,7 @@ namespace WhisperOnTheRails.Player
                 icon.SetActive(false);
             if (audioSource != null && knock != null)
                 audioSource.PlayOneShot(knock);
-            noise.Emit(knockNoise, NoiseKind.Run);
+            noise.Emit(knockNoise, NoiseKind.Interact);
             banner.Show(picture, "Nobody is home!");
         }
     }

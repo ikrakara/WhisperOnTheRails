@@ -5,7 +5,7 @@ namespace WhisperOnTheRails.Player
 {
     // Only in the autumn wood: a giraffe that wants to eat its leaves in peace. Like everybody in these woods it listens:
     // when Pip walks or runs near it, it turns to him, lowers its head and spits something at him.
-    // A sneaking Pip is too quiet for it. A red ring shows where the thing lands, so he can run or hop away.
+    // A sneaking Pip is too quiet for it. A red mark over it warns him, so he can run or hop away.
     // Grazing -> Aiming -> Falling -> Resting -> Grazing. A hit makes Pip stumble, and the thump is loud:
     // Hazel and the badger come to look.
     public sealed class GiraffeTrap : MonoBehaviour
@@ -25,13 +25,13 @@ namespace WhisperOnTheRails.Player
 
         [SerializeField] private PipMotor pip;
         [SerializeField] private NoiseEventChannel onNoise;
-        [SerializeField, Tooltip("It cares only about noises this near, however loud they are")] private float sight = 3f;
+        [SerializeField, Tooltip("It hears every step this near, except when Pip sneaks")] private float sight = 4.2f;
         [SerializeField, Tooltip("How long the head goes down before it spits")] private float aimTime = 0.45f;
-        [SerializeField, Tooltip("Time to get out of the ring")] private float flyTime = 0.95f;
+        [SerializeField, Tooltip("Time to get out of the way")] private float flyTime = 0.95f;
         [SerializeField, Tooltip("Pip has this long to walk on before it can hear him again")] private float restTime = 4f;
         [SerializeField] private float hitRadius = 0.7f;
         [SerializeField] private float noiseRadius = 8f;
-        [SerializeField, Tooltip("The ring lands a little ahead of a running Pip")] private float lead = 0.35f;
+        [SerializeField, Tooltip("It aims a little ahead of a running Pip")] private float lead = 0.35f;
 
         [SerializeField, Tooltip("Only in the snow: where the second penguin starts")] private Vector2 secondPenguin = new Vector2(-4f, -4f);
 
@@ -40,7 +40,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField, Tooltip("For the editor; its name also tells if this is the snow level")] private Sprite headUp;
         [SerializeField] private Transform mouth;
         [SerializeField] private SpriteRenderer drop;
-        [SerializeField] private SpriteRenderer ring;
+        [SerializeField, Tooltip("The red mark over it: it has noticed Pip")] private SpriteRenderer alert;
         [SerializeField] private Sprite puff;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip landClip;
@@ -95,12 +95,11 @@ namespace WhisperOnTheRails.Player
 
         private void Start() => Hide();
 
-        // The same rule as for the other animals: it hears a noise when it stands inside the noise circle.
-        // Sneaking is always safe, also on the crunchy snow.
+        // Every step near it is enough. Only sneaking is safe.
         private void OnNoise(NoiseEvent noise)
         {
             if (step == Step.Grazing && !pip.Locked && pip.State != PipState.Sneak && noise.Source == pip.gameObject
-                && noise.IsHeardAt(Chest) && Vector2.Distance(noise.Position, Chest) <= sight)
+                && Vector2.Distance(noise.Position, Chest) <= sight)
                 heardPip = true;
         }
 
@@ -123,6 +122,7 @@ namespace WhisperOnTheRails.Player
             if (heardPip)
             {
                 Turn(pip.transform.position.x > transform.position.x);
+                alert.enabled = true;
                 Begin(Step.Aiming);
                 return;
             }
@@ -174,15 +174,15 @@ namespace WhisperOnTheRails.Player
             if (pip.Locked || Vector2.Distance(pip.transform.position, Chest) > sight + GiveUp)
             {
                 hit = false;
+                Hide();
                 Begin(Step.Resting); // he is gone, back to the leaves
                 return;
             }
             target = (Vector2)pip.transform.position + pip.Velocity * lead;
-            ring.transform.position = target;
-            ring.enabled = true;
             drop.enabled = true;
             Begin(Step.Falling);
             MoveDrop(0f);
+            SnowPuff.Spawn(mouth.position, puff, 6, 1.6f); // the spit itself
         }
 
         private void Fall()
@@ -228,8 +228,6 @@ namespace WhisperOnTheRails.Player
             Vector2 way = Vector2.Lerp(mouth.position, target, t);
             way.y += Mathf.Sin(t * Mathf.PI) * 1.1f; // a small arc out of the mouth
             drop.transform.SetPositionAndRotation(way, Quaternion.Euler(0f, 0f, (LooksRight ? -400f : 400f) * t));
-            ring.transform.localScale = Vector3.one * Mathf.Lerp(1.5f, 1f, t);
-            ring.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.45f, 1f, t));
         }
 
         private void Land()
@@ -251,8 +249,8 @@ namespace WhisperOnTheRails.Player
 
         private void Hide()
         {
-            ring.enabled = false;
             drop.enabled = false;
+            alert.enabled = false;
         }
     }
 }

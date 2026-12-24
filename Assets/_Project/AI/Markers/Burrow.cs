@@ -4,7 +4,7 @@ using WhisperOnTheRails.Core;
 namespace WhisperOnTheRails.AI
 {
     // Marks the burrow an enemy NPC retreats to. Letters stolen by its Hazel are kept here;
-    // when the player touches the burrow (trigger), every stored letter is given back.
+    // the player takes all of them back at once (E next to the burrow, see BurrowBeacon).
     public sealed class Burrow : MonoBehaviour
     {
         [SerializeField, Tooltip("Raised once per letter the player takes back from this burrow.")]
@@ -16,11 +16,8 @@ namespace WhisperOnTheRails.AI
 
         public void StoreLetter() => storedLetters++;
 
-        private void OnTriggerEnter2D(Collider2D other)
+        public void GiveBack()
         {
-            if (storedLetters == 0 || other.GetComponentInParent<TrainRuntimeState>() == null)
-                return;
-
             while (storedLetters > 0)
             {
                 storedLetters--;
