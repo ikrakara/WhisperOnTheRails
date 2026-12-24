@@ -53,8 +53,12 @@ MonoBehaviour:
   sneakNoise: 1.5
   walkNoise: 3
   runNoise: 6
-  whisperNoise: 6
-  bushNoise: 2
+  whisperNoise: 8
+  bushNoise: 4.2
+  reedNoise: 3.8
+  hopNoise: 2.5
+  landingNoise: 4.2
+  openNoise: 4.5
   sneakStepInterval: 0.5
   walkStepInterval: 0.38
   runStepInterval: 0.26

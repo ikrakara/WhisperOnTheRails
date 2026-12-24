@@ -21,12 +21,13 @@ namespace WhisperOnTheRails.Player
         private float light = 1f;
         private Color color;
 
-        public void Play(Vector2 position, float noiseRadius, Color tint, float lightScale)
+        public void Play(Vector2 position, float noiseRadius, Color tint, float lightScale, bool showRing)
         {
             transform.position = position;
             radius = noiseRadius;
             color = tint;
             light = lightScale;
+            ring.enabled = showRing;
             duration = baseDuration + durationPerUnit * noiseRadius;
             elapsed = 0f;
             gameObject.SetActive(true);

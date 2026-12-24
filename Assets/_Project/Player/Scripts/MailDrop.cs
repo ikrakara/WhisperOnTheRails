@@ -49,8 +49,6 @@ namespace WhisperOnTheRails.Player
                 return;
             }
 
-            bool still = motor.State == PipState.Idle || motor.State == PipState.Whisper;
-
             if (calling != zone)
             {
                 calling = null;
@@ -64,13 +62,7 @@ namespace WhisperOnTheRails.Player
                 return;
             }
 
-            if (!still)
-            {
-                SetPrompt("Stand still");
-                calling = null;
-                return;
-            }
-
+            // One press is enough: he goes on calling until the letter is given, even if he moves a little.
             // Keep the AI's "Pip is stopped at this station" true while we wait.
             state.SetCurrentStation(zone.Station);
             if (zone.TryDeliverFor(state) || (Time.time - callStarted >= maxWait && zone.DeliverNow()))
@@ -86,7 +78,8 @@ namespace WhisperOnTheRails.Player
                 noise.Whisper();
             }
 
-            SetPrompt(null); // the noise rings and the sound show that Pip whispers
+            bool still = motor.State == PipState.Idle || motor.State == PipState.Whisper;
+            SetPrompt(still ? null : "Stand still"); // the green ring and the sound show that Pip whispers
         }
 
         // The undelivered station whose zone Pip stands in (checked by position, not trigger events).

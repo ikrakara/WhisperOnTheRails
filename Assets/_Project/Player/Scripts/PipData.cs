@@ -41,7 +41,14 @@ namespace WhisperOnTheRails.Player
         public float walkNoise = 3f;
         public float runNoise = 6f;
         public float whisperNoise = 2.5f;
-        public float bushNoise = 2f;
+        [Tooltip("Walking through a bush; running is louder, sneaking much quieter.")]
+        public float bushNoise = 4.2f;
+        [Tooltip("Reeds at the water and thin bushes.")]
+        public float reedNoise = 3.8f;
+        public float hopNoise = 2.5f;
+        public float landingNoise = 4.2f;
+        [Tooltip("Opening a chest or a present.")]
+        public float openNoise = 4.5f;
 
         [Header("Step timing (seconds between footsteps)")]
         public float sneakStepInterval = 0.5f;

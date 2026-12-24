@@ -4,7 +4,9 @@ using WhisperOnTheRails.Core;
 
 namespace WhisperOnTheRails.Player
 {
-    // Listens to every noise and shows a ring for it. Rings are pooled (no Instantiate during play).
+    // Listens to every noise and lights up the forest around it. Only things that happen away from Pip (an acorn,
+    // the owl) and his whisper also get a ring; his own steps are shown by the noise meter.
+    // Rings are pooled (no Instantiate during play).
     public sealed class NoiseRingSpawner : MonoBehaviour
     {
         [SerializeField] private NoiseEventChannel onNoise;
@@ -18,7 +20,6 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private Color runColor = new Color(0.55f, 0.8f, 1f, 1f);
         [SerializeField] private Color whisperColor = new Color(0.6f, 1f, 0.75f, 0.7f);
         [SerializeField] private Color acornColor = new Color(1f, 0.82f, 0.55f, 1f);
-        [SerializeField] private Color bushColor = new Color(0.65f, 0.95f, 0.6f, 0.8f);
 
         private readonly Queue<NoiseRing> pool = new Queue<NoiseRing>();
 
@@ -49,8 +50,11 @@ namespace WhisperOnTheRails.Player
             // Reuse the oldest ring.
             NoiseRing ring = pool.Dequeue();
             pool.Enqueue(ring);
-            ring.Play(noise.Position, Mathf.Min(noise.Radius, maxRing), ColorFor(noise.Kind), lightScale);
+            ring.Play(noise.Position, Mathf.Min(noise.Radius, maxRing), ColorFor(noise.Kind), lightScale, HasRing(noise.Kind));
         }
+
+        private static bool HasRing(NoiseKind kind) =>
+            kind == NoiseKind.AcornLand || kind == NoiseKind.OwlAlarm || kind == NoiseKind.Whisper;
 
         private Color ColorFor(NoiseKind kind)
         {
@@ -59,7 +63,6 @@ namespace WhisperOnTheRails.Player
                 case NoiseKind.Run: return runColor;
                 case NoiseKind.Whisper: return whisperColor;
                 case NoiseKind.AcornLand: return acornColor;
-                case NoiseKind.Bush: return bushColor;
                 default: return footstepColor;
             }
         }

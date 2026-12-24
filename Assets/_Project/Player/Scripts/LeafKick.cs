@@ -2,50 +2,158 @@ using UnityEngine;
 
 namespace WhisperOnTheRails.Player
 {
-    // A pile of dry leaves: Pip's paws throw leaves up when he steps into it and with every few steps on it.
-    // Running throws many, sneaking only a few. The noise itself comes from GroundSurface.
+    // A pile of dry leaves made of single leaves. Pip's paws throw up only the leaves he touches; each one flies on
+    // its own way, comes down somewhere else and stays there, so the pile gets thinner with every visit.
+    // Running throws them far, sneaking hardly moves them. The noise itself comes from GroundSurface.
     [RequireComponent(typeof(Collider2D))]
     public sealed class LeafKick : MonoBehaviour
     {
-        [SerializeField] private Sprite leaf;
+        private struct Leaf
+        {
+            public Transform body;
+            public SpriteRenderer picture;
+            public Vector2 from;
+            public Vector2 to;
+            public float time; // below 0 = it waits a moment before it flies
+            public float length;
+            public float height;
+            public float spin;
+            public float depth; // leaves with the same picture lie at the same depth, so they are drawn together
+            public bool flying;
+        }
+
+        private const float LeafSize = 0.52f;
+        private const float ForgetDistance = 4f; // Pip is far away: nothing to do
+
+        [SerializeField, Tooltip("Only for the editor; the single leaves replace it")] private SpriteRenderer pile;
+        [SerializeField] private Sprite[] leafSprites;
+        [SerializeField, Range(10, 120)] private int amount = 64;
+        [SerializeField, Tooltip("Half width and half height of the pile")] private Vector2 size = new Vector2(1.35f, 0.62f);
+        [SerializeField, Tooltip("How near a paw has to come to a leaf")] private float touch = 0.45f;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip kickClip;
-        [SerializeField, Tooltip("Leaves thrown up by his first step into the pile")] private int firstLeaves = 12;
-        [SerializeField, Tooltip("Distance he walks between two kicks")] private float kickDistance = 0.7f;
+        [SerializeField] private float soundPause = 0.22f;
 
+        private Leaf[] leaves;
         private PipMotor pip;
-        private Vector2 lastKick;
+        private float nextSound;
+
+        private void Awake()
+        {
+            pile.enabled = false;
+            leaves = new Leaf[amount];
+            for (int i = 0; i < amount; i++)
+            {
+                var picture = new GameObject("Leaf").AddComponent<SpriteRenderer>();
+                picture.transform.SetParent(transform, false);
+                picture.sprite = leafSprites[i % leafSprites.Length];
+                picture.sharedMaterial = pile.sharedMaterial;
+                float angle = Random.Range(0f, 2f * Mathf.PI);
+                float middle = Mathf.Pow(Random.value, 0.65f); // more leaves in the middle
+                picture.transform.localPosition = new Vector3(Mathf.Cos(angle) * size.x, Mathf.Sin(angle) * size.y, 0f) * middle
+                    + Vector3.back * (0.01f * (i % leafSprites.Length));
+                picture.transform.localRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+                picture.transform.localScale = Vector3.one * (LeafSize * Random.Range(0.8f, 1.2f) / picture.sprite.bounds.size.x);
+                leaves[i].picture = picture;
+                leaves[i].body = picture.transform;
+                leaves[i].depth = picture.transform.position.z;
+                PutOnGround(picture);
+            }
+        }
+
+        private void PutOnGround(SpriteRenderer picture)
+        {
+            picture.sortingLayerID = pile.sortingLayerID;
+            picture.sortingOrder = pile.sortingOrder;
+        }
 
         private void OnTriggerEnter2D(Collider2D other)
         {
-            if (!other.TryGetComponent(out PipMotor motor))
-                return;
-            pip = motor;
-            Kick(motor.State == PipState.Sneak ? firstLeaves / 3 : firstLeaves);
-        }
-
-        private void OnTriggerExit2D(Collider2D other)
-        {
-            if (pip != null && other.gameObject == pip.gameObject)
-                pip = null;
+            if (other.TryGetComponent(out PipMotor motor))
+                pip = motor;
         }
 
         private void Update()
         {
-            if (pip == null || pip.IsAirborne || Vector2.Distance(pip.transform.position, lastKick) < kickDistance)
-                return;
-            Kick(pip.State == PipState.Run ? 7 : pip.State == PipState.Sneak ? 1 : 4);
+            if (pip != null)
+                KickWithPaws();
+            for (int i = 0; i < leaves.Length; i++)
+                if (leaves[i].flying)
+                    Fly(ref leaves[i]);
         }
 
-        private void Kick(int leaves)
+        private void KickWithPaws()
         {
-            lastKick = pip.transform.position;
-            bool running = pip.State == PipState.Run, sneaking = pip.State == PipState.Sneak;
-            LeafPuff.Spawn(lastKick, leaf, leaves, running ? 3.4f : sneaking ? 1.4f : 2.5f, pip.Velocity * 0.25f);
-            if (audioSource == null || kickClip == null)
+            Vector2 paws = pip.transform.position;
+            if (Vector2.Distance(paws, transform.position) > ForgetDistance)
+            {
+                pip = null;
                 return;
+            }
+            if (pip.IsAirborne || pip.Velocity.sqrMagnitude < 0.25f)
+                return;
+
+            float power = pip.State == PipState.Run ? 1.5f : pip.State == PipState.Sneak ? 0.35f : 1f;
+            bool any = false;
+            for (int i = 0; i < leaves.Length; i++)
+            {
+                if (leaves[i].flying || Vector2.Distance(leaves[i].body.position, paws) > touch)
+                    continue;
+                Throw(ref leaves[i], paws, pip.Velocity.normalized, power);
+                any = true;
+            }
+            if (any)
+                Rustle(power);
+        }
+
+        // Every leaf goes its own way: a little away from the paws, a little along with Pip, and some luck.
+        private static void Throw(ref Leaf leaf, Vector2 center, Vector2 push, float power)
+        {
+            leaf.from = leaf.body.position;
+            Vector2 way = (leaf.from - center).normalized * 0.7f + push * 0.5f + Random.insideUnitCircle * 0.9f;
+            way.y *= 0.7f; // the ground is seen from the side
+            leaf.to = leaf.from + way * (power * Random.Range(0.6f, 1.4f));
+            leaf.time = -Random.Range(0f, 0.1f);
+            leaf.length = Random.Range(0.6f, 1.15f);
+            leaf.height = power * Random.Range(0.35f, 1.1f);
+            leaf.spin = Random.Range(-500f, 500f);
+            leaf.flying = true;
+            leaf.picture.sortingLayerName = "Overlay"; // in front of Pip while it is in the air
+        }
+
+        private void Fly(ref Leaf leaf)
+        {
+            leaf.time += Time.deltaTime;
+            if (leaf.time <= 0f)
+                return;
+            float k = Mathf.Clamp01(leaf.time / leaf.length);
+            float up = Mathf.Sin(Mathf.Pow(k, 0.7f) * Mathf.PI) * leaf.height; // up quickly, down slowly
+            float sway = Mathf.Sin(leaf.time * 9f + leaf.spin) * 0.12f * (1f - k);
+            Vector2 place = Vector2.Lerp(leaf.from, leaf.to, 1f - (1f - k) * (1f - k)) + new Vector2(sway, up);
+            leaf.body.position = new Vector3(place.x, place.y, leaf.depth);
+            leaf.body.Rotate(0f, 0f, leaf.spin * (1f - k) * Time.deltaTime);
+            if (k < 1f)
+                return;
+            leaf.flying = false;
+            PutOnGround(leaf.picture);
+        }
+
+        private void Rustle(float power)
+        {
+            if (Time.time < nextSound || audioSource == null || kickClip == null)
+                return;
+            nextSound = Time.time + soundPause;
             audioSource.pitch = Random.Range(0.9f, 1.12f);
-            audioSource.PlayOneShot(kickClip, running ? 1f : sneaking ? 0.25f : 0.7f);
+            audioSource.PlayOneShot(kickClip, Mathf.Clamp01(power * 0.7f));
+        }
+
+        // The ground gives way under the pile (see LeafPit): all leaves fly at once.
+        public void Burst()
+        {
+            for (int i = 0; i < leaves.Length; i++)
+                Throw(ref leaves[i], transform.position, ((Vector2)(leaves[i].body.position - transform.position)).normalized, 1.5f);
+            nextSound = 0f;
+            Rustle(1.5f);
         }
     }
 }
