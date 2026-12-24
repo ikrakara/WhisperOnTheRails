@@ -16,7 +16,13 @@ MonoBehaviour:
   portrait: {fileID: 21300000, guid: 2618201dd529cc842a9334de472c7c0e, type: 3}
   frameName: hazel
   special: attack
-  cell: 48
-  pixelsPerUnit: 40
-  pivot: {x: 0.5, y: 0.5}
-  walkFps: 9
+  walkFrames: 12
+  specialFrames: 7
+  biteFrames: 3
+  runFrames: 8
+  columns: 16
+  cell: 192
+  pixelsPerUnit: 120
+  pivot: {x: 0.5, y: 0.453125}
+  walkFps: 10
+  runFps: 7

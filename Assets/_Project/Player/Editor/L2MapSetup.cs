@@ -80,7 +80,7 @@ namespace WhisperOnTheRails.PlayerEditor
                 Import(n, 32f, FilterMode.Point, n == "ice_tile");
             foreach (string n in new[] { "sign_brook", "sign_meadow", "sign_pines" })
                 Import(n, 64f, FilterMode.Point, false);
-            Import("shh_cat", 100f, FilterMode.Point, false);
+            Import("shh_owl", 100f, FilterMode.Point, false);
         }
 
         private static void Import(string name, float ppu, FilterMode filter, bool fullRect)
@@ -193,7 +193,7 @@ namespace WhisperOnTheRails.PlayerEditor
 
             RectTransform cat = Box("Cat", badge, new Vector2(-205f, 0f), new Vector2(230f, 230f));
             var img = cat.gameObject.AddComponent<Image>();
-            img.sprite = Spr("shh_cat");
+            img.sprite = Spr("shh_owl");
             img.preserveAspect = true;
             img.raycastTarget = false;
 

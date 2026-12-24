@@ -27,7 +27,7 @@ namespace WhisperOnTheRails.AI
 
         private static readonly Vector2[] LookAround = { Vector2.down, Vector2.left, Vector2.down, Vector2.right };
         private const float LookTime = 0.9f;
-        private const float SleepFps = 1.2f;
+        private const float FlapFps = 14f;
 
         private readonly NPCStateMachine stateMachine = new NPCStateMachine();
         private static readonly List<Vector3> NoPath = new List<Vector3>();
@@ -152,7 +152,6 @@ namespace WhisperOnTheRails.AI
         // Asleep it faces us, awake it turns its head around, in alarm it stares at the player and flaps.
         private void AnimateLook()
         {
-            int frame = Mathf.FloorToInt(Time.time * framesPerSecond);
             bool asleep = stateMachine.CurrentState == sleepState;
             bool alarm = stateMachine.CurrentState == alarmState;
             Vector2 where = Vector2.down;
@@ -168,11 +167,10 @@ namespace WhisperOnTheRails.AI
                 view = facing.View;
             }
 
-            // One blink every few seconds while awake; asleep it breathes slowly.
             if (asleep)
-                body.sprite = look.Sleep(Mathf.FloorToInt(Time.time * SleepFps));
+                body.sprite = look.Sleep(Time.time);
             else
-                body.sprite = alarm ? look.Special(view, frame) : look.Idle(view, frame % 6 == 0 ? 1 : 0);
+                body.sprite = alarm ? look.Special(view, Time.time * FlapFps) : look.Idle(view, Time.time);
         }
     }
 }

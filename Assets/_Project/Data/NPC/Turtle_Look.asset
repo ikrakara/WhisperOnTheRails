@@ -16,7 +16,13 @@ MonoBehaviour:
   portrait: {fileID: 21300000, guid: 7da39c4e23b62014c81a66c588b2c9c1, type: 3}
   frameName: turtle
   special: hide
-  cell: 48
-  pixelsPerUnit: 40
-  pivot: {x: 0.5, y: 0.5}
-  walkFps: 5
+  walkFrames: 12
+  specialFrames: 2
+  biteFrames: 0
+  runFrames: 0
+  columns: 16
+  cell: 192
+  pixelsPerUnit: 120
+  pivot: {x: 0.5, y: 0.453125}
+  walkFps: 14
+  runFps: 6
