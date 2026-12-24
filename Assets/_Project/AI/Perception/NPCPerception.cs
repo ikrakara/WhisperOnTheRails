@@ -18,6 +18,7 @@ namespace WhisperOnTheRails.AI
 
         public bool HasTrainAnchor => anchor != null;
         public bool UsesNoise => onNoise != null;
+        public NoiseEventChannel NoiseChannel => onNoise; // for animals that make noise themselves
 
         // Raised for every noise this NPC can hear (inside the noise radius, not made by itself).
         public event Action<NoiseEvent> NoiseHeard;

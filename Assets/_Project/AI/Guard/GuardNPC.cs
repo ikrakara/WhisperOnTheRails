@@ -7,7 +7,8 @@ namespace WhisperOnTheRails.AI
 {
     // The badger, the night guard with a lantern. The opposite of Hazel: he is hard of hearing but
     // sees everything inside his cone of light. Sneak past behind his back, or throw something so he
-    // looks there. When he catches the player he brings him back to the train.
+    // looks there. When he catches the player he brings him back to the train. After the last letter that
+    // would be a free ride home, so then he only whistles and the fox comes running.
     public sealed class GuardNPC : NPCBase
     {
         [Header("Guard")]
@@ -23,6 +24,7 @@ namespace WhisperOnTheRails.AI
         [SerializeField, Tooltip("How far he hears a thrown acorn or snowball land")] private float acornDistance = 6f;
         [SerializeField, Tooltip("How near he has to be to see footprints in the snow")] private float trailDistance = 2.2f;
         [SerializeField, Tooltip("After a trail he walks his round again for a while")] private float trailRest = 8f;
+        [SerializeField, Tooltip("After the last letter: how far away the fox hears his whistle")] private float whistleRadius = 45f;
         [SerializeField] private float turnSpeed = 220f;
         [SerializeField] private Color calmColor = new Color(1f, 0.86f, 0.5f);
         [SerializeField] private Color alarmColor = new Color(1f, 0.3f, 0.22f);
@@ -41,6 +43,7 @@ namespace WhisperOnTheRails.AI
         private Vector3 lastSeen; // where the player was when he saw him last
         private float nextTrailAt;
         private SpriteRenderer body;
+        private GameStateManager game;
         private Vector3 lastPosition;
         private float lookAngle;       // where the light points now, degrees
         private float wantedAngle;
@@ -95,6 +98,7 @@ namespace WhisperOnTheRails.AI
             }
             lantern.pointLightOuterAngle = coneAngle;
             lantern.pointLightInnerAngle = coneAngle * 0.7f;
+            game = FindFirstObjectByType<GameStateManager>();
             ChangeState(patrolState);
         }
 
@@ -201,9 +205,18 @@ namespace WhisperOnTheRails.AI
         public void Catch()
         {
             restUntil = Time.time + restTime;
-            if (onPlayerCaught != null)
+            if (game != null && game.AllDelivered)
+                CallTheFox();
+            else if (onPlayerCaught != null)
                 onPlayerCaught.Raise();
             ToPatrol();
+        }
+
+        private void CallTheFox()
+        {
+            Whistle();
+            if (perception.UsesNoise)
+                perception.NoiseChannel.Raise(new NoiseEvent(PlayerPosition, whistleRadius, NoiseKind.OwlAlarm, gameObject));
         }
 
         public Vector3 PlayerPosition => Train != null ? (Vector3)Train.Position : transform.position;

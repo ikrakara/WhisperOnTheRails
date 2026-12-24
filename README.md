@@ -6,7 +6,7 @@ A top-down stealth-delivery game. Pip, a small hedgehog postman, has to deliver 
 forest and get back on the night train before it leaves. **Every step lights up the forest, but it also
 makes noise**, and the animals hear it.
 
-- **Win:** deliver three letters in each level and board the train. Finish both levels.
+- **Win:** deliver three letters in each level (in L2 also find the train ticket) and board the train. Finish both levels.
 - **Lose:** the three-minute clock runs out, or Pip loses all three hearts. A fox bite, a fall into the water and a
   hidden pit cost one heart each.
 
@@ -26,7 +26,7 @@ makes noise**, and the animals hear it.
 | Animal | What it does | States |
 |---|---|---|
 | **Hazel, the fox** | Hears noise, chases Pip, bites and steals a letter; get it back from her burrow. If she loses him, she searches the last place she saw him. | Patrol, Investigate, Chase, Attack, Flee |
-| **Badger guard** | Sees Pip in his lantern light and takes him back to the train. Remembers where he saw him last and follows penguin footprints. | Patrol, Suspect, Chase, Search, Track |
+| **Badger guard** | Sees Pip in his lantern light and takes him back to the train. After the last letter he whistles for Hazel instead. Remembers where he saw him last and follows penguin footprints. | Patrol, Suspect, Chase, Search, Track |
 | **Owl** | Sleeps until it hears noise. If it sees Pip, it calls Hazel. | Sleep, Awake, Alarm |
 | **Penguin** (L2) | Follows Pip and leaves footprints that lead the badger to him. A snowball distracts it. | Idle, Follow, Play |
 | **Mino, Turtle, Mother Owl** | Wait for their letters, but noise scares them. | Idle, Alert, Hide, Approach |
@@ -39,8 +39,9 @@ Pip is invisible to all animals while he hides in a bush. A thrown acorn or snow
   Whisper Grove (dark, with Hazel and an owl). Hidden chests hold a potion or nothing, strawberries give a heart back,
   and some leaf piles hide a pit.
 - **L2 Midnight Snow:** ice is slippery, snow is louder, and there are two foxes, two badgers, two owls and two
-  penguins. Only three of the six houses expect a letter, and they change every time. The train also needs its
-  signal lamp from the island in the frozen lake. Presents can hold a strawberry or a potion.
+  penguins. Only three of the six houses expect a letter, and they change every time. Pip also needs his train
+  ticket from the island in the frozen lake. One of the seven presents is full, one of the three winter feeders is
+  open, and some snow hides a pit.
 
 ## Rubric
 | Criterion | What we built | Where (`Assets/_Project`) |
@@ -49,7 +50,7 @@ Pip is invisible to all animals while he hides in a bush. A thrown acorn or snow
 | Player control (15) | Input System, acceleration, coyote time, hop buffer, screen shake, squash and stretch. | `Player/Scripts/PipMotor.cs`, `PipWater.cs` |
 | Core loop (10) | Main menu, pause, restart, win and lose, next level, all through one `GameStateManager`. | `Core`, `UI` |
 | Level design (10) | Two levels with a Tilemap ground. Paths, lanterns, signs and a minimap guide the player. | `Scenes/L1.unity`, `L2.unity` |
-| Physics and interaction (8) | Rigidbody2D, colliders, triggers and layers. Bushes, water, sinking ice, throwables, mailboxes, burrows, chests, presents, pits, signal lamp. | `Player`, `Delivery`, `Interactables` |
+| Physics and interaction (8) | Rigidbody2D, colliders, triggers and layers. Bushes, water, sinking ice, throwables, mailboxes, burrows, chests, presents, winter feeders, pits, train ticket. | `Player`, `Delivery`, `Interactables` |
 | UI and HUD (8) | Hearts, letters, clock, noise meter and minimap, updated through events. Menus work with keyboard and gamepad. | `UI`, `Player/Scripts` |
 | Visuals and animation (7) | Animator for Pip, frame animation in four directions for the NPCs, particles, 2D lights that go from dusk to night, post-processing. | `Art`, `Player/Scripts` |
 | Audio (5) | Music for the menu and both levels, sound effects, volume sliders. | `Audio` |
