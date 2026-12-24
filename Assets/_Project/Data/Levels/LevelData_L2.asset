@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Core.LevelData
   displayName: Midnight Snow
   deliveryGoal: 3
-  timeLimit: 210
+  timeLimit: 180
   pickupBonusSeconds: 10
   nextSceneName: 
   mainMenuSceneName: MainMenu

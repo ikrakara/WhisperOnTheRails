@@ -3,8 +3,8 @@ using UnityEngine.UI;
 
 namespace WhisperOnTheRails.Player
 {
-    // Noise card: Hazel sleeps while Pip is quiet. The louder he is, the more sound waves light up
-    // (green, yellow, orange, red); when it is loud enough for her to come, she wakes up.
+    // Noise card with a loudspeaker. The louder Pip is, the more sound waves light up
+    // (green, yellow, orange, red); when it is loud enough for Hazel to come, the loudspeaker turns red and shakes.
     public sealed class EarMeter : MonoBehaviour
     {
         [SerializeField] private PipNoise noise;

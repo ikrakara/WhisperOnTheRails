@@ -4,6 +4,7 @@ using UnityEngine;
 namespace WhisperOnTheRails.AI
 {
     // Drives a kinematic NPC along grid waypoints in FixedUpdate and tracks movement progress.
+    // It also gives every NPC a solid body for Pip, and they step aside for each other.
     [RequireComponent(typeof(Rigidbody2D))]
     public sealed class NPCMover : MonoBehaviour
     {
@@ -11,6 +12,14 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private float stuckTime = 1.5f;
         [SerializeField] private float arriveDistance = 0.3f;
 
+        private const float BodyRadius = 0.27f;
+        private const float BodyHeight = 0.18f;    // middle of the body above the feet
+        private const float KeepAway = 0.62f;      // between two NPCs
+        private const string NpcLayer = "NPC";
+        private const string PlayerLayer = "Train"; // Pip's layer
+
+        private readonly Collider2D[] others = new Collider2D[8];
+        private ContactFilter2D npcFilter;
         private Rigidbody2D body;
         private GridBuilder grid;
         private List<Vector3> path = new List<Vector3>();
@@ -32,6 +41,48 @@ namespace WhisperOnTheRails.AI
             body.bodyType = RigidbodyType2D.Kinematic;
             body.interpolation = RigidbodyInterpolation2D.Interpolate;
             lastPosition = body.position;
+            MakeSolid();
+        }
+
+        // The NPC layer touches nothing by default, so this collider asks for Pip's layer itself.
+        private void MakeSolid()
+        {
+            int layer = LayerMask.NameToLayer(NpcLayer);
+            npcFilter = new ContactFilter2D { useTriggers = false };
+            npcFilter.SetLayerMask(1 << layer);
+            if (gameObject.layer != layer || TryGetComponent(out Collider2D _))
+                return;
+            var circle = gameObject.AddComponent<CircleCollider2D>();
+            circle.radius = BodyRadius;
+            circle.offset = Vector2.up * BodyHeight;
+            circle.includeLayers = LayerMask.GetMask(PlayerLayer);
+            circle.layerOverridePriority = 1;
+        }
+
+        // Pushes the step to the side when another NPC stands close in front.
+        private Vector2 StepAside(Vector2 from, Vector2 step)
+        {
+            int count = Physics2D.OverlapCircle(from + step + Vector2.up * BodyHeight, KeepAway, npcFilter, others);
+            Vector2 result = step;
+            for (int i = 0; i < count; i++)
+            {
+                if (others[i].attachedRigidbody == body || others[i].attachedRigidbody == null)
+                    continue;
+                Vector2 away = from - others[i].attachedRigidbody.position;
+                if (Vector2.Dot(step, away) >= 0f)
+                    continue; // it is already walking away
+                Vector2 side = new Vector2(-away.y, away.x).normalized;
+                if (Vector2.Dot(side, step) < 0f)
+                    side = -side;
+                result = (side + away.normalized * 0.4f).normalized * step.magnitude;
+            }
+            if (result != step && grid != null)
+            {
+                Vector3Int cell = grid.WorldToCell(from + result);
+                if (cell != grid.WorldToCell(from) && !grid.RefreshCell(cell))
+                    return step;
+            }
+            return result;
         }
 
         public void Configure(float speed, float stuckDuration, float arrivalDistance)
@@ -110,7 +161,7 @@ namespace WhisperOnTheRails.AI
             if (step.magnitude > direction.magnitude)
                 step = direction;
 
-            body.MovePosition(current + step);
+            body.MovePosition(current + StepAside(current, step));
         }
 
         public bool ConsumeStuck()

@@ -23,6 +23,31 @@ namespace WhisperOnTheRails.Player
         private float shakeLeft;
         private float shakeDuration;
         private float shakeAmplitude;
+        private bool focused;
+        private Vector2 focusPoint;
+        private float focusSize;
+        private float slowUntil;
+
+        // Shows one place instead of Pip (the opening shot of the train).
+        public static void Focus(Vector2 point, float size)
+        {
+            if (current == null)
+                return;
+            current.focused = true;
+            current.focusPoint = point;
+            current.focusSize = size;
+            current.transform.position = new Vector3(point.x, point.y, current.transform.position.z);
+            current.viewCamera.orthographicSize = size;
+        }
+
+        // Glides back to Pip.
+        public static void Release()
+        {
+            if (current == null)
+                return;
+            current.focused = false;
+            current.slowUntil = Time.time + 1.5f;
+        }
 
         public static void Shake(float amplitude, float duration)
         {
@@ -43,11 +68,11 @@ namespace WhisperOnTheRails.Player
 
         private void Start()
         {
-            if (target != null)
-            {
-                motor = target.GetComponent<PipMotor>();
+            if (target == null)
+                return;
+            motor = target.GetComponent<PipMotor>();
+            if (!focused)
                 transform.position = new Vector3(target.position.x, target.position.y, transform.position.z);
-            }
         }
 
         private void LateUpdate()
@@ -64,9 +89,11 @@ namespace WhisperOnTheRails.Player
             }
 
             Vector3 goal = new Vector3(target.position.x + ahead.x, target.position.y + ahead.y, transform.position.z);
-            Vector3 position = Vector3.SmoothDamp(transform.position, goal, ref velocity, smoothTime);
+            if (focused)
+                goal = new Vector3(focusPoint.x, focusPoint.y, transform.position.z);
+            Vector3 position = Vector3.SmoothDamp(transform.position, goal, ref velocity, Time.time < slowUntil ? 0.5f : smoothTime);
 
-            viewCamera.orthographicSize = Mathf.MoveTowards(viewCamera.orthographicSize, running ? runSize : baseSize, zoomSpeed * Time.deltaTime);
+            viewCamera.orthographicSize = Mathf.MoveTowards(viewCamera.orthographicSize, focused ? focusSize : running ? runSize : baseSize, zoomSpeed * Time.deltaTime);
 
             if (clampToBounds)
             {
