@@ -10,8 +10,11 @@ namespace WhisperOnTheRails.Player
     public sealed class PipAnimator : MonoBehaviour
     {
         private static readonly int StateParam = Animator.StringToHash("State");
-        private const int StepFrames = 12; // in the walk; the run and the sneak have 8
-        private const int FastFrames = 8;
+        private const int StepFrames = 16;
+        private const int RunFrames = 10;
+        private const int SneakFrames = 12;
+        private const int AllSteps = 240; // every clip starts again here
+        private const float FeetBelow = 0.6f; // from the middle of the picture to his paws
         private const int HopFrames = 6;
         private const float BreathTime = 2.2f; // seconds for one breath
         private const float BlinkEvery = 3.4f;
@@ -24,9 +27,9 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private float squashRecovery = 6f;
         [SerializeField, Tooltip("Degrees Pip leans while he slides on ice")] private float slideLean = 12f;
         [SerializeField, Tooltip("Seconds for a turn from one view to another")] private float turnTime = 0.16f;
-        [SerializeField, Tooltip("Walk frames per unit he moves, so his paws fit his speed")] private float walkFramesPerUnit = 8f;
-        [SerializeField, Tooltip("The same for the run")] private float runFramesPerUnit = 4.5f;
-        [SerializeField, Tooltip("The same for the sneak")] private float sneakFramesPerUnit = 7f;
+        [SerializeField, Tooltip("Walk frames per unit he moves, so his paws fit his speed")] private float walkFramesPerUnit = 10.5f;
+        [SerializeField, Tooltip("The same for the run")] private float runFramesPerUnit = 5.6f;
+        [SerializeField, Tooltip("The same for the sneak")] private float sneakFramesPerUnit = 10f;
 
         private enum View { Side, Down, Up }
 
@@ -61,8 +64,8 @@ namespace WhisperOnTheRails.Player
             {
                 case "idle": return "pip_idle_" + Breath();
                 case "walk": return "pip_walk_" + Step(StepFrames);
-                case "run": return "pip_run_" + Step(FastFrames);
-                case "sneak": return "pip_sneak_" + Step(FastFrames);
+                case "run": return "pip_run_" + Step(RunFrames);
+                case "sneak": return "pip_sneak_" + Step(SneakFrames);
                 case "hop":
                     float progress = motor.IsAirborne ? motor.HopProgress : 1f;
                     return "pip_hop_" + (Mathf.Min((int)(progress * HopFrames), HopFrames - 1) + 1);
@@ -91,7 +94,7 @@ namespace WhisperOnTheRails.Player
             float perUnit = view != View.Side ? walkFramesPerUnit * Mathf.Lerp(1f, 0.75f, (speed - 3.2f) / 2.6f)
                 : motor.State == PipState.Run ? runFramesPerUnit
                 : motor.State == PipState.Sneak ? sneakFramesPerUnit : walkFramesPerUnit;
-            stepClock = Mathf.Repeat(stepClock + speed * perUnit * Time.deltaTime, StepFrames * FastFrames);
+            stepClock = Mathf.Repeat(stepClock + speed * perUnit * Time.deltaTime, AllSteps);
         }
 
         private void Awake()
@@ -170,13 +173,41 @@ namespace WhisperOnTheRails.Player
             float look = body.flipX ? -1f : 1f;
             float targetLean = sliding && view == View.Side ? -slideLean * look : 0f;
             lean = Mathf.MoveTowards(lean, targetLean, slideLean * 8f * Time.deltaTime);
-            body.transform.localRotation = Quaternion.Euler(0f, 0f, lean);
+            Weight(out float extra, out float tilt);
+            Quaternion turn = Quaternion.Euler(0f, 0f, lean + tilt * (view == View.Side ? look : 1f));
+            body.transform.localRotation = turn;
 
             squash = Vector2.MoveTowards(squash, Vector2.zero, squashRecovery * Time.deltaTime * squashAmount);
-            body.transform.localScale = new Vector3((1f + squash.x) * Mathf.Max(0.2f, width), 1f + squash.y, 1f);
+            float tall = (1f + squash.y) * (1f + extra);
+            body.transform.localScale = new Vector3((1f + squash.x) / (1f + extra) * Mathf.Max(0.2f, width), tall, 1f);
             float shake = Time.time < shiverUntil ? Mathf.Sin(Time.time * 70f) * 0.04f : 0f;
             float lift = Mathf.Sin(motor.HopProgress * Mathf.PI) * motor.Data.hopHeight;
-            body.transform.localPosition = bodyBase + new Vector3(shake, lift, 0f);
+            // He gets flat and leans around his paws, not around the middle of the picture.
+            Vector3 toPaws = Vector3.down * FeetBelow;
+            body.transform.localPosition = bodyBase + toPaws - turn * (toPaws * tall) + new Vector3(shake, lift, 0f);
+        }
+
+        // Weight: flat when a paw comes down, long between two steps and at the start of a hop, and he breathes.
+        private void Weight(out float extra, out float tilt)
+        {
+            if (motor.IsAirborne)
+            {
+                float p = motor.HopProgress;
+                extra = 0.13f * Mathf.Cos(p * Mathf.PI) * (p < 0.5f ? 1f : -0.6f);
+                tilt = 7f * Mathf.Cos(p * Mathf.PI); // nose up, then nose down
+                return;
+            }
+            if (!moving)
+            {
+                extra = 0.01f - 0.01f * Mathf.Cos(Time.time / BreathTime * 2f * Mathf.PI);
+                tilt = 0f;
+                return;
+            }
+            bool side = view == View.Side;
+            int frames = side && motor.State == PipState.Run ? RunFrames : side && motor.State == PipState.Sneak ? SneakFrames : StepFrames;
+            float phase = stepClock / frames * 2f * Mathf.PI;
+            extra = 0.034f * Mathf.Sin(phase * 2f - 0.9f);
+            tilt = side ? (motor.State == PipState.Run ? -4f : -2f) : 1.7f * Mathf.Sin(phase - 0.5f);
         }
     }
 }

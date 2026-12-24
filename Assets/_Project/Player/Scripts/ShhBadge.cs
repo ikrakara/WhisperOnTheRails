@@ -11,11 +11,12 @@ namespace WhisperOnTheRails.Player
     public sealed class ShhBadge : MonoBehaviour
     {
         [SerializeField] private RectTransform badge;
-        [SerializeField, Tooltip("Shows Mother Owl; its sprite is the sheet with all frames")] private Image picture;
+        [SerializeField, Tooltip("Shows Mother Owl; the frames come from the sheet in Resources")] private Image picture;
         [SerializeField] private float showTime = 2.6f;
         [SerializeField] private float reminderScale = 0.6f;
 
         private const string PictureName = "Cat"; // the name of the picture in L1 and L2
+        private const string SheetName = "shh_owl_sheet";
         private const int Grid = 4;               // the sheet has 4 x 4 frames
         private const int RaiseFrames = 4;        // first the wing goes up, the other frames are a loop
         private const float FramesPerSecond = 11f;
@@ -33,8 +34,9 @@ namespace WhisperOnTheRails.Player
 
             if (picture == null && badge != null && badge.Find(PictureName) != null)
                 picture = badge.Find(PictureName).GetComponent<Image>();
-            if (picture != null && picture.sprite != null)
-                CutFrames(picture.sprite.texture);
+            Texture2D sheet = Resources.Load<Texture2D>(SheetName);
+            if (picture != null && sheet != null)
+                CutFrames(sheet);
         }
 
         private void CutFrames(Texture2D sheet)

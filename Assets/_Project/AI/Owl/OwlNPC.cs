@@ -8,6 +8,7 @@ namespace WhisperOnTheRails.AI
     // Owl on a branch: Sleep -> (hears a noise) -> Awake, looks around -> (sees the player) -> Alarm.
     // The alarm is a loud noise event at the player's position, so Hazel comes and Mino hides.
     // The owl never moves, so it needs no grid or mover.
+    [DefaultExecutionOrder(5)] // after SpriteFacing, before the picture is drawn
     public sealed class OwlNPC : MonoBehaviour, INpcDebugSource
     {
         [SerializeField] private NPCData data;
@@ -27,7 +28,6 @@ namespace WhisperOnTheRails.AI
 
         private static readonly Vector2[] LookAround = { Vector2.down, Vector2.left, Vector2.down, Vector2.right };
         private const float LookTime = 0.9f;
-        private const float FlapFps = 14f;
 
         private readonly NPCStateMachine stateMachine = new NPCStateMachine();
         private static readonly List<Vector3> NoPath = new List<Vector3>();
@@ -38,6 +38,8 @@ namespace WhisperOnTheRails.AI
         private Sprite[] frames;
         private NpcLook look;
         private SpriteFacing facing;
+        private BodyMotion motion;
+        private IState shownState;
         private bool woken;
 
         public NPCData Data => data;
@@ -61,6 +63,8 @@ namespace WhisperOnTheRails.AI
                 body = GetComponentInChildren<SpriteRenderer>();
             facing = GetComponent<SpriteFacing>();
             look = data != null && body != null ? data.FindLook(body.sprite) : null;
+            if (look != null)
+                motion = new BodyMotion(body.transform, look.FeetBelow, look.Bounce);
 
             sleepState = new OwlSleepState(this);
             awakeState = new OwlAwakeState(this);
@@ -149,6 +153,19 @@ namespace WhisperOnTheRails.AI
                 body.sprite = frames[index];
         }
 
+        // Breathes, starts when it wakes up or gives the alarm, and moves up and down with its wings.
+        private void LateUpdate()
+        {
+            if (motion == null)
+                return;
+            IState state = stateMachine.CurrentState;
+            if (state != shownState && shownState != null && state != sleepState)
+                motion.Start();
+            shownState = state;
+            float flap = state == alarmState ? 0.06f * Mathf.Sin(Time.time * look.SpecialFps * 0.2f * Mathf.PI) : 0f;
+            motion.Apply(facing != null ? facing.Width : 1f, -1f, false, 0f, flap);
+        }
+
         // Asleep it faces us, awake it turns its head around, in alarm it stares at the player and flaps.
         private void AnimateLook()
         {
@@ -168,9 +185,9 @@ namespace WhisperOnTheRails.AI
             }
 
             if (asleep)
-                body.sprite = look.Sleep(Time.time);
+                body.sprite = look.Sleep();
             else
-                body.sprite = alarm ? look.Special(view, Time.time * FlapFps) : look.Idle(view, Time.time);
+                body.sprite = alarm ? look.Special(view, Time.time * look.SpecialFps) : look.Idle(view, Time.time);
         }
     }
 }

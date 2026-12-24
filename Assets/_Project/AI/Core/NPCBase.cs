@@ -174,6 +174,9 @@ namespace WhisperOnTheRails.AI
         // True while the bite itself is shown (read by SpriteFrameAnimator).
         public virtual bool IsBitingNow => false;
 
+        // True when it got its invitation (see ShyNPC).
+        public virtual bool HasLetter => false;
+
         protected void SetHidden(bool hidden)
         {
             IsHiddenNow = hidden;
