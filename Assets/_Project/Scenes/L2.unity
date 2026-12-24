@@ -18070,8 +18070,8 @@ MonoBehaviour:
   - {fileID: 1707146487}
   prompt: {fileID: 1413421689}
   promptRoot: {fileID: 609297928}
-  callInterval: 0.8
-  maxWait: 3
+  callInterval: 0.6
+  maxWait: 1.5
 --- !u!114 &367016197
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18127,6 +18127,7 @@ MonoBehaviour:
   icePush: 0.5
   iceTopSpeed: 7
   slideCarry: 1
+  groundSpeed: 0.88
 --- !u!1 &368570826
 GameObject:
   m_ObjectHideFlags: 0

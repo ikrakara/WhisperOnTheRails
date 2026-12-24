@@ -17,8 +17,8 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private StationZone[] stations;
         [SerializeField] private TMP_Text prompt;
         [SerializeField] private GameObject promptRoot;
-        [SerializeField] private float callInterval = 0.8f;
-        [SerializeField, Tooltip("Seconds of whispering before the letter is given anyway")] private float maxWait = 3f;
+        [SerializeField] private float callInterval = 0.6f;
+        [SerializeField, Tooltip("Seconds of whispering before the letter is given anyway")] private float maxWait = 1.5f;
 
         private StationZone calling;
         private float nextCall;

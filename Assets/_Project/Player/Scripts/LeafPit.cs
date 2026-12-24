@@ -6,7 +6,8 @@ using WhisperOnTheRails.Train;
 namespace WhisperOnTheRails.Player
 {
     // Some leaf piles hide a shallow pit that somebody has dug. Two sticks and a dark middle give it away.
-    // When Pip steps on it the leaves fly up, he falls in, loses a heart and climbs out where he came from.
+    // When Pip steps on it the leaves fly up, he falls in, climbs out where he came from and loses a heart.
+    // His paws are full of mud then: he stands there and cleans them for some seconds while the clock runs on.
     // It works once; after that everybody can see the pit. Hopping over the pile is safe.
     [RequireComponent(typeof(LeafKick))]
     public sealed class LeafPit : MonoBehaviour
@@ -24,10 +25,19 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip thud;
 
+        [Header("Muddy paws")]
+        [SerializeField, Tooltip("Seconds he needs to clean his paws")] private float cleanTime = 5f;
+        [SerializeField, Tooltip("Pip himself, to draw the mud on top of him")] private SpriteRenderer pipBody;
+        [SerializeField, Tooltip("The mud on his paws")] private SpriteRenderer mud;
+        [SerializeField] private Sprite mudDrop;
+        [SerializeField] private AudioClip squelch;
+        [SerializeField] private HudBanner banner;
+
         private void Awake()
         {
             pit.enabled = false;
             edge.enabled = false;
+            mud.enabled = false;
         }
 
         private void Update()
@@ -73,10 +83,34 @@ namespace WhisperOnTheRails.Player
                 look.StopPerforming();
             pip.transform.position = ground;
             edge.enabled = true;
+            yield return CleanPaws(look);
             pip.Locked = false;
             yield return null; // PipAiBridge tells the health that he is on the ground again
             yield return null;
             pip.GetComponent<TrainDurability>().TakeDamage(damage);
+        }
+
+        // He shakes the mud off, bit by bit. Nobody can hurt him meanwhile, but the clock runs.
+        private IEnumerator CleanPaws(PipAnimator look)
+        {
+            mud.transform.position = pip.transform.position;
+            mud.sortingLayerID = pipBody.sortingLayerID;
+            mud.sortingOrder = pipBody.sortingOrder + 1;
+            mud.enabled = true;
+            banner.Show(mudDrop, "Muddy paws!");
+            if (look != null)
+                look.Shiver(cleanTime);
+
+            const int Shakes = 10;
+            for (int i = 0; i < Shakes; i++)
+            {
+                SnowPuff.Spawn(pip.transform.position + Vector3.up * 0.15f, mudDrop, 4, 2f);
+                if (audioSource != null && squelch != null)
+                    audioSource.PlayOneShot(squelch);
+                mud.color = new Color(1f, 1f, 1f, 1f - 0.8f * i / Shakes);
+                yield return new WaitForSeconds(cleanTime / Shakes);
+            }
+            mud.enabled = false;
         }
 
         // Back where he came from; if a tree stands there, on another side.
