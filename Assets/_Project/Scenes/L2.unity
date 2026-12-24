@@ -181591,7 +181591,7 @@ MonoBehaviour:
   cover: {fileID: 997500056}
   pit: {fileID: 997500059}
   edge: {fileID: 997500060}
-  size: {x: 0.6, y: 0.36}
+  size: {x: 1, y: 0.55}
   damage: 10
   stayTime: 0.7
   climbDistance: 1.55
@@ -182219,7 +182219,7 @@ MonoBehaviour:
   cover: {fileID: 997500074}
   pit: {fileID: 997500077}
   edge: {fileID: 997500078}
-  size: {x: 0.6, y: 0.36}
+  size: {x: 1, y: 0.55}
   damage: 10
   stayTime: 0.7
   climbDistance: 1.55

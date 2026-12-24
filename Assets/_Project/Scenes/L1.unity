@@ -21335,6 +21335,7 @@ MonoBehaviour:
   onNoise: {fileID: 11400000, guid: b80b1ffed25e0134d9a94e1ae7a7aa22, type: 2}
   ringPrefab: {fileID: 5523540228899989499, guid: b37094c11ed3323439cecfd6c8d5d22a, type: 3}
   poolSize: 24
+  lightScale: 0.18
   footstepColor: {r: 0.75, g: 0.85, b: 1, a: 0.8}
   runColor: {r: 0.55, g: 0.8, b: 1, a: 1}
   dashColor: {r: 0.7, g: 0.95, b: 1, a: 1}
@@ -171587,7 +171588,7 @@ MonoBehaviour:
   cover: {fileID: 995100003}
   pit: {fileID: 995100006}
   edge: {fileID: 995100007}
-  size: {x: 0.6, y: 0.36}
+  size: {x: 1, y: 0.55}
   damage: 10
   stayTime: 0.7
   climbDistance: 1.55
@@ -171845,7 +171846,7 @@ MonoBehaviour:
   cover: {fileID: 995100011}
   pit: {fileID: 995100014}
   edge: {fileID: 995100015}
-  size: {x: 0.6, y: 0.36}
+  size: {x: 1, y: 0.55}
   damage: 10
   stayTime: 0.7
   climbDistance: 1.55
