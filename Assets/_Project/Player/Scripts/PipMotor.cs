@@ -23,9 +23,19 @@ namespace WhisperOnTheRails.Player
         private float nextHopAt;
         private bool wasAirborne;
         private float whisperUntil;
+        private bool locked;
 
         // True while something else moves Pip, for example when he fell into the water.
-        public bool Locked { get; set; }
+        // Nobody can push him around meanwhile.
+        public bool Locked
+        {
+            get => locked;
+            set
+            {
+                locked = value;
+                body.constraints = value ? RigidbodyConstraints2D.FreezeAll : RigidbodyConstraints2D.FreezeRotation;
+            }
+        }
 
         public PipData Data => data;
         public PipState State { get; private set; } = PipState.Idle;
