@@ -56,6 +56,8 @@ namespace WhisperOnTheRails.AI
         public float SearchTime => searchTime;
         public bool SeesPlayer { get; private set; }
         public bool NoticesPlayerNearby { get; private set; }
+        // Walking right behind his back is too loud even for him; sneaking is not.
+        public bool HearsPlayerBehind => NoticesPlayerNearby && Train.CurrentSpeed > data.calmSneakSpeed;
         public bool HasLure { get; private set; }
         public Vector2 LurePosition { get; private set; }
         public bool CanCatch => Train != null && !Train.IsAirborne && !Train.IsHidden &&
@@ -183,7 +185,12 @@ namespace WhisperOnTheRails.AI
 
         // The cell under the player may count as blocked (close to a tree), then a cell next to it will do.
         // In a bush he is gone: the guard only knows where he was before.
-        public bool RunToPlayer() => GoNear(Train != null && Train.IsHidden ? lastSeen : PlayerPosition);
+        // Is he on a stone in the water, then the guard runs to the bank next to him.
+        public bool RunToPlayer()
+        {
+            Vector3 place = Train != null && Train.IsHidden ? lastSeen : PlayerPosition;
+            return GoNear(place) || SetDestination(place, true);
+        }
         public bool WalkToLastSeen() => GoNear(lastSeen);
 
         private bool GoNear(Vector3 point)
@@ -220,6 +227,16 @@ namespace WhisperOnTheRails.AI
             Whistle();
             if (perception.UsesNoise)
                 perception.NoiseChannel.Raise(new NoiseEvent(PlayerPosition, whistleRadius, NoiseKind.OwlAlarm, gameObject));
+        }
+
+        protected override void OnDrawGizmosSelected()
+        {
+            base.OnDrawGizmosSelected();
+            if (data == null)
+                return;
+            Gizmos.color = SeesPlayer ? Color.green : calmColor;
+            foreach (float side in new[] { -0.5f, 0.5f })
+                Gizmos.DrawRay(transform.position, Quaternion.Euler(0f, 0f, lookAngle + side * data.lanternAngle) * Vector3.right * data.sightRange);
         }
 
         public Vector3 PlayerPosition => Train != null ? (Vector3)Train.Position : transform.position;

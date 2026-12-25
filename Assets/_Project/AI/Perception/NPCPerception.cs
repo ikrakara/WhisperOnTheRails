@@ -14,6 +14,8 @@ namespace WhisperOnTheRails.AI
         [SerializeField, Tooltip("Core/Events/OnNoise. When set, hearing uses noise events only.")]
         private NoiseEventChannel onNoise;
 
+        private const float HalfPip = 0.2f; // his collider is a little wider than this
+
         private int trainLayer;
 
         public bool HasTrainAnchor => anchor != null;
@@ -94,13 +96,24 @@ namespace WhisperOnTheRails.AI
                 return false;
             }
 
-            RaycastHit2D hit = Physics2D.Raycast(origin, delta.normalized, delta.magnitude, sightMask);
-            RayClear = hit.collider != null && hit.collider.gameObject.layer == trainLayer;
+            RaycastHit2D hit = Look(origin, target);
+            RayClear = IsPlayer(hit);
             if (hit.collider != null && !RayClear)
                 RayEnd = hit.point;
 
+            // Half of him behind a trunk is still seen, or he would flicker in and out of sight.
+            Vector2 side = new Vector2(-delta.y, delta.x).normalized * HalfPip;
+            if (!RayClear && (IsPlayer(Look(origin, target + side)) || IsPlayer(Look(origin, target - side))))
+            {
+                RayClear = true;
+                RayEnd = target;
+            }
             return RayClear;
         }
+
+        // Triggers (water, ice, bushes) do not block the view: Queries Hit Triggers is off in this project.
+        private RaycastHit2D Look(Vector2 from, Vector2 to) => Physics2D.Linecast(from, to, sightMask);
+        private bool IsPlayer(RaycastHit2D hit) => hit.collider != null && hit.collider.gameObject.layer == trainLayer;
 
         public bool IsTrainStoppedAt(StationId station)
         {

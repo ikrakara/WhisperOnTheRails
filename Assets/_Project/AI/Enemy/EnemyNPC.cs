@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using WhisperOnTheRails.Core;
 using WhisperOnTheRails.Data;
@@ -39,6 +40,12 @@ namespace WhisperOnTheRails.AI
         private bool biting;
         private float calmUntil;
         private int lettersAtHome; // when she brought the last one
+        private readonly Queue<Vector2> scent = new Queue<Vector2>(); // the player's last places, one per second
+        private float nextScentPlace;
+        private float nextScentWalk;
+        private const int ScentAge = 3;         // she smells where he was this many seconds ago
+        private const float ScentRetry = 2f;
+        private const int WaypointRings = 2;
 
         public NPCData Data => data;
         public int WaypointIndex => waypointIndex;
@@ -154,6 +161,7 @@ namespace WhisperOnTheRails.AI
             }
 
             ShowLetter(false);
+            RestartScent();
             ChangeState(hornRequested ? fleeState : patrolState);
         }
 
@@ -164,8 +172,42 @@ namespace WhisperOnTheRails.AI
                 lettersAtHome = burrow.StoredLetters;
                 calmUntil = Mathf.Min(calmUntil, Time.time + data.emptyBurrowTime); // hey, where are my letters?
             }
+            RememberScent();
             base.Update();
         }
+
+        // A bush covers his scent, so hiding still helps.
+        private void RememberScent()
+        {
+            if (Train == null || Train.IsHidden || Time.time < nextScentPlace)
+                return;
+            nextScentPlace = Time.time + 1f;
+            scent.Enqueue(Train.Position);
+            while (scent.Count > ScentAge)
+                scent.Dequeue();
+        }
+
+        private void RestartScent() => nextScentWalk = Time.time + data.scentPause;
+        public bool WantsToFollowScent => data.scentPause > 0f && !IsCalm && Time.time >= nextScentWalk && scent.Count > 0;
+
+        // Only a walk to an old place of his, never a chase: she still has to see or hear him there.
+        public bool FollowScent()
+        {
+            Vector2 place = scent.Peek();
+            nextScentWalk = Time.time + ScentRetry;
+            if (PlayerIsHidden || Vector2.Distance(transform.position, place) > data.scentRange ||
+                !FindWalkableNear(place, data.chaseSearchRings, out Vector3 target) || !HasWayTo(target) || !SetDestination(target))
+                return false;
+            RestartScent();
+            return true;
+        }
+
+        private bool HasWayTo(Vector3 target) =>
+            AStarPathfinder.FindPath(grid, grid.WorldToCell(transform.position), grid.WorldToCell(target)) != null;
+
+        // A waypoint under a rock or a tree: the free cell next to it will do.
+        public bool WalkToWaypoint(Vector3 point) => SetDestination(point) ||
+            (FindWalkableNear(point, WaypointRings, out Vector3 near) && SetDestination(near));
 
         private void HandleHorn()
         {
@@ -256,6 +298,7 @@ namespace WhisperOnTheRails.AI
         public void ChangeToChase()
         {
             calmUntil = 0f;
+            RestartScent();
             ChangeState(chaseState);
         }
 
@@ -263,6 +306,7 @@ namespace WhisperOnTheRails.AI
 
         public void ChangeToFlee(bool hornTarget)
         {
+            RestartScent();
             fleeToHornPoint = hornTarget;
             ChangeState(fleeState);
         }

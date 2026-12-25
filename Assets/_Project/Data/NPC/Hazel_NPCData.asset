@@ -32,3 +32,5 @@ MonoBehaviour:
   attackCooldown: 2
   fleeHideTime: 3
   chaseSearchRings: 3
+  scentPause: 20
+  scentRange: 45

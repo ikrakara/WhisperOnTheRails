@@ -23,7 +23,7 @@ namespace WhisperOnTheRails.AI
 
         public void Tick()
         {
-            if (npc.SeesPlayer || npc.HasLure)
+            if (npc.SeesPlayer || npc.HearsPlayerBehind || npc.HasLure)
             {
                 npc.ToSuspect();
                 return;

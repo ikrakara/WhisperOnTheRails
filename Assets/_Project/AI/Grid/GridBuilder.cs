@@ -16,6 +16,9 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private Transform[] markers;
         [SerializeField] private bool drawGizmos = true;
 
+        private const float LookAgain = 3f; // seconds until a cell that got blocked during play is checked again
+
+        private readonly Dictionary<Vector3Int, float> blockedForNow = new Dictionary<Vector3Int, float>();
         private BoundsInt bounds;
         private bool[,] walkable;
         private readonly Collider2D[] overlapHits = new Collider2D[16];
@@ -71,6 +74,10 @@ namespace WhisperOnTheRails.AI
 
             bool free = groundTilemap.HasTile(cell) && IsCellFree(cell);
             walkable[cell.x - bounds.xMin, cell.y - bounds.yMin] = free;
+            if (free)
+                blockedForNow.Remove(cell);
+            else
+                blockedForNow[cell] = Time.time + LookAgain; // the giraffe walks on; the cell must not stay closed
             return free;
         }
 
@@ -89,7 +96,24 @@ namespace WhisperOnTheRails.AI
             if (walkable == null || !bounds.Contains(cell))
                 return false;
 
-            return walkable[cell.x - bounds.xMin, cell.y - bounds.yMin];
+            if (walkable[cell.x - bounds.xMin, cell.y - bounds.yMin])
+                return true;
+            return blockedForNow.TryGetValue(cell, out float again) && Time.time >= again && RefreshCell(cell);
+        }
+
+        // Can an animal walk straight from one point to the other? Looks at the cells under both of its sides.
+        public bool IsStraightWayFree(Vector2 from, Vector2 to, float halfWidth)
+        {
+            Vector2 way = to - from;
+            Vector2 side = new Vector2(-way.y, way.x).normalized * halfWidth;
+            int steps = Mathf.Max(1, Mathf.CeilToInt(way.magnitude / 0.2f));
+            for (int i = 0; i <= steps; i++)
+            {
+                Vector2 p = from + way * ((float)i / steps);
+                if (!IsWalkable(WorldToCell(p)) || !IsWalkable(WorldToCell(p + side)) || !IsWalkable(WorldToCell(p - side)))
+                    return false;
+            }
+            return true;
         }
 
         public Vector3Int WorldToCell(Vector3 position)

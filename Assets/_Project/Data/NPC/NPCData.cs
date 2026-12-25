@@ -65,6 +65,12 @@ namespace WhisperOnTheRails.Data
         [Tooltip("While an acorn has her attention, Hazel notices the player only this close.")]
         [Min(0f)] public float luredSightRange = 2.5f;
 
+        [Header("Scent (Hazel)")]
+        [Tooltip("So long after the last meeting she walks to where the player was a moment ago. 0 = never.")]
+        [Min(0f)] public float scentPause = 0f;
+        [Tooltip("She smells him only this close.")]
+        [Min(0f)] public float scentRange = 24f;
+
         [Header("Guard")]
         [Tooltip("Full angle of the light cone the guard sees in. His lantern shows exactly this cone.")]
         [Range(10f, 180f)] public float lanternAngle = 68f;

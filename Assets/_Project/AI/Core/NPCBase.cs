@@ -107,7 +107,8 @@ namespace WhisperOnTheRails.AI
             return SetDestination(destination.position);
         }
 
-        protected bool SetDestination(Vector3 destination)
+        // orNearest: when there is no way (the player stands on a stone in the river), go as near as possible.
+        protected bool SetDestination(Vector3 destination, bool orNearest = false)
         {
             if (grid == null || mover == null || !grid.IsBuilt)
             {
@@ -117,20 +118,22 @@ namespace WhisperOnTheRails.AI
 
             Vector3Int start = grid.WorldToCell(transform.position);
             Vector3Int goal = grid.WorldToCell(destination);
-            List<Vector3Int> cells = AStarPathfinder.FindPath(grid, start, goal);
+            List<Vector3Int> cells = AStarPathfinder.FindPath(grid, start, goal, orNearest);
             if (cells == null)
             {
                 ClearMovement();
                 return false;
             }
 
+            Vector3Int end = cells[cells.Count - 1];
+            if (end != goal)
+                destination = grid.CellToWorld(end);
             mover.SetPath(grid, cells, destination);
             debugPath.Clear();
             debugPathConsumed = 0;
-            foreach (Vector3Int cell in cells)
-                debugPath.Add(grid.CellToWorld(cell));
+            debugPath.AddRange(mover.Points);
 
-            targetCell = grid.CellToWorld(goal);
+            targetCell = grid.CellToWorld(end);
             repathThisFrame = true;
             return true;
         }
@@ -149,6 +152,19 @@ namespace WhisperOnTheRails.AI
             debugPath.Clear();
             debugPathConsumed = 0;
             targetCell = transform.position;
+        }
+
+        // Select an animal in the Scene view: how far it sees, and green = it sees the player now.
+        protected virtual void OnDrawGizmosSelected()
+        {
+            if (data == null)
+                return;
+            Gizmos.color = new Color(1f, 0.85f, 0.3f, 0.8f);
+            Gizmos.DrawWireSphere(transform.position, data.sightRange);
+            if (!Application.isPlaying)
+                return;
+            Gizmos.color = RayClear ? Color.green : Color.red;
+            Gizmos.DrawLine(transform.position, RayEnd);
         }
 
         private void TrimDebugPath()
@@ -174,6 +190,7 @@ namespace WhisperOnTheRails.AI
         public bool IsTrainHeard() => perception != null && perception.CanHearTrain();
         public bool SetMoveTarget(Transform target) => SetDestination(target);
         public bool SetMoveTarget(Vector3 target) => SetDestination(target);
+        public bool SetMoveTargetNear(Vector3 target) => SetDestination(target, true);
         public bool ArrivedAtTarget => HasArrived;
         public void SetMoving(bool moving) => SetMovingAnimation(moving);
         public void SetHiddenState(bool hidden) => SetHidden(hidden);

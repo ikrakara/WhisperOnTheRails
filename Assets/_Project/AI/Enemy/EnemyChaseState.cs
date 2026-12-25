@@ -60,12 +60,11 @@ namespace WhisperOnTheRails.AI
                 {
                     Vector3Int newCell = npc.Grid.WorldToCell(target);
                     if (!hasTarget || newCell != npc.Grid.WorldToCell(npc.TargetCell))
-                        hasTarget = npc.SetMoveTarget(target);
+                        hasTarget = npc.SetMoveTarget(target) || npc.SetMoveTargetNear(npc.CurrentTrain.Position);
                 }
-                else
+                else if (npc.CurrentTrain != null)
                 {
-                    npc.ChangeToPatrol();
-                    return;
+                    npc.SetMoveTargetNear(npc.CurrentTrain.Position); // he is on the water: she waits at the bank
                 }
             }
 
@@ -73,6 +72,8 @@ namespace WhisperOnTheRails.AI
             {
                 if (npc.FindChaseTarget(out Vector3 target))
                     hasTarget = npc.SetMoveTarget(target);
+                else
+                    hasTarget = false;
             }
         }
 
