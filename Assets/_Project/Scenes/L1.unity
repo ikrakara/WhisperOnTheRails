@@ -172660,7 +172660,7 @@ MonoBehaviour:
   spiderShelter: {x: -0.846, y: 0.960}
   size: {x: 0.78, y: 0.2}
   stuckTime: 2
-  struggleNoise: 9
+  struggleNoise: 14
   faint: 0.3
   shineDistance: 3.2
   audioSource: {fileID: 367016180}
@@ -172903,7 +172903,7 @@ MonoBehaviour:
   spiderShelter: {x: -1.110, y: 1.298}
   size: {x: 1.16, y: 0.2}
   stuckTime: 2
-  struggleNoise: 9
+  struggleNoise: 14
   faint: 0.3
   shineDistance: 3.2
   audioSource: {fileID: 367016180}

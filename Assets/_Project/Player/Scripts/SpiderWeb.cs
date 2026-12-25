@@ -17,7 +17,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField, Tooltip("Where the spider runs when the web tears")] private Vector2 spiderShelter;
         [SerializeField, Tooltip("Half width and half depth of the place where he gets stuck")] private Vector2 size = new Vector2(0.9f, 0.2f);
         [SerializeField, Tooltip("Seconds")] private float stuckTime = 2f;
-        [SerializeField, Tooltip("How far away his struggle is heard")] private float struggleNoise = 9f;
+        [SerializeField, Tooltip("How far away his struggle is heard")] private float struggleNoise = 14f;
 
         [Header("How well one can see it")]
         [SerializeField, Range(0f, 1f)] private float faint = 0.3f;
