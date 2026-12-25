@@ -19,13 +19,13 @@ MonoBehaviour:
   arriveDistance: 0.3
   stuckTime: 1.5
   repathInterval: 0.5
-  sightRange: 6
+  sightRange: 7.5
   hideSpeedThreshold: 3
   alertForgetTime: 2
   quietTimeBeforeApproach: 2
   hideSilenceTime: 3
   approachGiveUpTime: 2
-  loseSightTime: 3
+  loseSightTime: 3.5
   attackRange: 1.2
   attackWindup: 0.6
   damage: 10
