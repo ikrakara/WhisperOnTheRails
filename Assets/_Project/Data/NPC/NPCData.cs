@@ -67,7 +67,7 @@ namespace WhisperOnTheRails.Data
 
         [Header("Guard")]
         [Tooltip("Full angle of the light cone the guard sees in. His lantern shows exactly this cone.")]
-        [Range(10f, 180f)] public float lanternAngle = 76f;
+        [Range(10f, 180f)] public float lanternAngle = 68f;
 
         [Header("Owl")]
         [Tooltip("How long the owl stays awake and looks around after a noise.")]

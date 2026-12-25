@@ -10,6 +10,9 @@ makes noise**, and the animals hear it.
 - **Lose:** the three-minute clock runs out, or Pip loses all three hearts. A fox bite, a fall into the water and a
   hidden pit cost one heart each.
 
+Under **Your Pip** in the main menu you choose who carries the mail, Pip or Pippelle, and what they wear: hat, hat
+colour, bag and a scarf for the snow. It changes only the look, both play the same.
+
 ## Controls
 | Action | Keyboard | Gamepad |
 |---|---|---|
@@ -37,7 +40,8 @@ Pip is invisible to all animals while he hides in a bush. A thrown acorn or snow
 ## Levels
 - **L1 Lantern Woods:** Lantern Village (safe start), Willow Stream (lily pads that sink, a badger) and
   Whisper Grove (dark, with Hazel and an owl). Hidden chests hold a potion or nothing, strawberries give a heart back,
-  and some leaf piles hide a pit.
+  and some leaf piles hide a pit. Two spider webs hold Pip for two seconds, and Hazel hears him struggle; sneaking
+  through them is safe.
 - **L2 Midnight Snow:** ice is slippery, snow is louder, and there are two foxes, two badgers, two owls and two
   penguins. Only three of the six houses expect a letter, and they change every time. Pip also needs his train
   ticket: a snowman conductor on the ice island has it. One of the seven presents is full, one of the three winter feeders is
@@ -50,9 +54,9 @@ Pip is invisible to all animals while he hides in a bush. A thrown acorn or snow
 | Player control (15) | Input System, acceleration, coyote time, hop buffer, screen shake, squash and stretch. | `Player/Scripts/PipMotor.cs`, `PipWater.cs` |
 | Core loop (10) | Main menu, pause, restart, win and lose, next level, all through one `GameStateManager`. | `Core`, `UI` |
 | Level design (10) | Two levels with a Tilemap ground. Paths, lanterns, signs and a minimap guide the player. | `Scenes/L1.unity`, `L2.unity` |
-| Physics and interaction (8) | Rigidbody2D, colliders, triggers and layers. Bushes, water, sinking ice, throwables, mailboxes, burrows, chests, presents, winter feeders, pits, train ticket. | `Player`, `Delivery`, `Interactables` |
+| Physics and interaction (8) | Rigidbody2D, colliders, triggers and layers. Bushes, water, sinking ice, throwables, mailboxes, burrows, chests, presents, winter feeders, pits, spider webs, train ticket. | `Player`, `Delivery`, `Interactables` |
 | UI and HUD (8) | Hearts, letters, clock, noise meter and minimap, updated through events. Menus work with keyboard and gamepad. | `UI`, `Player/Scripts` |
-| Visuals and animation (7) | Two hedgehogs to choose from, with hats, bags and scarves. Animator for Pip, frame animation in four directions for the NPCs, particles, 2D lights that go from dusk to night, post-processing. | `Art`, `Player/Scripts` |
+| Visuals and animation (7) | Two hedgehogs to choose from in a swipe menu, with hats, bags and scarves. Animator for Pip, frame animation in four directions for the NPCs, particles, 2D lights that go from dusk to night, post-processing. | `Art`, `Player/Scripts` |
 | Audio (5) | Music for the menu and both levels, sound effects, volume sliders. | `Audio` |
 | Code architecture (7) | Small components, ScriptableObject data and event channels, interfaces, feature branches and pull requests. | whole project |
 | Build and performance (5) | Windows standalone build. | submitted separately |
