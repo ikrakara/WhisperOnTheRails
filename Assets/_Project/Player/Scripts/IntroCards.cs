@@ -51,20 +51,21 @@ namespace WhisperOnTheRails.Player
 
         private void Awake()
         {
+            group = GetComponent<CanvasGroup>();
+            group.alpha = 0f; // nobody sees the card before the first page is on it
             if (Read.Contains(gameObject.scene.name))
                 gameObject.SetActive(false);
         }
 
         private IEnumerator Start()
         {
-            group = GetComponent<CanvasGroup>();
-            group.alpha = 1f;
             yield return null; // let the game state start first, then hold time
             Time.timeScale = 0f;
 
             for (int i = 0; i < pages.Length; i++)
             {
                 Show(i);
+                group.alpha = 1f;
                 yield return Pop();
                 float shown = 0f;
                 while (shown < 0.35f || !NextPressed())
