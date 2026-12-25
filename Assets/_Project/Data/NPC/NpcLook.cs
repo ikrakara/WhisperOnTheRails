@@ -44,6 +44,7 @@ namespace WhisperOnTheRails.Data
 
         [Header("Weight")]
         [SerializeField, Range(0f, 1.5f), Tooltip("Light animals bounce a lot, heavy ones only a little")] private float bounce = 1f;
+        [SerializeField, Tooltip("Light animals make a tiny hop when they turn, heavy ones turn softly")] private bool hopsWhenTurning;
 
         private readonly Dictionary<int, Sprite> frames = new Dictionary<int, Sprite>();
 
@@ -53,6 +54,7 @@ namespace WhisperOnTheRails.Data
         public int RunFrames => runFrames;
         public float SpecialFps => specialFps;
         public float Bounce => bounce;
+        public bool HopsWhenTurning => hopsWhenTurning;
 
         // From the pivot down to the feet, in units.
         public float FeetBelow => (pivot.y * cell - GroundRow) / pixelsPerUnit;

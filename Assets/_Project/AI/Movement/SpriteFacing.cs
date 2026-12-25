@@ -4,18 +4,17 @@ using WhisperOnTheRails.Data;
 namespace WhisperOnTheRails.AI
 {
     // Turns the NPC the way it is walking or looking: right, left (mirrored), towards us or away from us.
-    // The sprite gets narrow and wide again like a turning page, and changes its picture when it is narrow.
+    // TurnMotion says how the turn looks; the picture changes when it is narrow.
     // SpriteFrameAnimator shows the frames of the current View.
     public sealed class SpriteFacing : MonoBehaviour
     {
-        private const float Narrow = 0.25f;
-        private const float Smoothing = 14f;       // small zigzags on the grid path do not turn the NPC
-        private const float EnterVertical = 1.3f;  // clearly more up or down than sideways
-        private const float LeaveVertical = 0.8f;
+        private const float Smoothing = 5f;        // small zigzags on the grid path do not turn the NPC
+        private const float EnterVertical = 1.7f;  // clearly more up or down than sideways
+        private const float LeaveVertical = 0.6f;
+        private const float QuarterTurnPause = 0.8f; // a slanted path does not make it turn at every step
 
         [SerializeField] private SpriteRenderer target;
         [SerializeField, Min(0f)] private float minStep = 0.002f;
-        [SerializeField, Min(0.01f)] private float turnTime = 0.18f;
 
         private NPCBase npc;
         private Vector3 lastPosition;
@@ -23,11 +22,14 @@ namespace WhisperOnTheRails.AI
         private NpcView wantedView;
         private bool wantedFlip;
         private bool shownFlip;
-        private float open = 1f; // 1 = full width
+        private bool hops;
+        private float bounce = 1f;
         private float width = 1f;
+        private float nextQuarterTurn;
 
         public NpcView View { get; private set; }
-        public float Width => width * open; // narrow while it turns
+        public TurnMotion Motion { get; } = new TurnMotion();
+        public float Width => width * Motion.Width; // narrow while it turns
 
         private void Reset()
         {
@@ -43,6 +45,13 @@ namespace WhisperOnTheRails.AI
             wantedFlip = shownFlip = target.flipX;
             direction = shownFlip ? Vector2.left : Vector2.right;
             width = target.transform.localScale.x;
+        }
+
+        // Light animals hop when they turn, heavy ones turn softly (see NpcLook).
+        public void SetTurn(bool lightAnimal, float weight)
+        {
+            hops = lightAnimal;
+            bounce = weight;
         }
 
         // For NPCs without a mover (the owl).
@@ -95,16 +104,19 @@ namespace WhisperOnTheRails.AI
         private void Turn()
         {
             bool turning = wantedView != View || wantedFlip != shownFlip;
-            open = Mathf.MoveTowards(open, turning ? Narrow : 1f, 2f / turnTime * Time.deltaTime);
-            if (turning && open <= Narrow)
+            bool turnsBack = wantedView == View || (wantedView != NpcView.Side && View != NpcView.Side);
+            if (!turnsBack && Motion.Width >= 1f && Time.time < nextQuarterTurn)
+                turning = false; // turning right round never waits, or it would walk backwards
+            if (Motion.Tick(turning, hops, bounce))
             {
+                nextQuarterTurn = Time.time + QuarterTurnPause;
                 View = wantedView;
                 shownFlip = wantedFlip;
             }
 
             target.flipX = shownFlip;
             Vector3 scale = target.transform.localScale;
-            scale.x = width * open;
+            scale.x = Width;
             target.transform.localScale = scale;
         }
     }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using WhisperOnTheRails.AI;
 
 namespace WhisperOnTheRails.Player
 {
@@ -21,6 +22,7 @@ namespace WhisperOnTheRails.Player
         private const float BlinkTime = 0.14f;
         public const float ShakePause = 0.5f; // from one shake to the next
         private const float ShakeTime = 0.36f;
+        private const float PuffPause = 0.8f; // seconds between two little clouds under his paws
         private const int HopState = 7; // the Animator's hop, next to the PipState numbers
 
         [SerializeField] private Animator animator;
@@ -28,7 +30,6 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private float squashAmount = 0.18f;
         [SerializeField] private float squashRecovery = 6f;
         [SerializeField, Tooltip("Degrees Pip leans while he slides on ice")] private float slideLean = 12f;
-        [SerializeField, Tooltip("Seconds for a turn from one view to another")] private float turnTime = 0.16f;
         [SerializeField, Tooltip("Walk frames per unit he moves, so his paws fit his speed")] private float walkFramesPerUnit = 10.5f;
         [SerializeField, Tooltip("The same for the run")] private float runFramesPerUnit = 5.6f;
         [SerializeField, Tooltip("The same for the sneak")] private float sneakFramesPerUnit = 10f;
@@ -47,7 +48,9 @@ namespace WhisperOnTheRails.Player
         private Vector3 bodyBase;
         private View view = View.Side;
         private float side = 1f;  // 1 = looks right, -1 = looks left
-        private float width = 1f; // gets narrow and wide again while he turns
+        private readonly TurnMotion turning = new TurnMotion(); // narrow and wide again with a tiny hop
+        private PipHiding hiding;
+        private float nextPuff;
         private float stepClock;  // walk or run frame, grows with the way he goes
         private bool moving;
         private bool performs;    // a little scene moves him, not the player
@@ -58,7 +61,7 @@ namespace WhisperOnTheRails.Player
         private bool Runs => performs || motor.State == PipState.Run;
 
         // How wide the sprite is drawn right now, with the side as its sign; the letters on his back follow it.
-        public float Turn => (view == View.Side ? side : 1f) * Mathf.Max(0.2f, width);
+        public float Turn => (view == View.Side ? side : 1f) * turning.Width;
         public SpriteRenderer Body => body;
         public bool FacesCamera => view == View.Down;
         public bool FacesAway => view == View.Up;
@@ -114,6 +117,7 @@ namespace WhisperOnTheRails.Player
         {
             motor = GetComponent<PipMotor>();
             terrain = GetComponent<PipTerrain>();
+            hiding = GetComponent<PipHiding>();
             if (body != null)
                 bodyBase = body.transform.localPosition;
         }
@@ -184,8 +188,8 @@ namespace WhisperOnTheRails.Player
             float wantedSide = Mathf.Abs(f.x) > 0.05f ? Mathf.Sign(f.x) : side;
 
             bool closing = wanted != view || (wanted == View.Side && wantedSide != side);
-            width = Mathf.MoveTowards(width, closing ? 0f : 1f, 2f / turnTime * Time.deltaTime);
-            if (closing && width <= 0.05f)
+            bool quiet = motor.IsAirborne || motor.State == PipState.Sneak || (terrain != null && terrain.IsSliding);
+            if (turning.Tick(closing, !quiet, 1f))
             {
                 view = wanted;
                 side = wantedSide;
@@ -217,13 +221,20 @@ namespace WhisperOnTheRails.Player
             body.transform.localRotation = turn;
 
             squash = Vector2.MoveTowards(squash, Vector2.zero, squashRecovery * Time.deltaTime * squashAmount);
-            float tall = (1f + squash.y) * (1f + extra);
-            body.transform.localScale = new Vector3((1f + squash.x) / (1f + extra) * Mathf.Max(0.2f, width), tall, 1f);
+            float tall = (1f + squash.y) * (1f + extra) * (1f + turning.Stretch);
+            body.transform.localScale = new Vector3((1f + squash.x) / (1f + extra) / (1f + turning.Stretch) * turning.Width, tall, 1f);
             float shake = Time.time < shiverUntil ? Mathf.Sin(Time.time * 70f) * 0.04f : 0f;
-            float lift = Mathf.Sin(motor.HopProgress * Mathf.PI) * motor.Data.hopHeight;
+            float lift = Mathf.Sin(motor.HopProgress * Mathf.PI) * motor.Data.hopHeight + turning.Lift;
             // He gets flat and leans around his paws, not around the middle of the picture.
             Vector3 toPaws = Vector3.down * FeetBelow;
             body.transform.localPosition = bodyBase + toPaws - turn * (toPaws * tall) + new Vector3(shake, lift, 0f);
+
+            bool seen = hiding == null || !hiding.IsHidden;
+            if (turning.JustLanded && moving && seen && !motor.IsAirborne && Time.time >= nextPuff)
+            {
+                nextPuff = Time.time + PuffPause;
+                TurnPuff.Spawn(body.transform.parent.position + bodyBase + toPaws, body);
+            }
         }
 
         // Weight: flat when a paw comes down, long between two steps and at the start of a hop, and he breathes.
