@@ -34,29 +34,55 @@ namespace WhisperOnTheRails.Player
         private static readonly string[] Bags = { "brown", "green", "blue" };
         private static readonly string[] Scarves = { "red", "white", "green" };
 
-        [SerializeField, Tooltip("Picture on the button of Pip")] private Sprite boy;
-        [SerializeField, Tooltip("Picture on the button of the girl")] private Sprite girl;
-
         [NonSerialized] private readonly Dictionary<string, Sprite[]> looks = new Dictionary<string, Sprite[]>();
         [NonSerialized] private readonly List<string> order = new List<string>(); // oldest look first
 
         // The frame in the chosen look, or null if the frame is not one of the hedgehog's.
-        public Sprite Get(string frame, bool withScarf) =>
-            Get(frame, PipLook.Character, PipLook.Hat, PipLook.Cap, withScarf);
+        public Sprite Get(string frame, bool withScarf) => Get(frame, PipLook.Character, withScarf);
 
-        // For the buttons of the menu: a character in the clothes it starts with.
-        public Sprite Portrait(int character) => character == 0 ? boy : girl;
+        // The same for Pip (0) or Pippelle (1), for the menu that shows both.
+        public Sprite Get(string frame, int character, bool withScarf) =>
+            Get(frame, character, PipLook.HatOf(character), PipLook.CapOf(character), withScarf);
 
-        // For the buttons of the menu: only the hat, in the chosen colour.
-        public Sprite HatPicture(int hat)
+        // For the buttons of the menu: only the hat, in the chosen colour. It is a small texture of its own with
+        // mipmaps, so it stays smooth on a small button. The caller destroys it when the colour changes.
+        public Texture2D HatPicture(int hat)
         {
             Texture2D sheet = Resources.Load<Texture2D>(HatSheet(0, hat, PipLook.Cap));
             if (sheet == null)
                 return null;
             int cell = Array.IndexOf(Frames, PortraitFrame);
-            var rect = new Rect(cell % Columns * Cell + HatInCell.x,
-                sheet.height - cell / Columns * Cell - HatInCell.y - HatInCell.height, HatInCell.width, HatInCell.height);
-            return Sprite.Create(sheet, rect, new Vector2(0.5f, 0.5f), PixelsPerUnit, 1, SpriteMeshType.FullRect);
+            int left = cell % Columns * Cell + HatInCell.x;
+            int bottom = sheet.height - cell / Columns * Cell - HatInCell.y - HatInCell.height;
+            Color[] pixels = sheet.GetPixels(left, bottom, HatInCell.width, HatInCell.height);
+
+            // Only the part with the hat in it, so every hat stands in the middle of its button.
+            int minX = HatInCell.width, minY = HatInCell.height, maxX = 0, maxY = 0;
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                if (pixels[i].a < 0.1f)
+                    continue;
+                minX = Mathf.Min(minX, i % HatInCell.width);
+                maxX = Mathf.Max(maxX, i % HatInCell.width);
+                minY = Mathf.Min(minY, i / HatInCell.width);
+                maxY = Mathf.Max(maxY, i / HatInCell.width);
+            }
+            if (maxX < minX)
+                return null;
+
+            const int Side = 128; // square with a clear edge
+            var picture = new Texture2D(Side, Side, TextureFormat.RGBA32, true)
+            {
+                filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp
+            };
+            var square = new Color[Side * Side];
+            int offsetX = (Side - (maxX - minX + 1)) / 2, offsetY = (Side - (maxY - minY + 1)) / 2;
+            for (int y = minY; y <= maxY; y++)
+                for (int x = minX; x <= maxX; x++)
+                    square[(y - minY + offsetY) * Side + x - minX + offsetX] = pixels[y * HatInCell.width + x];
+            picture.SetPixels(square);
+            picture.Apply(true, true);
+            return picture;
         }
 
         private Sprite Get(string frame, int character, int hat, int colour, bool withScarf)
