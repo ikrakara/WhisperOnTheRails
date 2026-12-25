@@ -14,6 +14,7 @@ namespace WhisperOnTheRails.AI
         private const float BiteFps = 14f;
         private const float SlowestStep = 0.7f; // units per second: slower than this the paws keep this pace
         private const float FastestStep = 4f;
+        private const float PuffPause = 0.8f; // seconds between two little clouds, so a hunt does not get messy
 
         [SerializeField] private SpriteRenderer body;
         [SerializeField] private NPCBase npc;
@@ -32,6 +33,8 @@ namespace WhisperOnTheRails.AI
         private string lastState;
         private bool hadLetter;
         private BodyMotion motion;
+        private float nextPuff;
+        private Vector2 feetPlace;
         private float ownTime;   // so that two NPCs do not blink together
 
         // Name of the sprite shown right now (read by the sandbox test).
@@ -46,6 +49,9 @@ namespace WhisperOnTheRails.AI
             if (look == null)
                 return;
             motion = new BodyMotion(body.transform, look.FeetBelow, look.Bounce);
+            feetPlace = (Vector2)body.transform.localPosition + Vector2.down * look.FeetBelow;
+            if (facing != null)
+                facing.SetTurn(look.HopsWhenTurning, look.Bounce);
             hadLetter = npc.HasLetter;
             lastPosition = transform.position;
             ownTime = Mathf.Abs(transform.position.x * 1.7f + transform.position.y);
@@ -116,7 +122,13 @@ namespace WhisperOnTheRails.AI
             float phase = pose == 0 && Walking ? step / (run ? look.RunFrames : look.WalkFrames) : -1f;
             float lean = !side ? 0f : pose == 2 ? -4f : pose == 3 ? 3f : phase < 0f ? 0f : run ? 4f : 2f;
             float stretch = pose == 2 ? -0.05f : pose == 3 ? -0.06f : 0f; // crouches, then flies long and flat
-            motion.Apply(facing != null ? facing.Width : 1f, phase < 0f ? -1f : Mathf.Repeat(phase, 1f), side, lean * forward, stretch);
+            motion.Apply(facing != null ? facing.Width : 1f, phase < 0f ? -1f : Mathf.Repeat(phase, 1f), side, lean * forward, stretch,
+                facing != null ? facing.Motion : null);
+            if (facing != null && facing.Motion.JustLanded && Walking && Time.time >= nextPuff)
+            {
+                nextPuff = Time.time + PuffPause;
+                TurnPuff.Spawn((Vector2)body.transform.parent.position + feetPlace, body);
+            }
         }
 
         private void CountSteps(float framesPerUnit)

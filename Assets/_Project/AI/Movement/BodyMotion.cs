@@ -43,7 +43,8 @@ namespace WhisperOnTheRails.AI
         public void Pop() => popAt = Time.time;
 
         // stepPhase: 0 to 1 is one full round of steps, below 0 it stands. leanDegrees: forward, to the right.
-        public void Apply(float width, float stepPhase, bool fromTheSide, float leanDegrees, float extraStretch)
+        public void Apply(float width, float stepPhase, bool fromTheSide, float leanDegrees, float extraStretch,
+            TurnMotion turning = null)
         {
             float time = Time.time;
             float wantedStretch = extraStretch;
@@ -64,6 +65,11 @@ namespace WhisperOnTheRails.AI
             lean = Mathf.Lerp(lean, wantedLean, k);
 
             float tall = 1f + stretch + Startle(time - startAt, out float lift) - 0.18f * bounce * Spring(time - popAt);
+            if (turning != null)
+            {
+                tall += turning.Stretch;
+                lift += turning.Lift;
+            }
             body.localScale = new Vector3(width / tall, tall, 1f);
             Quaternion turn = Quaternion.Euler(0f, 0f, -lean);
             body.localRotation = turn;

@@ -30,3 +30,4 @@ MonoBehaviour:
   runFps: 8
   specialFps: 12
   bounce: 1.1
+  hopsWhenTurning: 1
