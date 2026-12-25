@@ -19,7 +19,7 @@ MonoBehaviour:
   arriveDistance: 0.3
   stuckTime: 1.5
   repathInterval: 0.3
-  sightRange: 5.8
+  sightRange: 5.2
   hideSpeedThreshold: 3
   alertForgetTime: 2
   quietTimeBeforeApproach: 2
