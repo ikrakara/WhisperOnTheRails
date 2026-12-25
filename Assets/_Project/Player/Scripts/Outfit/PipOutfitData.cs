@@ -34,12 +34,18 @@ namespace WhisperOnTheRails.Player
         private static readonly string[] Bags = { "brown", "green" };
         private static readonly string[] Scarves = { "red", "white" };
 
+        [SerializeField, Tooltip("Picture on the button of Pip")] private Sprite boy;
+        [SerializeField, Tooltip("Picture on the button of the girl")] private Sprite girl;
+
         [NonSerialized] private readonly Dictionary<string, Sprite[]> looks = new Dictionary<string, Sprite[]>();
         [NonSerialized] private readonly List<string> order = new List<string>(); // oldest look first
 
         // The frame in the chosen look, or null if the frame is not one of the hedgehog's.
         public Sprite Get(string frame, bool withScarf) =>
             Get(frame, PipLook.Character, PipLook.Hat, PipLook.Cap, withScarf);
+
+        // For the buttons of the menu: a character in the clothes it starts with.
+        public Sprite Portrait(int character) => character == 0 ? boy : girl;
 
         // For the buttons of the menu: only the hat, in the chosen colour.
         public Sprite HatPicture(int hat)
