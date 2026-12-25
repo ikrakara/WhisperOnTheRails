@@ -23,12 +23,15 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private AudioClip eatClip;
 
         private PipInput input;
+        private Vector3 pictureScale;
         private TrainDurability health;
+        private float triedAt = -1f; // he wanted to eat, but his hearts are full
 
         private void Awake()
         {
             input = pip.GetComponent<PipInput>();
             health = pip.GetComponent<TrainDurability>();
+            pictureScale = picture.transform.localScale;
             hint.SetActive(false);
         }
 
@@ -54,15 +57,30 @@ namespace WhisperOnTheRails.Player
                 hint.SetActive(near);
             if (near && Time.timeScale > 0f && input.InteractPressed)
                 Eat();
+            if (triedAt >= 0f)
+                Shake();
+        }
+
+        // He reaches for the food and leaves it there.
+        private void Shake()
+        {
+            float age = Time.time - triedAt;
+            float swing = age < 0.4f ? Mathf.Sin(age * 30f) * 0.08f * (1f - age / 0.4f) : 0f;
+            picture.transform.localScale = new Vector3(pictureScale.x * (1f - swing), pictureScale.y * (1f + swing), pictureScale.z);
+            if (age >= 0.4f)
+                triedAt = -1f;
         }
 
         private void Eat()
         {
             if (!health.Heal(strength))
             {
-                banner.Show(food, "Save it for later!");
+                if (triedAt < 0f)
+                    banner.Show(food, "Hearts are full! Save it for later!");
+                triedAt = Time.time;
                 return;
             }
+            picture.transform.localScale = pictureScale;
             picture.sprite = eatenPicture;
             if (audioSource != null && eatClip != null)
                 audioSource.PlayOneShot(eatClip);

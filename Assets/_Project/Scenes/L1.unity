@@ -168615,7 +168615,8 @@ MonoBehaviour:
   amount: 10
   picture: {fileID: 999700023}
   takenText: '+1 heart!'
-  fullText: Save it for later!
+  fullText: Hearts are full!
+  wastedWhenFull: 1
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
   takeClip: {fileID: 8300000, guid: 7d7de582ddbf548bbf75dc2aab15778d, type: 3}
@@ -169142,7 +169143,8 @@ MonoBehaviour:
   amount: 10
   picture: {fileID: 999700047}
   takenText: '+1 heart!'
-  fullText: Save it for later!
+  fullText: Hearts are full!
+  wastedWhenFull: 1
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
   takeClip: {fileID: 8300000, guid: 7d7de582ddbf548bbf75dc2aab15778d, type: 3}
@@ -169669,7 +169671,8 @@ MonoBehaviour:
   amount: 10
   picture: {fileID: 999700071}
   takenText: '+1 heart!'
-  fullText: Save it for later!
+  fullText: Hearts are full!
+  wastedWhenFull: 1
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
   takeClip: {fileID: 8300000, guid: 7d7de582ddbf548bbf75dc2aab15778d, type: 3}
@@ -170196,7 +170199,8 @@ MonoBehaviour:
   amount: 10
   picture: {fileID: 999700095}
   takenText: '+1 heart!'
-  fullText: Save it for later!
+  fullText: Hearts are full!
+  wastedWhenFull: 1
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
   takeClip: {fileID: 8300000, guid: 7d7de582ddbf548bbf75dc2aab15778d, type: 3}
@@ -170723,7 +170727,8 @@ MonoBehaviour:
   amount: 10
   picture: {fileID: 999700119}
   takenText: '+1 heart!'
-  fullText: Save it for later!
+  fullText: Hearts are full!
+  wastedWhenFull: 1
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
   takeClip: {fileID: 8300000, guid: 7d7de582ddbf548bbf75dc2aab15778d, type: 3}
