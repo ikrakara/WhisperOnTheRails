@@ -12,5 +12,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f243d862691e4e2a98d5a7dde0c219db, type: 3}
   m_Name: PipOutfitData
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.PipOutfitData
-  boy: {fileID: 21300000, guid: 3d820915ad8c544a9b5dc393f8148876, type: 3}
-  girl: {fileID: 21300000, guid: 976b6bcd968b5d6c94cfd9d2e77dea68, type: 3}

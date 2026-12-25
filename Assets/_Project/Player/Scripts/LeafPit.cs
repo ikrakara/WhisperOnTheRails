@@ -18,7 +18,7 @@ namespace WhisperOnTheRails.Player
         [SerializeField, Tooltip("The sticks on the leaves")] private SpriteRenderer cover;
         [SerializeField, Tooltip("The open pit")] private SpriteRenderer pit;
         [SerializeField, Tooltip("Nobody walks through the open pit")] private Collider2D edge;
-        [SerializeField, Tooltip("Half width and half height of the place that breaks")] private Vector2 size = new Vector2(0.6f, 0.36f);
+        [SerializeField, Tooltip("Half width and half height of the place that breaks")] private Vector2 size = new Vector2(1f, 0.55f);
         [SerializeField, Tooltip("The leaves carry him this long: a last chance to hop away")] private float crackTime = 0.12f;
         [SerializeField, Tooltip("One heart = 10")] private int damage = 10;
         [SerializeField] private float stayTime = 0.7f;
