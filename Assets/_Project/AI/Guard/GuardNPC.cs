@@ -14,7 +14,6 @@ namespace WhisperOnTheRails.AI
         [Header("Guard")]
         [SerializeField] private Transform[] waypoints;
         [SerializeField] private Light2D lantern;
-        [SerializeField, Range(10f, 180f), Tooltip("Full angle of the cone he sees")] private float coneAngle = 62f;
         [SerializeField, Tooltip("Seconds in the light before he is sure")] private float noticeTime = 0.45f;
         [SerializeField] private float chaseSpeed = 4.1f;
         [SerializeField] private float catchDistance = 0.8f;
@@ -31,6 +30,8 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private VoidEventChannel onPlayerCaught;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip whistle;
+
+        private const float LightEdge = 0.4f; // the light fades out at its edge, so it reaches a little farther than his eyes
 
         private static readonly Vector3[] Around =
             { Vector3.zero, Vector3.left, Vector3.right, Vector3.down, Vector3.up };
@@ -96,8 +97,10 @@ namespace WhisperOnTheRails.AI
                 enabled = false;
                 return;
             }
-            lantern.pointLightOuterAngle = coneAngle;
-            lantern.pointLightInnerAngle = coneAngle * 0.7f;
+            lantern.pointLightOuterAngle = data.lanternAngle;
+            lantern.pointLightInnerAngle = data.lanternAngle * 0.7f;
+            lantern.pointLightOuterRadius = data.sightRange + LightEdge;
+            lantern.pointLightInnerRadius = lantern.pointLightOuterRadius * 0.5f;
             game = FindFirstObjectByType<GameStateManager>();
             ChangeState(patrolState);
         }
@@ -124,7 +127,7 @@ namespace WhisperOnTheRails.AI
             if (to.magnitude < catchDistance)
                 return true; // he would bump into him
             float angle = Mathf.Atan2(to.y, to.x) * Mathf.Rad2Deg;
-            return Mathf.Abs(Mathf.DeltaAngle(lookAngle, angle)) <= coneAngle * 0.5f;
+            return Mathf.Abs(Mathf.DeltaAngle(lookAngle, angle)) <= data.lanternAngle * 0.5f;
         }
 
         // Footsteps do not bother him, only things that land near him.
