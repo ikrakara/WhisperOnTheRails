@@ -52,7 +52,7 @@ Pip is invisible to all animals while he hides in a bush. A thrown acorn or snow
 | Level design (10) | Two levels with a Tilemap ground. Paths, lanterns, signs and a minimap guide the player. | `Scenes/L1.unity`, `L2.unity` |
 | Physics and interaction (8) | Rigidbody2D, colliders, triggers and layers. Bushes, water, sinking ice, throwables, mailboxes, burrows, chests, presents, winter feeders, pits, train ticket. | `Player`, `Delivery`, `Interactables` |
 | UI and HUD (8) | Hearts, letters, clock, noise meter and minimap, updated through events. Menus work with keyboard and gamepad. | `UI`, `Player/Scripts` |
-| Visuals and animation (7) | Animator for Pip, frame animation in four directions for the NPCs, particles, 2D lights that go from dusk to night, post-processing. | `Art`, `Player/Scripts` |
+| Visuals and animation (7) | Two hedgehogs to choose from, with hats, bags and scarves. Animator for Pip, frame animation in four directions for the NPCs, particles, 2D lights that go from dusk to night, post-processing. | `Art`, `Player/Scripts` |
 | Audio (5) | Music for the menu and both levels, sound effects, volume sliders. | `Audio` |
 | Code architecture (7) | Small components, ScriptableObject data and event channels, interfaces, feature branches and pull requests. | whole project |
 | Build and performance (5) | Windows standalone build. | submitted separately |
