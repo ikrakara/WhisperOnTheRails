@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,7 +7,8 @@ namespace WhisperOnTheRails.Player
 {
     // "Your Pip" in the main menu. The buttons call ChooseBoy, ChooseGirl, SetCap, SetBag and SetScarf (with the
     // number of the choice); the preview pictures and the marks on the chosen buttons follow.
-    // The buttons for the character (left side of the card) and the hat (right side) are copies of the first colour
+    // The scene has the first colours; the other colours and
+    // the buttons for the character (left side of the card) and the hat (right side) are copies of the first colour
     // button. If the scene has its own character buttons (characterMarks is filled), only the hats are added.
     public sealed class OutfitPicker : MonoBehaviour
     {
@@ -38,14 +40,14 @@ namespace WhisperOnTheRails.Player
         private const float PictureSize = 205f;
         private const float LevelLabelY = 24f;
 
-        private const float ColourSize = 36f;
-        private const float ColourStep = 50f;
+        private const float ColourSize = 34f;
+        private const float ColourStep = 40f;
         private const float ColourY = -122f;
         private const float ColourLabelY = -78f;
         private const float ColourLabelSize = 27f;
         // The labels over the colour buttons say what gets the colour.
         private static readonly (string name, string text, float x)[] ColourLabels =
-            { ("CapLabel", "Hat colour", -170f), ("BagLabel", "Bag colour", 0f), ("ScarfLabel", "Scarf colour", 170f) };
+            { ("CapLabel", "Hat colour", -154f), ("BagLabel", "Bag colour", 40f), ("ScarfLabel", "Scarf colour", 194f) };
 
         private const float MarkRatio = 87f / 66f; // the mark is this much bigger than its button
         private static readonly Color Paper = new Color(0.97f, 0.87f, 0.68f);
@@ -102,6 +104,11 @@ namespace WhisperOnTheRails.Player
                     () => PipLook.Hat = choice);
             }
 
+            // The colours the scene does not have, in the order of PipLook.
+            capMarks = AddColours(capMarks, SetCap, new Color32(150, 102, 208, 255), new Color32(242, 194, 66, 255));
+            bagMarks = AddColours(bagMarks, SetBag, new Color32(66, 110, 186, 255));
+            scarfMarks = AddColours(scarfMarks, SetScarf, new Color32(66, 156, 100, 255));
+
             // The copies are made, now the things of the scene take their places.
             Transform card = button.parent;
             foreach ((string name, string text, float x) in ColourLabels)
@@ -118,6 +125,18 @@ namespace WhisperOnTheRails.Player
                     var level = (RectTransform)child;
                     level.anchoredPosition = new Vector2(Mathf.Sign(level.anchoredPosition.x) * PictureX, LevelLabelY);
                 }
+        }
+
+        private static GameObject[] AddColours(GameObject[] marks, System.Action<int> choose, params Color32[] colours)
+        {
+            var all = new List<GameObject>(marks);
+            foreach (Color32 colour in colours)
+            {
+                int choice = all.Count;
+                CopyButton(marks[0].transform.parent, ColourSize, colour, out GameObject mark, () => choose(choice));
+                all.Add(mark);
+            }
+            return all.ToArray();
         }
 
         private static void PlacePicture(Image picture, float x)
@@ -167,16 +186,8 @@ namespace WhisperOnTheRails.Player
         private static Image AddButton(Transform original, Vector2 place, float size, out GameObject mark,
             UnityEngine.Events.UnityAction onClick)
         {
-            var copy = (RectTransform)Instantiate(original, original.parent);
-            copy.name = "Choice";
+            RectTransform copy = CopyButton(original, size, Paper, out mark, onClick);
             copy.anchoredPosition = place;
-            copy.sizeDelta = Vector2.one * size;
-            copy.GetComponent<Image>().color = Paper;
-            Button button = copy.GetComponent<Button>();
-            button.onClick = new Button.ButtonClickedEvent(); // forget the colour
-            button.onClick.AddListener(onClick);
-            mark = copy.GetChild(0).gameObject;
-            ((RectTransform)mark.transform).sizeDelta = Vector2.one * size * MarkRatio;
 
             var picture = new GameObject("Picture", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             picture.transform.SetParent(copy, false);
@@ -184,6 +195,21 @@ namespace WhisperOnTheRails.Player
             picture.preserveAspect = true;
             picture.raycastTarget = false;
             return picture;
+        }
+
+        private static RectTransform CopyButton(Transform original, float size, Color colour, out GameObject mark,
+            UnityEngine.Events.UnityAction onClick)
+        {
+            var copy = (RectTransform)Instantiate(original, original.parent);
+            copy.name = "Choice";
+            copy.sizeDelta = Vector2.one * size;
+            copy.GetComponent<Image>().color = colour;
+            Button button = copy.GetComponent<Button>();
+            button.onClick = new Button.ButtonClickedEvent(); // forget what the original did
+            button.onClick.AddListener(onClick);
+            mark = copy.GetChild(0).gameObject;
+            ((RectTransform)mark.transform).sizeDelta = Vector2.one * size * MarkRatio;
+            return copy;
         }
 
         private void OnEnable()

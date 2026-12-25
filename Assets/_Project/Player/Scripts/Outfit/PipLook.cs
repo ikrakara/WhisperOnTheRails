@@ -9,9 +9,9 @@ namespace WhisperOnTheRails.Player
     {
         public const int Characters = 2; // Pip, the girl
         public const int Hats = 4;       // post cap, post cap with a bow, ribbon, flower hat
-        public const int Caps = 3;       // colour of the hat: blue, pink, red
-        public const int Bags = 2;       // brown, green
-        public const int Scarves = 2;    // red, white
+        public const int Caps = 5;       // colour of the hat: blue, pink, red, purple, yellow
+        public const int Bags = 3;       // brown, green, blue
+        public const int Scarves = 3;    // red, white, green
 
         private const int Ribbon = 2;
         private const int Pink = 1;

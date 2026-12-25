@@ -30,9 +30,9 @@ namespace WhisperOnTheRails.Player
         // The same order as the numbers in PipLook.
         private static readonly string[] Characters = { "pip", "girl" };
         private static readonly string[] Hats = { "cap", "capbow", "ribbon", "flowerhat" };
-        private static readonly string[] Colours = { "blue", "pink", "red" };
-        private static readonly string[] Bags = { "brown", "green" };
-        private static readonly string[] Scarves = { "red", "white" };
+        private static readonly string[] Colours = { "blue", "pink", "red", "purple", "yellow" };
+        private static readonly string[] Bags = { "brown", "green", "blue" };
+        private static readonly string[] Scarves = { "red", "white", "green" };
 
         [SerializeField, Tooltip("Picture on the button of Pip")] private Sprite boy;
         [SerializeField, Tooltip("Picture on the button of the girl")] private Sprite girl;
