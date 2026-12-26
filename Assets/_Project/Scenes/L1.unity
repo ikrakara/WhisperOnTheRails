@@ -143735,7 +143735,7 @@ MonoBehaviour:
   lantern: {fileID: 992000223}
   coneAngle: 62
   noticeTime: 0.1
-  chaseSpeed: 4.9
+  chaseSpeed: 3.8
   catchDistance: 1.3
   restTime: 6
   acornDistance: 6
@@ -177181,7 +177181,7 @@ MonoBehaviour:
   lantern: {fileID: 1700000220}
   coneAngle: 62
   noticeTime: 0.1
-  chaseSpeed: 4.9
+  chaseSpeed: 3.8
   catchDistance: 1.3
   restTime: 6
   acornDistance: 6
