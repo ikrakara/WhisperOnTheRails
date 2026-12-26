@@ -93,6 +93,7 @@ screen shake. "Reset progress" (main menu only) locks L2 again and clears the be
 | Jump sounds | 0f9ran, EZduzziteh (OpenGameArt) | CC0 |
 | Tiny Town tiles | Kenney | CC0 |
 | Font Bree Serif | TypeTogether | SIL Open Font License |
+| Font Liberation Sans (comes with TextMesh Pro) | Red Hat | SIL Open Font License |
 | Other sprites and sound effects | made for this game with AI tools | - |
 
 ## Use of AI
