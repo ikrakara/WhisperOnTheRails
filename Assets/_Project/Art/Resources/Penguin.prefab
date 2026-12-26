@@ -470,7 +470,7 @@ MonoBehaviour:
   followTime: 25
   snowballRange: 7
   playTime: 5
-  boredTime: 5
+  boredTime: 2.5
   strollRange: 3
 --- !u!82 &1332515383392515459
 AudioSource:

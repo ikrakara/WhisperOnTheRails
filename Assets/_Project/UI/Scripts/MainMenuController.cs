@@ -6,11 +6,12 @@ using UnityEngine.UI;
 
 namespace WhisperOnTheRails.UI
 {
-    // Main menu: Play loads the first level, Quit closes the game. The Play button is selected on open,
+    // Main menu: Play opens the level map (or loads the first level if there is none), Quit closes the game. The Play button is selected on open,
     // so the menu works with keyboard and gamepad.
     public class MainMenuController : MonoBehaviour
     {
         [SerializeField] private string firstLevelScene = "L1";
+        [SerializeField, Tooltip("Shown after Play")] private LevelMap levelMap;
         [SerializeField] private Button playButton;
         [SerializeField] private Button quitButton;
 
@@ -43,6 +44,11 @@ namespace WhisperOnTheRails.UI
 
         public void Play()
         {
+            if (levelMap != null)
+            {
+                levelMap.Show();
+                return;
+            }
             SceneManager.LoadScene(firstLevelScene);
         }
 

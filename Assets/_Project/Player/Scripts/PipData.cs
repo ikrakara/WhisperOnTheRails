@@ -9,7 +9,7 @@ namespace WhisperOnTheRails.Player
         [Header("Speed (units per second, 1 unit = 1 cell)")]
         public float sneakSpeed = 1.6f;
         public float walkSpeed = 3.2f;
-        public float runSpeed = 5.8f;
+        public float runSpeed = 5.2f;
 
         [Header("Acceleration")]
         [Tooltip("Seconds to reach run speed from standing still.")]

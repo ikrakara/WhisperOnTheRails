@@ -17,7 +17,10 @@ namespace WhisperOnTheRails.AI
         private VoidEventChannel onLetterStolen;
         [SerializeField, Tooltip("Letter shown over Hazel's head while she carries a stolen letter.")]
         private SpriteRenderer letterIcon;
+        [SerializeField] private AudioSource audioSource;
+        [SerializeField, Tooltip("She barks when she has seen the player")] private AudioClip bark;
         private const float LetterHeight = 1.1f;
+        private const float BarkPause = 4f;
 
         private EnemyPatrolState patrolState;
         private EnemyChaseState chaseState;
@@ -28,6 +31,7 @@ namespace WhisperOnTheRails.AI
         private int waypointIndex;
         private float lastSeenTime;
         private float nextChaseRefresh;
+        private float nextBark;
         private float nextAttackAllowed;
         private bool hornRequested;
         private bool fleeToHornPoint;
@@ -46,6 +50,17 @@ namespace WhisperOnTheRails.AI
         private const int ScentAge = 3;         // she smells where he was this many seconds ago
         private const float ScentRetry = 2f;
         private const int WaypointRings = 2;
+
+        private static readonly List<EnemyNPC> All = new List<EnemyNPC>();
+
+        // The shy animals ask this. A fox that has just stolen a letter is content and scares nobody.
+        public static bool IsAnyNear(Vector2 place, float distance)
+        {
+            foreach (EnemyNPC fox in All)
+                if (!fox.IsCalm && Vector2.Distance(fox.transform.position, place) <= distance)
+                    return true;
+            return false;
+        }
 
         public NPCData Data => data;
         public int WaypointIndex => waypointIndex;
@@ -92,6 +107,14 @@ namespace WhisperOnTheRails.AI
             patrolWaypoints != null && patrolWaypoints.Length > 0
                 ? patrolWaypoints[waypointIndex] : null;
 
+        // Goes to this place as if she had heard something there (FoxDen).
+        public void LookAt(Vector2 place)
+        {
+            noiseRequested = true;
+            noiseRequestTime = Time.time;
+            noisePosition = place;
+        }
+
         public void AdvanceWaypoint()
         {
             if (patrolWaypoints == null || patrolWaypoints.Length == 0)
@@ -113,6 +136,7 @@ namespace WhisperOnTheRails.AI
         protected override void OnEnable()
         {
             base.OnEnable();
+            All.Add(this);
             if (onHorn != null)
                 onHorn.Raised += HandleHorn;
             if (perception != null)
@@ -121,6 +145,7 @@ namespace WhisperOnTheRails.AI
 
         protected override void OnDisable()
         {
+            All.Remove(this);
             if (onHorn != null)
                 onHorn.Raised -= HandleHorn;
             if (perception != null)
@@ -298,8 +323,17 @@ namespace WhisperOnTheRails.AI
         public void ChangeToChase()
         {
             calmUntil = 0f;
+            Bark();
             RestartScent();
             ChangeState(chaseState);
+        }
+
+        public void Bark()
+        {
+            if (audioSource == null || bark == null || Time.time < nextBark)
+                return;
+            nextBark = Time.time + BarkPause;
+            audioSource.PlayOneShot(bark);
         }
 
         public void ChangeToAttack() => ChangeState(attackState);

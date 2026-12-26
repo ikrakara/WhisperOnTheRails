@@ -4,5 +4,6 @@ namespace WhisperOnTheRails.Core
     public interface IStationRecipient
     {
         bool IsAtStation { get; }
+        bool IsScared { get; } // a fox is near: it takes no letter now
     }
 }

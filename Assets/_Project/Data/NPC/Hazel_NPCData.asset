@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Hazel
   looks:
   - {fileID: 11400000, guid: ab2487ef3f694f7cae17e10bf2e72e34, type: 2}
-  moveSpeed: 2.7
+  moveSpeed: 2.2
   arriveDistance: 0.3
   stuckTime: 1.5
   repathInterval: 0.5
@@ -27,10 +27,10 @@ MonoBehaviour:
   approachGiveUpTime: 2
   loseSightTime: 3
   attackRange: 1.2
-  attackWindup: 0.6
+  attackWindup: 0.9
   damage: 10
-  attackCooldown: 2
+  attackCooldown: 5
   fleeHideTime: 3
   chaseSearchRings: 3
-  scentPause: 20
+  scentPause: 45
   scentRange: 45

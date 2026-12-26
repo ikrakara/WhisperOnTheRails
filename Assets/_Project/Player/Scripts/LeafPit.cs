@@ -8,7 +8,8 @@ namespace WhisperOnTheRails.Player
     // Some leaf piles hide a shallow pit that somebody has dug. Two sticks and a dark middle give it away.
     // When Pip steps on it the leaves fly up, he falls in, climbs out where he came from and loses a heart.
     // His paws are full of mud then: he stands there and cleans them for some seconds while the clock runs on.
-    // It works once; after that everybody can see the pit. Hopping over the pile is safe.
+    // The pit stays open for a while, and who walks into it again falls in again. When Pip has walked on, the wind
+    // covers it with leaves. Hopping over it is always safe.
     [RequireComponent(typeof(LeafKick))]
     public sealed class LeafPit : MonoBehaviour
     {
@@ -17,12 +18,14 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private PipMotor pip;
         [SerializeField, Tooltip("The sticks on the leaves")] private SpriteRenderer cover;
         [SerializeField, Tooltip("The open pit")] private SpriteRenderer pit;
-        [SerializeField, Tooltip("Nobody walks through the open pit")] private Collider2D edge;
         [SerializeField, Tooltip("Half width and half height of the place that breaks")] private Vector2 size = new Vector2(1f, 0.55f);
         [SerializeField, Tooltip("The leaves carry him this long: a last chance to hop away")] private float crackTime = 0.12f;
         [SerializeField, Tooltip("One heart = 10")] private int damage = 10;
         [SerializeField] private float stayTime = 0.7f;
         [SerializeField] private float climbDistance = 1.55f;
+        [SerializeField, Tooltip("After he climbed out he is safe for this long")] private float safeTime = 1.5f;
+        [SerializeField, Tooltip("Seconds until the leaves cover the pit again")] private float refillTime = 6f;
+        [SerializeField, Tooltip("Pip must be this far away first")] private float refillDistance = 2.6f;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip thud;
 
@@ -36,16 +39,24 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private string message = "Muddy paws!";
 
         private float onLeaves;
+        private float coverAt; // the open pit gets its leaves back after this time
+
+        private bool IsOpen => pit.enabled;
 
         private void Awake()
         {
             pit.enabled = false;
-            edge.enabled = false;
             mud.enabled = false;
         }
 
         private void Update()
         {
+            if (IsOpen && Time.time >= coverAt && Vector2.Distance(pip.transform.position, transform.position) >= refillDistance)
+            {
+                enabled = false;
+                StartCoroutine(Cover());
+                return;
+            }
             if (pip.IsAirborne || pip.Locked)
             {
                 onLeaves = 0f;
@@ -70,9 +81,10 @@ namespace WhisperOnTheRails.Player
             var look = pip.GetComponent<PipAnimator>();
             Vector2 cameFrom = -pip.Facing;
             pip.Locked = true;
+            if (!IsOpen)
+                GetComponent<LeafKick>().Burst();
             cover.enabled = false;
             pit.enabled = true;
-            GetComponent<LeafKick>().Burst();
             if (audioSource != null && thud != null)
                 audioSource.PlayOneShot(thud);
             CameraFollow2D.Shake(0.15f, 0.25f);
@@ -95,12 +107,30 @@ namespace WhisperOnTheRails.Player
             if (look != null)
                 look.StopPerforming();
             pip.transform.position = ground;
-            edge.enabled = true;
             yield return CleanPaws(look);
             pip.Locked = false;
             yield return null; // PipAiBridge tells the health that he is on the ground again
             yield return null;
             pip.GetComponent<TrainDurability>().TakeDamage(damage);
+            yield return new WaitForSeconds(safeTime);
+            coverAt = Time.time + refillTime;
+            onLeaves = 0f;
+            enabled = true;
+        }
+
+        private IEnumerator Cover()
+        {
+            float wait = GetComponent<LeafKick>().GatherAgain();
+            cover.enabled = true;
+            for (float t = 0f; t < wait; t += Time.deltaTime)
+            {
+                cover.color = new Color(1f, 1f, 1f, t / wait);
+                yield return null;
+            }
+            cover.color = Color.white;
+            pit.enabled = false;
+            onLeaves = 0f;
+            enabled = true;
         }
 
         // He shakes the mud off, bit by bit. Nobody can hurt him meanwhile, but the clock runs.

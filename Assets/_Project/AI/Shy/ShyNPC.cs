@@ -12,6 +12,7 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private HidePoint[] hidePoints;
         [SerializeField] private ApproachPoint approachPoint;
         [SerializeField] private VoidEventChannel onHorn;
+        [SerializeField, Tooltip("A hunting fox this near makes it run to its bush")] private float foxScareDistance = 5f;
 
         private ShyIdleState idleState;
         private ShyAlertState alertState;
@@ -26,6 +27,8 @@ namespace WhisperOnTheRails.AI
 
         public bool IsAtStation => approachPoint != null && data != null &&
             Vector2.Distance(transform.position, approachPoint.transform.position) <= data.arriveDistance;
+
+        public bool IsScared => !delivered && EnemyNPC.IsAnyNear(transform.position, foxScareDistance);
 
         public StationId Station => stationId;
         public Transform WaitPoint => waitPoint;
@@ -112,6 +115,13 @@ namespace WhisperOnTheRails.AI
                 ChangeStateToIdle();
             }
 
+            if (IsScared && stateMachine.CurrentState != null)
+            {
+                lastScareTime = Time.time;
+                if (stateMachine.CurrentState != hideState)
+                    ChangeState(hideState);
+            }
+
             base.Update();
         }
 
@@ -176,7 +186,7 @@ namespace WhisperOnTheRails.AI
         }
 
         // Pip whispers right now, and nothing has scared him since.
-        public bool IsCalled => Time.time - lastWhisperTime < 0.5f && lastScareTime < lastWhisperTime;
+        public bool IsCalled => !IsScared && Time.time - lastWhisperTime < 0.5f && lastScareTime < lastWhisperTime;
 
         public bool HeardJustNow => Time.time - lastHeardTime < 0.5f;
 

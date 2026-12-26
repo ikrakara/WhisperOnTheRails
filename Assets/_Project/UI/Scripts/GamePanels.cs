@@ -34,12 +34,17 @@ namespace WhisperOnTheRails.UI
         [SerializeField] private Button gameOverRestart;
         [SerializeField] private Button gameOverMainMenu;
 
+        private LevelEndShow completeShow;
+        private LevelEndShow victoryShow;
+
         private void Awake()
         {
             HideAll();
             EndCardLook.Dress(levelCompletePanel, "complete");
             EndCardLook.Dress(victoryPanel, "victory");
             EndCardLook.Dress(gameOverPanel, "over");
+            completeShow = LevelEndShow.AddTo(levelCompletePanel);
+            victoryShow = LevelEndShow.AddTo(victoryPanel);
             if (gameState == null)
             {
                 Debug.LogError($"[GamePanels] '{name}' has no GameStateManager assigned.", this);
@@ -104,8 +109,23 @@ namespace WhisperOnTheRails.UI
             {
                 panel.SetActive(true);
                 panel.transform.parent.SetAsLastSibling(); // nothing may cover it, like a hint that is still open
-                StartCoroutine(SelectNextFrame(firstButton));
+                LevelEndShow show = state == GameState.LevelComplete ? completeShow : state == GameState.Victory ? victoryShow : null;
+                StartCoroutine(Present(show, firstButton));
             }
+        }
+
+        // The end of a level is a small show; its buttons work only after it.
+        private IEnumerator Present(LevelEndShow show, Button firstButton)
+        {
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+            if (show != null)
+            {
+                yield return show.Play(gameState.HeartsLeft, gameState.SecondsLeft);
+            }
+            yield return SelectNextFrame(firstButton);
         }
 
         // Clear first, then select on the next frame; selecting in the same frame the panel opens is unreliable.

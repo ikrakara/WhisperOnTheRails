@@ -16,6 +16,7 @@ namespace WhisperOnTheRails.DebugTools
         private bool deliveryHandled;
 
         public bool IsAtStation => isAtStation;
+        public bool IsScared => false;
 
         private void OnEnable()
         {

@@ -29,19 +29,23 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private RectTransform card;
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text body;
-        [SerializeField] private TMP_Text footer;
         [SerializeField] private Image leftImage;
         [SerializeField] private Image rightImage;
         [SerializeField] private Image middleImage;
         [SerializeField] private Image keysImage;
-        [SerializeField, Tooltip("Word next to the SPACE key: next / start")] private TMP_Text nextLabel;
+        [SerializeField, Tooltip("One dot for every card; copied from the first")] private Image dot;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip pageSound;
         [SerializeField] private float popTime = 0.28f;
 
         private static readonly HashSet<string> Read = new HashSet<string>(); // levels whose cards were read
 
+        private static readonly Color DotOn = new Color(0.6f, 0.12f, 0.18f);
+        private static readonly Color DotOff = new Color(0.84f, 0.75f, 0.63f);
+        private const float DotGap = 34f;
+
         private CanvasGroup group;
+        private Image[] dots;
 
         // Raised when the last card closes and the game starts (the "Shh!" badge listens).
         public static event Action Finished;
@@ -59,6 +63,7 @@ namespace WhisperOnTheRails.Player
 
         private IEnumerator Start()
         {
+            MakeDots();
             yield return null; // let the game state start first, then hold time
             Time.timeScale = 0f;
 
@@ -88,14 +93,23 @@ namespace WhisperOnTheRails.Player
             gameObject.SetActive(false);
         }
 
+        private void MakeDots()
+        {
+            dots = new Image[pages.Length];
+            for (int i = 0; i < dots.Length; i++)
+            {
+                dots[i] = i == 0 ? dot : Instantiate(dot, dot.transform.parent);
+                dots[i].rectTransform.anchoredPosition = dot.rectTransform.anchoredPosition + Vector2.right * (DotGap * i);
+            }
+        }
+
         private void Show(int i)
         {
             Page page = pages[i];
             title.text = page.title;
             body.text = page.body;
-            footer.text = (i + 1) + " / " + pages.Length;
-            if (nextLabel != null)
-                nextLabel.text = i == pages.Length - 1 ? "to start!" : "next";
+            for (int d = 0; d < dots.Length; d++)
+                dots[d].color = d == i ? DotOn : DotOff;
             SetImage(leftImage, page.left);
             SetImage(rightImage, page.right);
             SetImage(middleImage, page.middle);
@@ -142,7 +156,7 @@ namespace WhisperOnTheRails.Player
             Keyboard k = Keyboard.current;
             if (k != null && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame))
                 return true;
-            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame)
                 return true;
             Gamepad pad = Gamepad.current;
             return pad != null && (pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame);

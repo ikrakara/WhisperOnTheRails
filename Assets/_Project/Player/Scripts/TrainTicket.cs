@@ -34,7 +34,10 @@ namespace WhisperOnTheRails.Player
 
         private static readonly Color Missing = new Color(0.45f, 0.48f, 0.6f, 0.6f);
 
+        private const float ReminderPause = 8f;
+
         private Stage stage = Stage.Waiting;
+        private float nextReminder;
         private PipInput input;
 
         public bool IsTaken => stage == Stage.Taken;
@@ -55,6 +58,7 @@ namespace WhisperOnTheRails.Player
             {
                 stage = Stage.Ready;
                 Show(true);
+                banner.Show(ticketPicture, "Now get your ticket!");
             }
             if (stage != Stage.Ready)
                 return;
@@ -65,6 +69,16 @@ namespace WhisperOnTheRails.Player
                 hint.SetActive(near);
             if (near && Time.timeScale > 0f && input.InteractPressed)
                 Take();
+        }
+
+        // Pip stands at the train door without it.
+        public void Remind()
+        {
+            if (Time.time < nextReminder)
+                return;
+            nextReminder = Time.time + ReminderPause;
+            banner.Show(ticketPicture, "You need a ticket!");
+            banner.Show(withTicket, "Snowman on the lake!");
         }
 
         private void Take()

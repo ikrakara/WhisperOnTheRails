@@ -22,38 +22,41 @@ colour, bag and a scarf for the snow. It changes only the look, both play the sa
 | Hop over water | Space | South button |
 | Throw an acorn (L1) or a snowball (L2) | Q | Right bumper |
 | Give or take a letter, open, eat | E | West button |
+| Big map | M (M or Esc closes it) | Select |
 | Pause | Esc | Start |
 | AI debug overlay | F1 | - |
 
 ## Animals and their AI
 | Animal | What it does | States |
 |---|---|---|
-| **Hazel, the fox** | Hears noise, chases Pip, bites and steals a letter; get it back from her burrow. If she loses him, she searches the last place she saw him. | Patrol, Investigate, Chase, Attack, Flee |
+| **Hazel, the fox** | Hears noise, chases Pip, bites and steals a letter; get it back from her burrow. If she loses him, she searches the last place she saw him. When she has not met him for a while, she follows his scent; a bush covers it. | Patrol, Investigate, Chase, Attack, Flee |
 | **Badger guard** | Sees Pip in his lantern light and takes him back to the train. After the last letter he whistles for Hazel instead. Remembers where he saw him last and follows penguin footprints. | Patrol, Suspect, Chase, Search, Track |
 | **Owl** | Sleeps until it hears noise. If it sees Pip, it calls Hazel. | Sleep, Awake, Alarm |
 | **Penguin** (L2) | Follows Pip and leaves footprints that lead the badger to him. A snowball distracts it. | Idle, Follow, Play |
-| **Mino, Turtle, Mother Owl** | Wait for their letters, but noise scares them. | Idle, Alert, Hide, Approach |
-| **Giraffe** (L1) | Drops an acorn on Pip if he walks under it. Sneaking is safe. | - |
+| **Mino, Turtle, Mother Owl** | Wait for their letters, but noise scares them. While a fox is near they hide and take no letter. | Idle, Alert, Hide, Approach |
+| **Giraffe** (L1) | Spits an acorn at Pip when he walks or runs near it, and the thump is loud. Sneaking is safe. | - |
 
 Pip is invisible to all animals while he hides in a bush. A thrown acorn or snowball draws Hazel and the badger to the place where it lands.
 
 ## Levels
 - **L1 Lantern Woods:** Lantern Village (safe start), Willow Stream (lily pads that sink, a badger) and
-  Whisper Grove (dark, with Hazel and an owl). Hidden chests hold a potion or nothing, strawberries give a heart back,
-  and some leaf piles hide a pit. Two spider webs hold Pip for two seconds, and Hazel hears him struggle; sneaking
+  Whisper Grove (dark, with Hazel, a second badger, an owl and two giraffes). A young, slow fox walks near the first house. Hidden chests hold a potion or nothing, strawberries give a heart back
+  (with full hearts Pip leaves them for later, but a potion is wasted),
+  and three leaf piles hide a pit; the wind covers it with leaves again after a while. Two spider webs hold Pip for two seconds, and Hazel hears him struggle; sneaking
   through them is safe.
-- **L2 Midnight Snow:** ice is slippery, snow is louder, and there are two foxes, two badgers, two owls and two
+- **L2 Midnight Snow:** ice is slippery, snow is louder, and there are two foxes, two badgers, two owls and three
   penguins. Only three of the six houses expect a letter, and they change every time. Pip also needs his train
   ticket: a snowman conductor on the ice island has it. One of the seven presents is full, one of the three winter feeders is
-  open, and some snow hides a pit.
+  open, and four piles of snow hide a pit.
+- **The Night Line:** the level map after Play. L2 opens when L1 is finished, and the best result is saved.
 
 ## Rubric
 | Criterion | What we built | Where (`Assets/_Project`) |
 |---|---|---|
 | NPC and enemy AI (25) | One state machine class for all NPCs, one class per state. Sight with range and `Physics2D.Raycast`, the badger also with a view cone; hearing through noise events. A* pathfinding on a grid. Values in `NPCData` assets. | `AI`, `Data/NPC` |
 | Player control (15) | Input System, acceleration, coyote time, hop buffer, screen shake, squash and stretch. | `Player/Scripts/PipMotor.cs`, `PipWater.cs` |
-| Core loop (10) | Main menu, pause, restart, win and lose, next level, all through one `GameStateManager`. | `Core`, `UI` |
-| Level design (10) | Two levels with a Tilemap ground. Paths, lanterns, signs and a minimap guide the player. | `Scenes/L1.unity`, `L2.unity` |
+| Core loop (10) | Main menu, level map with saved progress, pause, restart, win and lose, next level, all through one `GameStateManager`. | `Core`, `UI` |
+| Level design (10) | Two levels with a Tilemap ground. Paths, lanterns, signs, a minimap and a big map (M) guide the player; at a mailbox the camera moves closer. | `Scenes/L1.unity`, `L2.unity` |
 | Physics and interaction (8) | Rigidbody2D, colliders, triggers and layers. Bushes, water, sinking ice, throwables, mailboxes, burrows, chests, presents, winter feeders, pits, spider webs, train ticket. | `Player`, `Delivery`, `Interactables` |
 | UI and HUD (8) | Hearts, letters, clock, noise meter and minimap, updated through events. Menus work with keyboard and gamepad. | `UI`, `Player/Scripts` |
 | Visuals and animation (7) | Two hedgehogs to choose from in a swipe menu, with hats, bags and scarves. Animator for Pip, frame animation in four directions for the NPCs, particles, 2D lights that go from dusk to night, post-processing. | `Art`, `Player/Scripts` |

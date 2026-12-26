@@ -55,6 +55,7 @@ namespace WhisperOnTheRails.AI
         public float NoticeTime => noticeTime;
         public float SearchTime => searchTime;
         public bool SeesPlayer { get; private set; }
+        public bool KeepsPlayerInView { get; private set; } // during a chase he may look past him for a moment
         public bool NoticesPlayerNearby { get; private set; }
         // Walking right behind his back is too loud even for him; sneaking is not.
         public bool HearsPlayerBehind => NoticesPlayerNearby && Train.CurrentSpeed > data.calmSneakSpeed;
@@ -117,6 +118,7 @@ namespace WhisperOnTheRails.AI
             lookAngle = Mathf.MoveTowardsAngle(lookAngle, wantedAngle, turnSpeed * Time.deltaTime);
             lantern.transform.rotation = Quaternion.Euler(0f, 0f, lookAngle - 90f);
             bool inView = Time.time >= restUntil && IsTrainVisible();
+            KeepsPlayerInView = inView;
             SeesPlayer = inView && InCone(Train.Position);
             NoticesPlayerNearby = inView && Vector2.Distance(transform.position, Train.Position) <= searchRadius;
             if (SeesPlayer || (inView && stateMachine.CurrentState == chaseState))

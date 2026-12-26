@@ -29,7 +29,7 @@ namespace WhisperOnTheRails.AI
                 return;
             }
 
-            if (npc.SeesPlayer)
+            if (npc.KeepsPlayerInView)
                 lastSeen = Time.time;
             if (Time.time - lastSeen > npc.Data.loseSightTime)
             {
