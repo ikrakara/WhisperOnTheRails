@@ -50,6 +50,7 @@ namespace WhisperOnTheRails.AI
         private float wantedAngle;
         private float restUntil;
         private int waypoint;
+        private bool walkedOn; // since the player fell into the pit
 
         public NPCData Data => data;
         public float NoticeTime => noticeTime;
@@ -57,8 +58,6 @@ namespace WhisperOnTheRails.AI
         public bool SeesPlayer { get; private set; }
         public bool KeepsPlayerInView { get; private set; } // during a chase he may look past him for a moment
         public bool NoticesPlayerNearby { get; private set; }
-        // Walking right behind his back is too loud even for him; sneaking is not.
-        public bool HearsPlayerBehind => NoticesPlayerNearby && Train.CurrentSpeed > data.calmSneakSpeed;
         public bool HasLure { get; private set; }
         public Vector2 LurePosition { get; private set; }
         public bool CanCatch => Train != null && !Train.IsAirborne && !Train.IsHidden &&
@@ -110,6 +109,18 @@ namespace WhisperOnTheRails.AI
 
         protected override void Update()
         {
+            // The player fell into a pit: the guard loses him completely and walks on with his round, away from him.
+            if (!PlayerIsUnnoticed)
+                walkedOn = false;
+            else if (!walkedOn || stateMachine.CurrentState != patrolState)
+            {
+                walkedOn = true;
+                waypoint = WaypointAwayFromPlayer(waypoints) - 1; // the patrol takes the next one
+                if (stateMachine.CurrentState == patrolState)
+                    patrolState.Enter();
+                else
+                    ToPatrol();
+            }
             base.Update();
             Vector2 step = transform.position - lastPosition;
             lastPosition = transform.position;
@@ -151,7 +162,7 @@ namespace WhisperOnTheRails.AI
         // Does he see fresh footprints next to him?
         public bool FindsTrail()
         {
-            if (Time.time < nextTrailAt || Time.time < restUntil ||
+            if (PlayerIsUnnoticed || Time.time < nextTrailAt || Time.time < restUntil ||
                 !Footprints.FindNear(transform.position, trailDistance, out Footprints.Print print))
                 return false;
             TrailStart = print;

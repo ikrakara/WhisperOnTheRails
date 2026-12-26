@@ -21,6 +21,8 @@ namespace WhisperOnTheRails.Player
         [SerializeField, Tooltip("Half width and half height of the place that breaks")] private Vector2 size = new Vector2(1f, 0.55f);
         [SerializeField, Tooltip("The leaves carry him this long: a last chance to hop away")] private float crackTime = 0.12f;
         [SerializeField, Tooltip("One heart = 10")] private int damage = 10;
+        [SerializeField, Min(0f), Tooltip("From the moment he falls in, no animal sees, hears or follows him for this long")]
+        private float pitEscapeGraceDuration = 2.5f;
         [SerializeField] private float stayTime = 0.7f;
         [SerializeField] private float climbDistance = 1.55f;
         [SerializeField, Tooltip("After he climbed out he is safe for this long")] private float safeTime = 1.5f;
@@ -81,6 +83,8 @@ namespace WhisperOnTheRails.Player
             var look = pip.GetComponent<PipAnimator>();
             Vector2 cameFrom = -pip.Facing;
             pip.Locked = true;
+            var hiding = pip.GetComponent<PipHiding>();
+            hiding.FallIntoPit(pitEscapeGraceDuration);
             if (!IsOpen)
                 GetComponent<LeafKick>().Burst();
             cover.enabled = false;
@@ -109,6 +113,7 @@ namespace WhisperOnTheRails.Player
             pip.transform.position = ground;
             yield return CleanPaws(look);
             pip.Locked = false;
+            hiding.LeavePit();
             yield return null; // PipAiBridge tells the health that he is on the ground again
             yield return null;
             pip.GetComponent<TrainDurability>().TakeDamage(damage);

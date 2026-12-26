@@ -7,6 +7,7 @@ namespace WhisperOnTheRails.AI
     public sealed class EnemyChaseState : IState
     {
         private readonly EnemyNPC npc;
+        private const float TooClose = 0.7f; // she waits for her next bite here and does not push him
         private bool hasTarget;
 
         public EnemyChaseState(EnemyNPC owner)
@@ -21,6 +22,7 @@ namespace WhisperOnTheRails.AI
             npc.ForgetNoise();
             npc.NextChaseRefresh = 0f;
             hasTarget = false;
+            npc.Run(true);
         }
 
         public void Tick()
@@ -47,9 +49,20 @@ namespace WhisperOnTheRails.AI
             }
             npc.RememberPlayerPlace();
 
-            if (npc.CanAttack && npc.AttackReady)
+            // He stands next to a rock where she cannot step: then she jumps from the nearest place.
+            bool cannotGoCloser = hasTarget && (npc.Mover == null || !npc.Mover.HasPath || npc.ArrivedAtTarget);
+            if (npc.AttackReady && (npc.CanAttack || (cannotGoCloser && npc.CanJumpAtPlayer)))
             {
                 npc.ChangeToAttack();
+                return;
+            }
+
+            npc.WaitsForPlayer = !npc.AttackReady && npc.IsPlayerWithin(TooClose);
+            if (npc.WaitsForPlayer)
+            {
+                npc.ClearMovement();
+                hasTarget = false;
+                npc.NextChaseRefresh = 0f;
                 return;
             }
 
@@ -77,6 +90,10 @@ namespace WhisperOnTheRails.AI
             }
         }
 
-        public void Exit() { }
+        public void Exit()
+        {
+            npc.Run(false);
+            npc.WaitsForPlayer = false;
+        }
     }
 }

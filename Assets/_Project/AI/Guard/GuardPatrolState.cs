@@ -23,7 +23,7 @@ namespace WhisperOnTheRails.AI
 
         public void Tick()
         {
-            if (npc.SeesPlayer || npc.HearsPlayerBehind || npc.HasLure)
+            if (npc.SeesPlayer || npc.HasLure)
             {
                 npc.ToSuspect();
                 return;
@@ -37,7 +37,9 @@ namespace WhisperOnTheRails.AI
 
             if (walking)
             {
-                if (npc.ArrivedAtTarget)
+                if (npc.ArrivedAtTarget && npc.PlayerIsUnnoticed)
+                    Walk();
+                else if (npc.ArrivedAtTarget)
                     Stop();
                 else if (npc.Mover.ConsumeStuck())
                     Walk();
@@ -54,7 +56,8 @@ namespace WhisperOnTheRails.AI
 
         private void Walk()
         {
-            walking = npc.WalkToNextWaypoint();
+            // The player is in a pit: he does not stand around, he goes away from him.
+            walking = (npc.PlayerIsUnnoticed && npc.WalkAwayFromPlayer()) || npc.WalkToNextWaypoint();
             if (!walking)
                 Stop();
         }

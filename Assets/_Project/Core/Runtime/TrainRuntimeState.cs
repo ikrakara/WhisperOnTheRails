@@ -20,6 +20,7 @@ namespace WhisperOnTheRails.Core
         private bool isAirborne;
         private bool isInvulnerable;
         private bool isHidden;
+        private bool isUnnoticed;
         private StationId currentStation;
         private float hornTimeLeft;
 
@@ -52,6 +53,9 @@ namespace WhisperOnTheRails.Core
 
         // True while the player hides (Pip in a bush). Sight checks should ignore a hidden player; noise is still heard.
         public bool IsHidden => isHidden;
+
+        // True for a moment after the player fell into a pit: no NPC sees, hears or follows him.
+        public bool IsUnnoticed => isUnnoticed;
 
         public bool IsStopped => data != null ? currentSpeed < data.stopSpeedThreshold : currentSpeed <= 0f;
 
@@ -118,6 +122,11 @@ namespace WhisperOnTheRails.Core
         public void SetHidden(bool hidden)
         {
             isHidden = hidden;
+        }
+
+        public void SetUnnoticed(bool unnoticed)
+        {
+            isUnnoticed = unnoticed;
         }
 
         public void SetCurrentStation(StationId station)

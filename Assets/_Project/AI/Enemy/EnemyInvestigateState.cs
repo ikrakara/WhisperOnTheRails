@@ -28,6 +28,7 @@ namespace WhisperOnTheRails.AI
             looking = false;
             Vector2 point = npc.NoisePosition;
             npc.ConsumeNoiseRequest();
+            npc.Run(npc.LastNoiseWasLoud || npc.IsSearching);
             // Wider search than a chase: an acorn may land in water or deep in a bush.
             int rings = Mathf.Max(6, npc.Data.chaseSearchRings);
             if (npc.FindWalkableNear(point, rings, out Vector3 target) && npc.SetMoveTarget(target))
@@ -81,6 +82,7 @@ namespace WhisperOnTheRails.AI
         {
             npc.EndLure();
             npc.EndSearch();
+            npc.Run(false);
         }
     }
 }

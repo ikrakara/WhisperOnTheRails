@@ -22,7 +22,24 @@ namespace WhisperOnTheRails.AI
 
         public void Enter()
         {
-            WalkToReachableWaypoint();
+            if (npc.PlayerIsUnnoticed)
+                WalkOn();
+            else
+                WalkToReachableWaypoint();
+        }
+
+        // The player is in a pit: she does not stand around, she goes away from him.
+        private void WalkOn()
+        {
+            if (npc.WalkAwayFromPlayer())
+            {
+                walking = true;
+                npc.SetMoving(true);
+            }
+            else
+            {
+                WalkToReachableWaypoint();
+            }
         }
 
         public void Tick()
@@ -55,7 +72,9 @@ namespace WhisperOnTheRails.AI
 
             if (walking)
             {
-                if (npc.ArrivedAtTarget)
+                if (npc.ArrivedAtTarget && npc.PlayerIsUnnoticed)
+                    WalkOn();
+                else if (npc.ArrivedAtTarget)
                     LookAround();
                 else if (npc.Mover != null && npc.Mover.ConsumeStuck())
                     WalkToNextWaypoint();

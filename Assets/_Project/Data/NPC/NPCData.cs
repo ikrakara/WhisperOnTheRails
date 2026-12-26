@@ -27,6 +27,8 @@ namespace WhisperOnTheRails.Data
         [Min(0f)] public float loseSightTime = 3f;
 
         [Header("Enemy")]
+        [Tooltip("Speed of a fox that chases the player or runs to a loud noise. 0 = she always walks.")]
+        [Min(0f)] public float runSpeed = 0f;
         [Min(0f)] public float attackRange = 1.2f;
         [Min(0f)] public float attackWindup = 0.35f;
         [Min(0)] public int damage = 10;
@@ -48,7 +50,14 @@ namespace WhisperOnTheRails.Data
         [Tooltip("The bite lands if the player is this close when the crouch ends (she lunges forward).")]
         [Min(0f)] public float biteReach = 2f;
 
+        [Tooltip("After a bite that missed (he ran away in time) she stays on him and may bite again this soon.")]
+        [Min(0f)] public float missedBiteRest = 1.5f;
+
         [Header("Noise (contract-v4)")]
+        [Tooltip("A noise that reaches this far (run 6, landing 4.2, bush 4.2) is loud: it wakes Hazel even while she is content after a theft. A normal step (3, in snow 4.05) does not.")]
+        [Min(0f)] public float loudNoiseRadius = 4.15f;
+        [Tooltip("Loud noises she heard while running home: she goes back there if they are not older than this.")]
+        [Min(0f)] public float loudNoiseMemory = 4f;
         [Tooltip("Mino hides from a normal footstep only when it is closer than this.")]
         [Min(0f)] public float footstepScareDistance = 2f;
         [Tooltip("Mino approaches the station only if it heard a whisper this recently.")]

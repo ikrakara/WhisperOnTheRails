@@ -49,6 +49,8 @@ namespace WhisperOnTheRails.AI
         {
             if (noise.Source == gameObject || !noise.IsHeardAt(transform.position))
                 return;
+            if (Train != null && Train.IsUnnoticed)
+                return; // he has just fallen into a pit: nothing leads to him now
 
             LastNoise = noise;
             LastNoiseTime = Time.time;

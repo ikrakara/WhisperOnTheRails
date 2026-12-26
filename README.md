@@ -29,14 +29,14 @@ colour, bag and a scarf for the snow. It changes only the look, both play the sa
 ## Animals and their AI
 | Animal | What it does | States |
 |---|---|---|
-| **Hazel, the fox** | Hears noise, chases Pip, bites and steals a letter; get it back from her burrow. If she loses him, she searches the last place she saw him. When she has not met him for a while, she follows his scent; a bush covers it. | Patrol, Investigate, Chase, Attack, Flee |
+| **Hazel, the fox** | Hears noise, chases Pip, bites and steals a letter; get it back from her burrow. If she loses him, she searches the last place she saw him. When she has not met him for a while, she follows his scent; a bush covers it. A loud noise brings her running. | Patrol, Investigate, Chase, Attack, Flee |
 | **Badger guard** | Sees Pip in his lantern light and takes him back to the train. After the last letter he whistles for Hazel instead. Remembers where he saw him last and follows penguin footprints. | Patrol, Suspect, Chase, Search, Track |
 | **Owl** | Sleeps until it hears noise. If it sees Pip, it calls Hazel. | Sleep, Awake, Alarm |
 | **Penguin** (L2) | Follows Pip and leaves footprints that lead the badger to him. A snowball distracts it. | Idle, Follow, Play |
 | **Mino, Turtle, Mother Owl** | Wait for their letters, but noise scares them. While a fox is near they hide and take no letter. | Idle, Alert, Hide, Approach |
 | **Giraffe** (L1) | Spits an acorn at Pip when he walks or runs near it, and the thump is loud. Sneaking is safe. | - |
 
-Pip is invisible to all animals while he hides in a bush. A thrown acorn or snowball draws Hazel and the badger to the place where it lands.
+Pip is invisible to all animals while he hides in a bush, and for 2.5 seconds after he falls into a pit. A thrown acorn or snowball draws Hazel and the badger to the place where it lands.
 
 ## Levels
 - **L1 Lantern Woods:** Lantern Village (safe start), Willow Stream (lily pads that sink, a badger) and

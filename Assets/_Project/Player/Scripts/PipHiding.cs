@@ -1,4 +1,5 @@
 using UnityEngine;
+using WhisperOnTheRails.Core;
 
 namespace WhisperOnTheRails.Player
 {
@@ -15,10 +16,34 @@ namespace WhisperOnTheRails.Player
 
         public bool InBush => bushCount > 0;
         private bool BehindLeaves => InBush && motor.State != PipState.Run;
-        // While he is helpless (in the water, in a pit, cleaning his paws) the hunters lose sight of him too.
-        public bool IsHidden => BehindLeaves || motor.Locked;
+        // For a moment after he fell into a pit nobody notices him at all (LeafPit sets how long).
+        public bool IsUnnoticed => Time.time < unnoticedUntil;
+        // While he is helpless in the water or in a web the hunters lose sight of him too.
+        // In a pit only the time above counts; after it they can see him as always.
+        public bool IsHidden => BehindLeaves || IsUnnoticed || (motor.Locked && !inPit);
 
-        private void Awake() => motor = GetComponent<PipMotor>();
+        private TrainRuntimeState state;
+        private float unnoticedUntil = -1f;
+        private bool inPit;
+
+        private void Awake()
+        {
+            motor = GetComponent<PipMotor>();
+            state = GetComponent<TrainRuntimeState>();
+        }
+
+        public void FallIntoPit(float graceDuration)
+        {
+            inPit = true;
+            unnoticedUntil = Time.time + graceDuration;
+            if (state != null) // at once, so the thump of the fall is not heard either
+            {
+                state.SetHidden(IsHidden);
+                state.SetUnnoticed(IsUnnoticed);
+            }
+        }
+
+        public void LeavePit() => inPit = false;
 
         public void Enter() => bushCount++;
         public void Exit() => bushCount = Mathf.Max(0, bushCount - 1);

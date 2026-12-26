@@ -50,6 +50,10 @@ namespace WhisperOnTheRails.AI
         private const int ScentAge = 3;         // she smells where he was this many seconds ago
         private const float ScentRetry = 2f;
         private const int WaypointRings = 2;
+        private bool wasLoud;            // the last noise she wants to check
+        private float loudNoiseTime = -100f;
+        private bool walkedOn; // since he fell into the pit
+        private Vector2 loudNoisePlace;
 
         private static readonly List<EnemyNPC> All = new List<EnemyNPC>();
 
@@ -73,6 +77,7 @@ namespace WhisperOnTheRails.AI
         public FleePointSet FleePoints => fleePointSet;
         public bool CanAttack => Train != null && data != null && !Train.IsHidden &&
             Vector2.Distance(transform.position, Train.Position) <= data.attackRange;
+        public bool CanJumpAtPlayer => Train != null && !Train.IsHidden && CanSeeTrainNow && IsPlayerWithin(data.biteReach);
         // An acorn has her attention: she ignores the player's noises and sees only what is very close.
         public bool IsLured => Time.time < acornFocusUntil;
         public bool CanSeeTrainNow => IsTrainVisible() &&
@@ -98,7 +103,7 @@ namespace WhisperOnTheRails.AI
         public Burrow HomeBurrow => burrow;
         public override bool IsBitingNow => biting;
         // She keeps her eyes on the player while she crouches and bites.
-        public override Vector2 LookDirection => stateMachine.CurrentState == attackState && Train != null
+        public override Vector2 LookDirection => (WaitsForPlayer || stateMachine.CurrentState == attackState) && Train != null
             ? (Vector2)Train.Position - (Vector2)transform.position
             : Vector2.zero;
         public int WaypointCount => patrolWaypoints != null ? patrolWaypoints.Length : 0;
@@ -110,9 +115,12 @@ namespace WhisperOnTheRails.AI
         // Goes to this place as if she had heard something there (FoxDen).
         public void LookAt(Vector2 place)
         {
+            if (PlayerIsUnnoticed)
+                return;
             noiseRequested = true;
             noiseRequestTime = Time.time;
             noisePosition = place;
+            wasLoud = false;
         }
 
         public void AdvanceWaypoint()
@@ -197,8 +205,34 @@ namespace WhisperOnTheRails.AI
                 lettersAtHome = burrow.StoredLetters;
                 calmUntil = Mathf.Min(calmUntil, Time.time + data.emptyBurrowTime); // hey, where are my letters?
             }
+            if (PlayerIsUnnoticed)
+                ForgetPlayer();
+            else
+                walkedOn = false;
             RememberScent();
             base.Update();
+        }
+
+        // He fell into a pit: she loses him completely and walks on with her round, away from him.
+        // With a letter in her mouth she still runs home, and an acorn keeps her attention.
+        private void ForgetPlayer()
+        {
+            scent.Clear();
+            RestartScent();
+            loudNoiseTime = -100f;
+            if (IsLured)
+                return;
+            noiseRequested = false;
+            IState now = stateMachine.CurrentState;
+            bool hunts = now == chaseState || now == attackState || now == investigateState;
+            if (carryingLetter || (!hunts && (walkedOn || now != patrolState)))
+                return;
+            walkedOn = true;
+            waypointIndex = WaypointAwayFromPlayer(patrolWaypoints);
+            if (hunts)
+                ChangeToPatrol();
+            else
+                patrolState.Enter(); // on her round already: only a new way
         }
 
         // A bush covers his scent, so hiding still helps.
@@ -258,9 +292,22 @@ namespace WhisperOnTheRails.AI
                 acornFocusUntil = Time.time + data.acornFocusTime;
             else if (noise.Kind == NoiseKind.OwlAlarm)
                 EndLure();
-            else if (IsLured || IsCalm)
+            else if (IsLured)
                 return;
 
+            bool loud = noise.Kind != NoiseKind.AcornLand && noise.Radius >= data.loudNoiseRadius;
+            if (loud)
+            {
+                loudNoiseTime = Time.time;
+                loudNoisePlace = noise.Position;
+                calmUntil = 0f; // too loud, even for a content fox
+            }
+            else if (IsCalm && noise.Kind != NoiseKind.AcornLand)
+            {
+                return;
+            }
+
+            wasLoud = loud;
             noiseRequested = true;
             noiseRequestTime = Time.time;
             noisePosition = noise.Position;
@@ -268,6 +315,26 @@ namespace WhisperOnTheRails.AI
         }
 
         public void ConsumeNoiseRequest() => noiseRequested = false;
+        public bool LastNoiseWasLoud => wasLoud;
+
+        // She heard him while she was running home: back to that place, the letter is safe now.
+        public bool GoBackToLoudNoise()
+        {
+            if (Time.time - loudNoiseTime > data.loudNoiseMemory)
+                return false;
+            loudNoiseTime = -100f;
+            calmUntil = 0f;
+            LookAt(loudNoisePlace);
+            wasLoud = true;
+            ChangeToInvestigate();
+            return true;
+        }
+
+        public void Run(bool running)
+        {
+            float speed = running && data.runSpeed > 0f ? data.runSpeed : data.moveSpeed;
+            mover.Configure(speed, data.stuckTime, data.arriveDistance);
+        }
 
         // Forgets the last noise and the acorn lure (Hazel has something better to do).
         public void ForgetNoise()
@@ -297,7 +364,11 @@ namespace WhisperOnTheRails.AI
 
         public void ChangeToInvestigate() => ChangeState(investigateState);
 
+        public bool IsPlayerWithin(float distance) =>
+            Train != null && Vector2.Distance(transform.position, Train.Position) <= distance;
+
         public bool PlayerIsHidden => Train != null && Train.IsHidden;
+        public bool WaitsForPlayer { get; set; } // she stands next to him and looks at him
 
         public void RememberPlayerPlace()
         {
@@ -413,14 +484,13 @@ namespace WhisperOnTheRails.AI
                 onNpcAttackStarted.Raise();
         }
 
-        // Returns true when the bite lands (player in range, not airborne or invulnerable).
+        public bool PlayerIsInTheAir => Train != null && Train.IsAirborne;
+
+        // Returns true when the bite lands (not while he is carried away, in a pit or just hurt).
         public bool TryDamageTrain()
         {
             TrainRuntimeState train = Train;
             if (train == null || data == null || train.IsAirborne || train.IsInvulnerable)
-                return false;
-
-            if (Vector2.Distance(transform.position, train.Position) > data.biteReach)
                 return false;
 
             IDamageable damageable = train.Damageable;
@@ -461,6 +531,9 @@ namespace WhisperOnTheRails.AI
             letterIcon.enabled = show;
             letterIcon.transform.localPosition = new Vector3(0f, LetterHeight, 0f); // above her ears
         }
+
+        // The bite missed: only a short rest, she does not let him go.
+        public void SetShortCooldown() => nextAttackAllowed = Time.time + data.missedBiteRest;
 
         public void SetAttackCooldown()
         {
