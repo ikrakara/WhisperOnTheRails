@@ -2247,8 +2247,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Every year, on the night of the first snow, the forest folk hold the Lantern
-    Festival.
+  m_text: 'Every year, on the night of the first snow, the forest folk have a party.
 
     The invitations come with the night mail train, and it leaves
     again at midnight.
@@ -106595,7 +106594,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.IntroCards
   pages:
   - title: Meet Pip!
-    body: 'Tonight is the Lantern Festival in the Whisper Woods.'
+    body: 'It is Christmas Eve. Invite everyone to the party!'
     left: {fileID: 21300000, guid: f2c641f5820340c1a51984351fa8c2c6, type: 3}
     right: {fileID: 21300000, guid: 49dd812e5eb513a40845311dc3a7ea81, type: 3}
     middle: {fileID: 0}

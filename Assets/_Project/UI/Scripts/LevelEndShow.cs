@@ -16,6 +16,8 @@ namespace WhisperOnTheRails.UI
         private const float RowY = -227f;
         private const float SmallCard = 0.92f; // it makes room for the next stop
         private const float CardLeft = -320f;
+        private const float EndingY = -464f;
+        private const float EndingHeight = 150f;
 
         private RectTransform box;
         private RectTransform stamp;
@@ -25,6 +27,7 @@ namespace WhisperOnTheRails.UI
         private TMP_Text time;
         private CanvasGroup row;
         private NextStopCard nextStop; // null after the last level
+        private CanvasGroup ending;    // only after the last level: how the story ends
 
         // Prepares the card; EndCardLook has dressed it before.
         public static LevelEndShow AddTo(GameObject panel)
@@ -57,6 +60,17 @@ namespace WhisperOnTheRails.UI
 
         public void AddNextStop(string level, string news, AudioSource speaker, AudioClip openSound) =>
             nextStop = NextStopCard.AddTo(transform, hearts, level, news, speaker, openSound);
+
+        public void AddEnding(string words)
+        {
+            RectTransform plate = Picture("ending", box, new Vector2(0f, EndingY), EndingHeight);
+            ending = plate.gameObject.AddComponent<CanvasGroup>();
+            var text = Instantiate(hearts.gameObject, plate).GetComponent<TMP_Text>();
+            Middle(text.rectTransform, plate, new Vector2(0f, 2f), new Vector2(860f, 70f));
+            text.alignment = TextAlignmentOptions.Center;
+            text.fontSizeMax = 42f;
+            text.text = words;
+        }
 
         private TMP_Text Counter(string icon, Transform message, float x)
         {
@@ -99,6 +113,8 @@ namespace WhisperOnTheRails.UI
             }
             stamp.gameObject.SetActive(false);
             row.alpha = 0f;
+            if (ending != null)
+                ending.alpha = 0f;
             hearts.text = "";
             time.text = "";
 
@@ -130,10 +146,14 @@ namespace WhisperOnTheRails.UI
 
             for (float t = 0f; t < 0.2f; t += Time.unscaledDeltaTime)
             {
+                if (ending != null)
+                    ending.alpha = t / 0.2f;
                 foreach (Button button in buttons)
                     button.GetComponent<CanvasGroup>().alpha = t / 0.2f;
                 yield return null;
             }
+            if (ending != null)
+                ending.alpha = 1f;
             foreach (Button button in buttons)
             {
                 button.GetComponent<CanvasGroup>().alpha = 1f;

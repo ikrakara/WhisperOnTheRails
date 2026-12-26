@@ -2,7 +2,8 @@
 
 **CSE 4213 Game Programming · Track: 2D · Unity 6.3 LTS (6000.3.31f1) · Windows**
 
-A top-down stealth-delivery game. Pip, a small hedgehog postman, has to deliver three letters in a dark
+A top-down stealth-delivery game. It is Christmas Eve, and Pip, a small hedgehog postman, brings the invitations
+for the party. In each of the two levels he has to deliver three letters in a dark
 forest and get back on the night train before it leaves. **Every step lights up the forest, but it also
 makes noise**, and the animals hear it.
 
@@ -40,7 +41,7 @@ Pip is invisible to all animals while he hides in a bush, and for 2.5 seconds af
 
 ## Levels
 - **L1 Lantern Woods:** Lantern Village (safe start), Willow Stream (lily pads that sink, a badger) and
-  Whisper Grove (dark, with Hazel, a second badger, an owl and two giraffes). A young, slow fox walks near the first house. Hidden chests hold a potion or nothing, strawberries give a heart back
+  Whisper Grove (dark, with Hazel, a second badger, an owl and two giraffes). A young, slow fox sleeps near the first house and comes out after the first letter. Hidden chests hold a potion or nothing, strawberries give a heart back
   (with full hearts Pip leaves them for later, but a potion is wasted),
   and three leaf piles hide a pit; once it is open it stays open. Two spider webs hold Pip for two seconds, and Hazel hears him struggle; sneaking
   through them is safe.
@@ -48,7 +49,11 @@ Pip is invisible to all animals while he hides in a bush, and for 2.5 seconds af
   penguins. Only three of the six houses expect a letter, and they change every time. Pip also needs his train
   ticket: a snowman conductor on the ice island has it. One of the seven presents is full, one of the three winter feeders is
   open, and four piles of snow hide a pit.
-- **The Night Line:** the level map after Play. L2 opens when L1 is finished, and the best result is saved.
+- **The Night Line:** the level map after Play. L2 opens when L1 is finished, and the best result (hearts, then time) is saved. A better one shows "New record!".
+
+## Settings
+In the main menu and in the pause menu: music and sound effects with a mute button each, full screen, key hints and
+screen shake. "Reset progress" (main menu only) locks L2 again and clears the best results.
 
 ## Rubric
 | Criterion | What we built | Where (`Assets/_Project`) |
@@ -60,7 +65,7 @@ Pip is invisible to all animals while he hides in a bush, and for 2.5 seconds af
 | Physics and interaction (8) | Rigidbody2D, colliders, triggers and layers. Bushes, water, sinking ice, throwables, mailboxes, burrows, chests, presents, winter feeders, pits, spider webs, train ticket. | `Player`, `Delivery`, `Interactables` |
 | UI and HUD (8) | Hearts, letters, clock, noise meter and minimap, updated through events. Menus work with keyboard and gamepad. | `UI`, `Player/Scripts` |
 | Visuals and animation (7) | Two hedgehogs to choose from in a swipe menu, with hats, bags and scarves. Animator for Pip, frame animation in four directions for the NPCs, particles, 2D lights that go from dusk to night, post-processing. | `Art`, `Player/Scripts` |
-| Audio (5) | Music for the menu and both levels, sound effects, volume sliders. | `Audio` |
+| Audio (5) | Music for the menu and both levels, sound effects, volume sliders and mute buttons in the settings. | `Audio` |
 | Code architecture (7) | Small components, ScriptableObject data and event channels, interfaces, feature branches and pull requests. | whole project |
 | Build and performance (5) | Windows standalone build. | submitted separately |
 

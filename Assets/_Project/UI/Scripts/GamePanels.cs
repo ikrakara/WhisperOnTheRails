@@ -40,6 +40,8 @@ namespace WhisperOnTheRails.UI
         [SerializeField] private AudioSource audioSource;
         [SerializeField, Tooltip("The padlock springs open")] private AudioClip unlockSound;
 
+        [SerializeField, Tooltip("The end of the story, below the Victory card")] private string endingText = "Everyone is at the party, thanks to Pip!";
+
         private LevelEndShow completeShow;
         private LevelEndShow victoryShow;
 
@@ -55,6 +57,10 @@ namespace WhisperOnTheRails.UI
                 completeShow.AddNextStop(nextStopName, nextStopNews, audioSource, unlockSound);
             }
             victoryShow = LevelEndShow.AddTo(victoryPanel);
+            if (victoryShow != null)
+            {
+                victoryShow.AddEnding(endingText);
+            }
             if (gameState == null)
             {
                 Debug.LogError($"[GamePanels] '{name}' has no GameStateManager assigned.", this);

@@ -2244,8 +2244,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Every year, on the night of the first snow, the forest folk hold the Lantern
-    Festival.
+  m_text: 'Every year, on the night of the first snow, the forest folk have a party.
 
     The invitations come with the night mail train, and it leaves
     again at midnight.
@@ -76917,6 +76916,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhisperOnTheRails.Player.IntroCards
   pages:
   - title: 'Midnight Snow'
+    body: 'The first snow falls. Three more friends wait for their invitation!'
+    left: {fileID: 21300000, guid: f2c641f5820340c1a51984351fa8c2c6, type: 3}
+    right: {fileID: 21300000, guid: 49dd812e5eb513a40845311dc3a7ea81, type: 3}
+    middle: {fileID: 0}
+    keys: {fileID: 0}
+  - title: 'Careful!'
     body: 'Snow is loud, ice is slippery. Only lit houses wait for mail.'
     left: {fileID: 21300000, guid: 4399efb91ddd1a749a7ccd95e71a18c2, type: 3}
     right: {fileID: 21300000, guid: 3a05efcf07205f198c6ea69c1d41d1a0, type: 3}
