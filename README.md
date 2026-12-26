@@ -42,7 +42,7 @@ Pip is invisible to all animals while he hides in a bush, and for 2.5 seconds af
 - **L1 Lantern Woods:** Lantern Village (safe start), Willow Stream (lily pads that sink, a badger) and
   Whisper Grove (dark, with Hazel, a second badger, an owl and two giraffes). A young, slow fox walks near the first house. Hidden chests hold a potion or nothing, strawberries give a heart back
   (with full hearts Pip leaves them for later, but a potion is wasted),
-  and three leaf piles hide a pit; the wind covers it with leaves again after a while. Two spider webs hold Pip for two seconds, and Hazel hears him struggle; sneaking
+  and three leaf piles hide a pit; once it is open it stays open. Two spider webs hold Pip for two seconds, and Hazel hears him struggle; sneaking
   through them is safe.
 - **L2 Midnight Snow:** ice is slippery, snow is louder, and there are two foxes, two badgers, two owls and three
   penguins. Only three of the six houses expect a letter, and they change every time. Pip also needs his train

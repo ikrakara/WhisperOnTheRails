@@ -52,6 +52,10 @@ namespace WhisperOnTheRails.AI
         private const int WaypointRings = 2;
         private bool wasLoud;            // the last noise she wants to check
         private float loudNoiseTime = -100f;
+        private const float PitDistance = 10f; // about as far as the screen shows
+        private bool playerFell;
+        private bool comesBack;
+        private Vector2 pitPlace;
         private bool walkedOn; // since he fell into the pit
         private Vector2 loudNoisePlace;
 
@@ -205,12 +209,35 @@ namespace WhisperOnTheRails.AI
                 lettersAtHome = burrow.StoredLetters;
                 calmUntil = Mathf.Min(calmUntil, Time.time + data.emptyBurrowTime); // hey, where are my letters?
             }
-            if (PlayerIsUnnoticed)
-                ForgetPlayer();
-            else
-                walkedOn = false;
+            WatchPit();
             RememberScent();
             base.Update();
+        }
+
+        // While he is in the pit she goes away. When that moment is over she walks back to the place where he fell in,
+        // if she was after him or not far away.
+        private void WatchPit()
+        {
+            if (PlayerIsUnnoticed)
+            {
+                if (!playerFell)
+                {
+                    playerFell = true;
+                    pitPlace = Train.Position;
+                    IState now = stateMachine.CurrentState;
+                    comesBack = now == chaseState || now == attackState || now == investigateState ||
+                        (!IsCalm && IsPlayerWithin(PitDistance));
+                }
+                ForgetPlayer();
+                return;
+            }
+            if (!playerFell)
+                return;
+            playerFell = false;
+            walkedOn = false;
+            if (!comesBack || carryingLetter || IsLured)
+                return;
+            LookAt(pitPlace); // she walks there as to any other noise
         }
 
         // He fell into a pit: she loses him completely and walks on with her round, away from him.

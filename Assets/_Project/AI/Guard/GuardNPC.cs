@@ -51,6 +51,8 @@ namespace WhisperOnTheRails.AI
         private float restUntil;
         private int waypoint;
         private bool walkedOn; // since the player fell into the pit
+        private bool comesBack;
+        private Vector2 pitPlace;
 
         public NPCData Data => data;
         public float NoticeTime => noticeTime;
@@ -110,10 +112,24 @@ namespace WhisperOnTheRails.AI
         protected override void Update()
         {
             // The player fell into a pit: the guard loses him completely and walks on with his round, away from him.
+            // When that moment is over he walks back to the place, if he had seen him before.
             if (!PlayerIsUnnoticed)
+            {
                 walkedOn = false;
+                if (comesBack)
+                {
+                    comesBack = false;
+                    lastSeen = pitPlace;
+                    ToSearch();
+                }
+            }
             else if (!walkedOn || stateMachine.CurrentState != patrolState)
             {
+                if (!walkedOn)
+                {
+                    pitPlace = Train.Position;
+                    comesBack = SeesPlayer || stateMachine.CurrentState == chaseState || stateMachine.CurrentState == searchState;
+                }
                 walkedOn = true;
                 waypoint = WaypointAwayFromPlayer(waypoints) - 1; // the patrol takes the next one
                 if (stateMachine.CurrentState == patrolState)

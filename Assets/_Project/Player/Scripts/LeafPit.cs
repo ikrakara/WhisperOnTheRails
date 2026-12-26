@@ -8,8 +8,7 @@ namespace WhisperOnTheRails.Player
     // Some leaf piles hide a shallow pit that somebody has dug. Two sticks and a dark middle give it away.
     // When Pip steps on it the leaves fly up, he falls in, climbs out where he came from and loses a heart.
     // His paws are full of mud then: he stands there and cleans them for some seconds while the clock runs on.
-    // The pit stays open for a while, and who walks into it again falls in again. When Pip has walked on, the wind
-    // covers it with leaves. Hopping over it is always safe.
+    // The pit stays open from then on, and who walks into it again falls in again. Hopping over it is always safe.
     [RequireComponent(typeof(LeafKick))]
     public sealed class LeafPit : MonoBehaviour
     {
@@ -26,8 +25,6 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private float stayTime = 0.7f;
         [SerializeField] private float climbDistance = 1.55f;
         [SerializeField, Tooltip("After he climbed out he is safe for this long")] private float safeTime = 1.5f;
-        [SerializeField, Tooltip("Seconds until the leaves cover the pit again")] private float refillTime = 6f;
-        [SerializeField, Tooltip("Pip must be this far away first")] private float refillDistance = 2.6f;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip thud;
 
@@ -41,7 +38,6 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private string message = "Muddy paws!";
 
         private float onLeaves;
-        private float coverAt; // the open pit gets its leaves back after this time
 
         private bool IsOpen => pit.enabled;
 
@@ -53,12 +49,6 @@ namespace WhisperOnTheRails.Player
 
         private void Update()
         {
-            if (IsOpen && Time.time >= coverAt && Vector2.Distance(pip.transform.position, transform.position) >= refillDistance)
-            {
-                enabled = false;
-                StartCoroutine(Cover());
-                return;
-            }
             if (pip.IsAirborne || pip.Locked)
             {
                 onLeaves = 0f;
@@ -118,22 +108,6 @@ namespace WhisperOnTheRails.Player
             yield return null;
             pip.GetComponent<TrainDurability>().TakeDamage(damage);
             yield return new WaitForSeconds(safeTime);
-            coverAt = Time.time + refillTime;
-            onLeaves = 0f;
-            enabled = true;
-        }
-
-        private IEnumerator Cover()
-        {
-            float wait = GetComponent<LeafKick>().GatherAgain();
-            cover.enabled = true;
-            for (float t = 0f; t < wait; t += Time.deltaTime)
-            {
-                cover.color = new Color(1f, 1f, 1f, t / wait);
-                yield return null;
-            }
-            cover.color = Color.white;
-            pit.enabled = false;
             onLeaves = 0f;
             enabled = true;
         }
