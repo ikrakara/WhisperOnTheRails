@@ -5,6 +5,8 @@ namespace WhisperOnTheRails.AI
     // Retreats to Burrow after attack or to farthest FleePoint on horn, then resumes patrol.
     public sealed class EnemyFleeState : IState
     {
+        private const float BurrowReach = 1.7f; // from the place next to the burrow
+
         private readonly EnemyNPC npc;
         private float fleeUntil;
         private float giveUpAt;
@@ -35,7 +37,8 @@ namespace WhisperOnTheRails.AI
                 ? npc.FleePoints.GetFarthestFrom(npc.CurrentTrain.Position)
                 : npc.BurrowTarget;
 
-            hasFleeTarget = target != null && npc.SetMoveTarget(target);
+            // Nobody walks over a burrow, so she goes to the free place next to it.
+            hasFleeTarget = target != null && (npc.SetMoveTarget(target) || npc.SetMoveTargetNear(target.position));
             npc.SetMoving(hasFleeTarget);
             if (!hasFleeTarget)
                 npc.ClearMovement();
@@ -57,7 +60,7 @@ namespace WhisperOnTheRails.AI
             {
                 npc.SetMoving(false);
                 if (npc.CarryingLetter && npc.BurrowTarget != null &&
-                    Vector2.Distance(npc.transform.position, npc.BurrowTarget.position) <= npc.Data.arriveDistance * 2f)
+                    Vector2.Distance(npc.transform.position, npc.BurrowTarget.position) <= BurrowReach)
                     npc.DropLetterAtBurrow();
             }
 
