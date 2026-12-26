@@ -34,6 +34,12 @@ namespace WhisperOnTheRails.UI
         [SerializeField] private Button gameOverRestart;
         [SerializeField] private Button gameOverMainMenu;
 
+        [Header("The next level, next to Level Complete")]
+        [SerializeField] private string nextStopName = "2  \u00b7  Midnight Snow";
+        [SerializeField] private string nextStopNews = "Level 2 is open now";
+        [SerializeField] private AudioSource audioSource;
+        [SerializeField, Tooltip("The padlock springs open")] private AudioClip unlockSound;
+
         private LevelEndShow completeShow;
         private LevelEndShow victoryShow;
 
@@ -44,6 +50,10 @@ namespace WhisperOnTheRails.UI
             EndCardLook.Dress(victoryPanel, "victory");
             EndCardLook.Dress(gameOverPanel, "over");
             completeShow = LevelEndShow.AddTo(levelCompletePanel);
+            if (completeShow != null)
+            {
+                completeShow.AddNextStop(nextStopName, nextStopNews, audioSource, unlockSound);
+            }
             victoryShow = LevelEndShow.AddTo(victoryPanel);
             if (gameState == null)
             {
@@ -123,7 +133,7 @@ namespace WhisperOnTheRails.UI
             }
             if (show != null)
             {
-                yield return show.Play(gameState.HeartsLeft, gameState.SecondsLeft);
+                yield return show.Play(gameState.HeartsLeft, gameState.SecondsLeft, gameState.FirstWin, gameState.NewRecord);
             }
             yield return SelectNextFrame(firstButton);
         }

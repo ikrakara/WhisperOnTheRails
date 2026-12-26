@@ -87978,7 +87978,7 @@ MonoBehaviour:
   target: {fileID: 1707146486}
   station: {fileID: 11400000, guid: 98ad085969778694ba8deaccc0484880, type: 2}
   icon: {fileID: 1301078117}
-  pulse: 1
+  pulse: 0
 --- !u!212 &1301078117
 SpriteRenderer:
   serializedVersion: 2
@@ -97364,7 +97364,7 @@ Transform:
   m_GameObject: {fileID: 1381735076}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 9.063589, y: 5.614052, z: 0}
+  m_LocalPosition: {x: 9.60359, y: 6.35405, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -103621,7 +103621,7 @@ MonoBehaviour:
   target: {fileID: 352448235}
   station: {fileID: 11400000, guid: 2b8e2ca5d117cfc4d92fc171a70d559f, type: 2}
   icon: {fileID: 1517999427}
-  pulse: 1
+  pulse: 0
 --- !u!212 &1517999427
 SpriteRenderer:
   serializedVersion: 2
@@ -109780,7 +109780,7 @@ MonoBehaviour:
   target: {fileID: 50103915}
   station: {fileID: 11400000, guid: cb8eb5c853d16ff4ba367771196bee96, type: 2}
   icon: {fileID: 1667566380}
-  pulse: 1
+  pulse: 0
 --- !u!212 &1667566380
 SpriteRenderer:
   serializedVersion: 2
@@ -169107,7 +169107,7 @@ MonoBehaviour:
   berry: {fileID: 0}
   potion: {fileID: 995200014}
   potionChance: 1
-  reach: 1.25
+  reach: 1.85
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
   openClip: {fileID: 8300000, guid: 0195d9a13fbb56e386e9acd473400c58, type: 3}
@@ -169635,7 +169635,7 @@ MonoBehaviour:
   berry: {fileID: 0}
   potion: {fileID: 995200038}
   potionChance: 1
-  reach: 1.25
+  reach: 1.85
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
   openClip: {fileID: 8300000, guid: 0195d9a13fbb56e386e9acd473400c58, type: 3}
@@ -170195,7 +170195,7 @@ MonoBehaviour:
   berry: {fileID: 0}
   potion: {fileID: 995200113}
   potionChance: 1
-  reach: 1.25
+  reach: 1.85
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
   openClip: {fileID: 8300000, guid: 0195d9a13fbb56e386e9acd473400c58, type: 3}
@@ -170755,7 +170755,7 @@ MonoBehaviour:
   berry: {fileID: 0}
   potion: {fileID: 995200212}
   potionChance: 1
-  reach: 1.25
+  reach: 1.85
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
   openClip: {fileID: 8300000, guid: 0195d9a13fbb56e386e9acd473400c58, type: 3}
@@ -171239,7 +171239,7 @@ Transform:
   m_GameObject: {fileID: 995200231}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.6, y: 0.08, z: 0}
+  m_LocalPosition: {x: 1.25, y: 0.2, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -171316,7 +171316,7 @@ MonoBehaviour:
   berry: {fileID: 0}
   potion: {fileID: 995200239}
   potionChance: 1
-  reach: 1.25
+  reach: 1.85
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
   openClip: {fileID: 8300000, guid: 0195d9a13fbb56e386e9acd473400c58, type: 3}
@@ -171767,7 +171767,7 @@ Transform:
   m_GameObject: {fileID: 995200255}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.15, z: 0}
+  m_LocalPosition: {x: 1.1, y: 1.45, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -171844,7 +171844,7 @@ MonoBehaviour:
   berry: {fileID: 0}
   potion: {fileID: 995200263}
   potionChance: 1
-  reach: 1.25
+  reach: 1.85
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
   openClip: {fileID: 8300000, guid: 0195d9a13fbb56e386e9acd473400c58, type: 3}
@@ -172404,7 +172404,7 @@ MonoBehaviour:
   berry: {fileID: 0}
   potion: {fileID: 995200314}
   potionChance: 1
-  reach: 1.25
+  reach: 1.85
   banner: {fileID: 981000021}
   audioSource: {fileID: 367016180}
   openClip: {fileID: 8300000, guid: 0195d9a13fbb56e386e9acd473400c58, type: 3}

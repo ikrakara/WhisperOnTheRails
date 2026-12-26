@@ -6,7 +6,15 @@ namespace WhisperOnTheRails.Player
     // zooms out while running, looks closer at a mailbox and can shake (the shake moves only the child camera).
     public sealed class CameraFollow2D : MonoBehaviour
     {
+        private const string ShakeKey = "ScreenShake";
         private static CameraFollow2D current;
+
+        // Settings: some players do not like a shaking screen.
+        public static bool ShakeOn
+        {
+            get => PlayerPrefs.GetInt(ShakeKey, 1) == 1;
+            set => PlayerPrefs.SetInt(ShakeKey, value ? 1 : 0);
+        }
 
         [SerializeField] private Transform target;
         [SerializeField] private Camera viewCamera;
@@ -72,7 +80,7 @@ namespace WhisperOnTheRails.Player
 
         public static void Shake(float amplitude, float duration)
         {
-            if (current == null)
+            if (current == null || !ShakeOn)
                 return;
             current.shakeAmplitude = Mathf.Max(current.shakeLeft > 0f ? current.shakeAmplitude : 0f, amplitude);
             current.shakeDuration = duration;
