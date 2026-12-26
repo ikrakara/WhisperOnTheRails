@@ -19,6 +19,10 @@ namespace WhisperOnTheRails.AI
         private const float LookAhead = 0.6f;      // how far in front it checks for something new in the way
         private const float Progress = 0.02f;
         private const float BlockedHurry = 4f;     // something stands in the way: look for another one soon
+        private const float SideRoom = 0.35f;      // free ground it needs to walk around another NPC
+        private const float SideMemory = 0.3f;
+        private const float PushPast = 0.5f;       // no progress for this long next to another NPC: walk past it
+        private const float PassTime = 1.5f;
         private const string NpcLayer = "NPC";
         private const string PlayerLayer = "Train"; // Pip's layer
 
@@ -32,7 +36,13 @@ namespace WhisperOnTheRails.AI
         private bool hasDestination;
         private float nearestToNext; // the closest it came to the next point: no progress means stuck
         private float stuckTimer;
+        private float side = 1f;       // it goes around another NPC on this side
+        private float besideUntil;
+        private float changedSideAt = -100f;
+        private float passUntil;
 
+        // Somebody stands where it wants to go: it stops next to him. A recipient has to reach his place and does not.
+        public bool StopsShort { get; set; } = true;
         public bool HasPath => path != null && pathIndex < path.Count;
         public bool HasDestination => hasDestination;
         public bool HasArrived => hasDestination && Vector2.Distance(body.position, destination) <= arriveDistance;
@@ -63,31 +73,78 @@ namespace WhisperOnTheRails.AI
             circle.layerOverridePriority = 1;
         }
 
-        // Pushes the step to the side when another NPC stands close in front.
+        // Walks around another NPC that is close in front. It keeps to one side, so it does not tremble.
+        // Between a bush and a tree there may be no room for that: then it simply walks past.
         private Vector2 StepAside(Vector2 from, Vector2 step)
         {
+            if (stuckTimer > PushPast)
+                passUntil = Time.time + PassTime;
+            if (Time.time < passUntil)
+                return step;
+
             int count = Physics2D.OverlapCircle(from + step + Vector2.up * BodyHeight, KeepAway, npcFilter, others);
             Vector2 result = step;
             for (int i = 0; i < count; i++)
             {
-                if (others[i].attachedRigidbody == body || others[i].attachedRigidbody == null)
+                Rigidbody2D other = others[i].attachedRigidbody;
+                if (other == body || other == null)
                     continue;
-                Vector2 away = from - others[i].attachedRigidbody.position;
+                Vector2 away = from - other.position;
                 if (Vector2.Dot(step, away) >= 0f)
                     continue; // it is already walking away
-                Vector2 side = new Vector2(-away.y, away.x).normalized;
-                if (Vector2.Dot(side, step) < 0f)
-                    side = -side;
-                result = (side + away.normalized * 0.4f).normalized * step.magnitude;
-            }
-            if (result != step && grid != null)
-            {
-                Vector3Int cell = grid.WorldToCell(from + result);
-                if (cell != grid.WorldToCell(from) && !grid.RefreshCell(cell))
+                if (StandsOnMyGoal(other))
+                {
+                    if (!StopsShort)
+                        continue;
+                    ClearPath();
+                    destination = from; // near enough: it has arrived
+                    hasDestination = true;
+                    return Vector2.zero;
+                }
+                if (Time.time > besideUntil)
+                    side = Vector2.Dot(new Vector2(-away.y, away.x), step) >= 0f ? 1f : -1f;
+                besideUntil = Time.time + SideMemory;
+                if (!TryGoRound(from, away, step.magnitude, out result))
+                {
+                    passUntil = Time.time + PassTime;
                     return step;
+                }
             }
             return result;
         }
+
+        // One side first, then the other one, but not back and forth.
+        private bool TryGoRound(Vector2 from, Vector2 away, float length, out Vector2 result)
+        {
+            Vector2 apart = away.normalized;
+            float push = Mathf.Clamp01((KeepAway + BodyRadius - away.magnitude) / 0.1f) * 0.4f;
+            Vector2 way = (new Vector2(-apart.y, apart.x) * side + apart * push).normalized;
+            if (!HasRoom(from, way))
+            {
+                if (Time.time < changedSideAt + PassTime)
+                {
+                    result = Vector2.zero;
+                    return false;
+                }
+                changedSideAt = Time.time;
+                side = -side;
+                way = new Vector2(-apart.y, apart.x) * side;
+            }
+            result = way * length;
+            return HasRoom(from, way);
+        }
+
+        private bool HasRoom(Vector2 from, Vector2 way)
+        {
+            if (grid == null)
+                return true;
+            Vector3Int cell = grid.WorldToCell(from + way * SideRoom);
+            return cell == grid.WorldToCell(from) || grid.RefreshCell(cell);
+        }
+
+        private bool StandsOnMyGoal(Rigidbody2D other) =>
+            Vector2.Distance(destination, other.position) < KeepAway + BodyRadius &&
+            !(other.TryGetComponent(out NPCMover mover) && mover.HasPath);
 
         public void Configure(float speed, float stuckDuration, float arrivalDistance)
         {
@@ -191,7 +248,9 @@ namespace WhisperOnTheRails.AI
             if (step.magnitude > left)
                 step = direction;
 
-            body.MovePosition(current + StepAside(current, step));
+            Vector2 move = StepAside(current, step);
+            if (move != Vector2.zero)
+                body.MovePosition(current + move);
         }
 
         public bool ConsumeStuck()

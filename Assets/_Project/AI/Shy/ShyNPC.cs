@@ -51,6 +51,8 @@ namespace WhisperOnTheRails.AI
         protected override void Awake()
         {
             base.Awake();
+            if (mover != null)
+                mover.StopsShort = false; // he has to stand at his mailbox, also when a penguin is there
             idleState = new ShyIdleState(this);
             alertState = new ShyAlertState(this);
             hideState = new ShyHideState(this);

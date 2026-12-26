@@ -23,6 +23,7 @@ namespace WhisperOnTheRails.AI
             npc.NextChaseRefresh = 0f;
             hasTarget = false;
             npc.Run(true);
+            npc.Mover.StopsShort = false; // nobody standing next to the player saves him
         }
 
         public void Tick()
@@ -93,6 +94,7 @@ namespace WhisperOnTheRails.AI
         public void Exit()
         {
             npc.Run(false);
+            npc.Mover.StopsShort = true;
             npc.WaitsForPlayer = false;
         }
     }

@@ -19,6 +19,7 @@ namespace WhisperOnTheRails.AI
             npc.ShowAlarm(1f);
             npc.SetRunning(true);
             npc.Whistle();
+            npc.Mover.StopsShort = false; // nobody standing next to the player saves him
         }
 
         public void Tick()
@@ -49,6 +50,7 @@ namespace WhisperOnTheRails.AI
         public void Exit()
         {
             npc.SetRunning(false);
+            npc.Mover.StopsShort = true;
             npc.ClearLure(); // an acorn that fell during the chase is old news now
         }
     }
