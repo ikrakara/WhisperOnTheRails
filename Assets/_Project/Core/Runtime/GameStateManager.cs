@@ -143,6 +143,10 @@ namespace WhisperOnTheRails.Core
         }
 
         public bool AllDelivered => allDelivered;
+        // True when this level was finished for the first time, so the next one has just opened.
+        public bool FirstWin { get; private set; }
+        // True when this win is better than an earlier one.
+        public bool NewRecord { get; private set; }
 
         private void HandleBoardedTrain()
         {
@@ -154,7 +158,9 @@ namespace WhisperOnTheRails.Core
 
         private void CompleteLevel()
         {
-            LevelProgress.Save(SceneManager.GetActiveScene().name, HeartsLeft, SecondsLeft);
+            FirstWin = !LevelProgress.IsDone(SceneManager.GetActiveScene().name);
+            bool best = LevelProgress.Save(SceneManager.GetActiveScene().name, HeartsLeft, SecondsLeft);
+            NewRecord = best && !FirstWin;
             ChangeState(string.IsNullOrEmpty(level.nextSceneName) ? GameState.Victory : GameState.LevelComplete);
         }
 

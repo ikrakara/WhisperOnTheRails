@@ -7,19 +7,24 @@ using WhisperOnTheRails.Core;
 namespace WhisperOnTheRails.UI
 {
     // The end of a level, about two seconds long: the round window opens, the card comes up, the "DELIVERED" stamp
-    // hits it, hearts and time are counted. The buttons wake up last, so no key press gets lost or hits too early.
+    // hits it, hearts and time are counted, and the next level comes in from the right (NextStopCard).
+    // The buttons wake up last, so no key press gets lost or hits too early.
     // Runs on unscaled time because the game is frozen behind the card. Pictures: Resources/EndCards.
     public sealed class LevelEndShow : MonoBehaviour
     {
         private const string Folder = "EndCards/";
         private const float RowY = -227f;
+        private const float SmallCard = 0.92f; // it makes room for the next stop
+        private const float CardLeft = -320f;
 
         private RectTransform box;
         private RectTransform stamp;
+        private RectTransform record; // "New record!"
         private Button[] buttons;
         private TMP_Text hearts;
         private TMP_Text time;
         private CanvasGroup row;
+        private NextStopCard nextStop; // null after the last level
 
         // Prepares the card; EndCardLook has dressed it before.
         public static LevelEndShow AddTo(GameObject panel)
@@ -44,9 +49,14 @@ namespace WhisperOnTheRails.UI
             message.gameObject.SetActive(false); // the letters on the card say it already
 
             stamp = Picture("stamp", box, new Vector2(385f, 210f), 250f);
+            record = Picture("record", box, new Vector2(-392f, 222f), 92f);
+            record.localRotation = Quaternion.Euler(0f, 0f, 7f);
             foreach (Button button in buttons)
                 button.gameObject.AddComponent<CanvasGroup>();
         }
+
+        public void AddNextStop(string level, string news, AudioSource speaker, AudioClip openSound) =>
+            nextStop = NextStopCard.AddTo(transform, hearts, level, news, speaker, openSound);
 
         private TMP_Text Counter(string icon, Transform message, float x)
         {
@@ -76,8 +86,12 @@ namespace WhisperOnTheRails.UI
             part.anchoredPosition = place;
         }
 
-        public IEnumerator Play(int heartsLeft, int secondsLeft)
+        public IEnumerator Play(int heartsLeft, int secondsLeft, bool firstWin, bool newRecord)
         {
+            record.gameObject.SetActive(false);
+            box.localScale = Vector3.one;
+            if (nextStop != null)
+                nextStop.Prepare(firstWin);
             foreach (Button button in buttons)
             {
                 button.interactable = false;
@@ -109,6 +123,10 @@ namespace WhisperOnTheRails.UI
                 yield return null;
             }
             Write(heartsLeft, secondsLeft);
+            if (newRecord)
+                yield return ShowRecord();
+            if (nextStop != null)
+                yield return ShowNextStop(firstWin);
 
             for (float t = 0f; t < 0.2f; t += Time.unscaledDeltaTime)
             {
@@ -121,6 +139,39 @@ namespace WhisperOnTheRails.UI
                 button.GetComponent<CanvasGroup>().alpha = 1f;
                 button.interactable = true;
             }
+        }
+
+        // Pops up from nothing, a little too big, and settles.
+        private IEnumerator ShowRecord()
+        {
+            record.gameObject.SetActive(true);
+            for (float t = 0f; t < 0.35f; t += Time.unscaledDeltaTime)
+            {
+                float k = t / 0.35f;
+                record.localScale = Vector3.one * (k < 0.65f ? Mathf.Lerp(0f, 1.25f, k / 0.65f) : Mathf.Lerp(1.25f, 1f, (k - 0.65f) / 0.35f));
+                yield return null;
+            }
+            record.localScale = Vector3.one;
+        }
+
+        private IEnumerator ShowNextStop(bool firstWin)
+        {
+            yield return Wait(0.25f);
+            for (float t = 0f; t < 0.4f; t += Time.unscaledDeltaTime)
+            {
+                MakeRoom(Mathf.SmoothStep(0f, 1f, t / 0.4f));
+                yield return null;
+            }
+            MakeRoom(1f);
+            if (firstWin)
+                yield return nextStop.Unlock();
+        }
+
+        private void MakeRoom(float k)
+        {
+            box.anchoredPosition = new Vector2(CardLeft * k, 0f);
+            box.localScale = Vector3.one * Mathf.Lerp(1f, SmallCard, k);
+            nextStop.SlideTo(k);
         }
 
         // Big and see-through, then it hits the card, and the card shakes a little.
