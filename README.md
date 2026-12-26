@@ -2,6 +2,8 @@
 
 **CSE 4213 Game Programming · Track: 2D · Unity 6.3 LTS (6000.3.31f1) · Windows**
 
+How the game changed after each feedback: [Docs/DEVELOPMENT.md](Docs/DEVELOPMENT.md)
+
 A top-down stealth-delivery game. It is Christmas Eve, and Pip, a small hedgehog postman, brings the invitations
 for the party. In each of the two levels he has to deliver three letters in a dark
 forest and get back on the night train before it leaves. **Every step lights up the forest, but it also
