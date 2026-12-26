@@ -33,6 +33,7 @@ namespace WhisperOnTheRails.Player
             state.SetAirborne(motor.IsAirborne || motor.Locked);
 
             state.SetHidden(hiding.IsHidden);
+            state.SetUnnoticed(hiding.IsUnnoticed);
         }
     }
 }

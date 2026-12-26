@@ -22,6 +22,7 @@ namespace WhisperOnTheRails.AI
         protected Vector3 targetCell;
         protected bool repathThisFrame;
         private bool trainVisible;
+        private const float NextToIt = 1.5f; // she stands at this waypoint already
         private int debugPathConsumed;
 
         public string StateName => stateMachine.CurrentState != null ? stateMachine.CurrentState.GetType().Name : "None";
@@ -107,7 +108,8 @@ namespace WhisperOnTheRails.AI
             return SetDestination(destination.position);
         }
 
-        protected bool SetDestination(Vector3 destination)
+        // orNearest: when there is no way (the player stands on a stone in the river), go as near as possible.
+        protected bool SetDestination(Vector3 destination, bool orNearest = false)
         {
             if (grid == null || mover == null || !grid.IsBuilt)
             {
@@ -117,20 +119,22 @@ namespace WhisperOnTheRails.AI
 
             Vector3Int start = grid.WorldToCell(transform.position);
             Vector3Int goal = grid.WorldToCell(destination);
-            List<Vector3Int> cells = AStarPathfinder.FindPath(grid, start, goal);
+            List<Vector3Int> cells = AStarPathfinder.FindPath(grid, start, goal, orNearest);
             if (cells == null)
             {
                 ClearMovement();
                 return false;
             }
 
+            Vector3Int end = cells[cells.Count - 1];
+            if (end != goal)
+                destination = grid.CellToWorld(end);
             mover.SetPath(grid, cells, destination);
             debugPath.Clear();
             debugPathConsumed = 0;
-            foreach (Vector3Int cell in cells)
-                debugPath.Add(grid.CellToWorld(cell));
+            debugPath.AddRange(mover.Points);
 
-            targetCell = grid.CellToWorld(goal);
+            targetCell = grid.CellToWorld(end);
             repathThisFrame = true;
             return true;
         }
@@ -149,6 +153,65 @@ namespace WhisperOnTheRails.AI
             debugPath.Clear();
             debugPathConsumed = 0;
             targetCell = transform.position;
+        }
+
+        // The player has just fallen into a pit (LeafPit): nobody notices him for a moment.
+        // The hunters do not stand around then, they walk on with their round and away from him.
+        public bool PlayerIsUnnoticed => Train != null && Train.IsUnnoticed;
+
+        private static readonly float[] AwayAngles = { 0f, 30f, -30f, 60f, -60f, 85f, -85f };
+        private static readonly float[] AwayDistances = { 6f, 4.5f, 3f };
+        private const float BodyHalf = 0.32f;
+
+        // Straight away from the player over free ground. False when there is no room for that.
+        public bool WalkAwayFromPlayer()
+        {
+            if (Train == null || grid == null)
+                return false;
+            Vector2 here = transform.position;
+            Vector2 away = (here - Train.Position).normalized;
+            foreach (float distance in AwayDistances)
+                foreach (float angle in AwayAngles)
+                {
+                    Vector2 place = here + (Vector2)(Quaternion.Euler(0f, 0f, angle) * away) * distance;
+                    if (grid.IsStraightWayFree(here, place, BodyHalf) && SetDestination((Vector3)place))
+                        return true;
+                }
+            return false;
+        }
+
+        // The waypoint that lies most in the direction away from the player.
+        protected int WaypointAwayFromPlayer(Transform[] points)
+        {
+            Vector2 here = transform.position;
+            Vector2 away = (here - Train.Position).normalized;
+            int best = 0;
+            float bestScore = float.NegativeInfinity;
+            for (int i = 0; i < points.Length; i++)
+            {
+                if (points[i] == null)
+                    continue;
+                Vector2 way = (Vector2)points[i].position - here;
+                float score = way.magnitude < NextToIt ? -1f : Vector2.Dot(way.normalized, away);
+                if (score <= bestScore)
+                    continue;
+                bestScore = score;
+                best = i;
+            }
+            return best;
+        }
+
+        // Select an animal in the Scene view: how far it sees, and green = it sees the player now.
+        protected virtual void OnDrawGizmosSelected()
+        {
+            if (data == null)
+                return;
+            Gizmos.color = new Color(1f, 0.85f, 0.3f, 0.8f);
+            Gizmos.DrawWireSphere(transform.position, data.sightRange);
+            if (!Application.isPlaying)
+                return;
+            Gizmos.color = RayClear ? Color.green : Color.red;
+            Gizmos.DrawLine(transform.position, RayEnd);
         }
 
         private void TrimDebugPath()
@@ -174,6 +237,7 @@ namespace WhisperOnTheRails.AI
         public bool IsTrainHeard() => perception != null && perception.CanHearTrain();
         public bool SetMoveTarget(Transform target) => SetDestination(target);
         public bool SetMoveTarget(Vector3 target) => SetDestination(target);
+        public bool SetMoveTargetNear(Vector3 target) => SetDestination(target, true);
         public bool ArrivedAtTarget => HasArrived;
         public void SetMoving(bool moving) => SetMovingAnimation(moving);
         public void SetHiddenState(bool hidden) => SetHidden(hidden);

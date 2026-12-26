@@ -11,6 +11,7 @@ namespace WhisperOnTheRails.Audio
         public const string SfxParameter = "SfxVolume";       // exposed parameter name in MainMixer
         public const float MinValue = 0.0001f;                // Log10(0) is -infinity, so the slider never reaches 0
         public const float DefaultValue = 0.8f;
+        private const string MutedEnding = "Muted";
 
         public static float Load(string parameter)
         {
@@ -21,6 +22,10 @@ namespace WhisperOnTheRails.Audio
         {
             PlayerPrefs.SetFloat(parameter, Mathf.Clamp(value, MinValue, 1f));
         }
+
+        // The speaker button: silent, but the slider keeps its value for later.
+        public static bool IsMuted(string parameter) => PlayerPrefs.GetInt(parameter + MutedEnding, 0) == 1;
+        public static void SetMuted(string parameter, bool muted) => PlayerPrefs.SetInt(parameter + MutedEnding, muted ? 1 : 0);
 
         public static float ToDecibels(float value)
         {
@@ -41,8 +46,13 @@ namespace WhisperOnTheRails.Audio
 
         public static void ApplyAll(AudioMixer mixer)
         {
-            Apply(mixer, MusicParameter, Load(MusicParameter));
-            Apply(mixer, SfxParameter, Load(SfxParameter));
+            ApplySaved(mixer, MusicParameter);
+            ApplySaved(mixer, SfxParameter);
+        }
+
+        public static void ApplySaved(AudioMixer mixer, string parameter)
+        {
+            Apply(mixer, parameter, IsMuted(parameter) ? MinValue : Load(parameter));
         }
     }
 }

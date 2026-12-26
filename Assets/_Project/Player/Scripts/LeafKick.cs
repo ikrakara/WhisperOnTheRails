@@ -12,6 +12,7 @@ namespace WhisperOnTheRails.Player
         {
             public Transform body;
             public SpriteRenderer picture;
+            public Vector2 home;
             public Vector2 from;
             public Vector2 to;
             public float time; // below 0 = it waits a moment before it flies
@@ -56,6 +57,7 @@ namespace WhisperOnTheRails.Player
                 picture.transform.localScale = Vector3.one * (LeafSize * Random.Range(0.8f, 1.2f) / picture.sprite.bounds.size.x);
                 leaves[i].picture = picture;
                 leaves[i].body = picture.transform;
+                leaves[i].home = picture.transform.position;
                 leaves[i].depth = picture.transform.position.z;
                 PutOnGround(picture);
             }
@@ -145,6 +147,23 @@ namespace WhisperOnTheRails.Player
             nextSound = Time.time + soundPause;
             audioSource.pitch = Random.Range(0.9f, 1.12f);
             audioSource.PlayOneShot(kickClip, Mathf.Clamp01(power * 0.7f));
+        }
+
+        // The wind blows every leaf back to its place (LeafPit covers the pit again). Returns the seconds it takes.
+        public float GatherAgain()
+        {
+            const float Longest = 1.5f;
+            for (int i = 0; i < leaves.Length; i++)
+            {
+                leaves[i].from = leaves[i].body.position;
+                leaves[i].to = leaves[i].home;
+                leaves[i].time = -Random.Range(0f, 0.5f);
+                leaves[i].length = Random.Range(0.6f, Longest - 0.5f);
+                leaves[i].height = Random.Range(0.1f, 0.5f);
+                leaves[i].spin = Random.Range(-300f, 300f);
+                leaves[i].flying = true;
+            }
+            return Longest;
         }
 
         // The ground gives way under the pile (see LeafPit): all leaves fly at once.

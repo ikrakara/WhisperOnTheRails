@@ -7,6 +7,7 @@ namespace WhisperOnTheRails.AI
     public sealed class EnemyChaseState : IState
     {
         private readonly EnemyNPC npc;
+        private const float TooClose = 0.7f; // she waits for her next bite here and does not push him
         private bool hasTarget;
 
         public EnemyChaseState(EnemyNPC owner)
@@ -21,6 +22,8 @@ namespace WhisperOnTheRails.AI
             npc.ForgetNoise();
             npc.NextChaseRefresh = 0f;
             hasTarget = false;
+            npc.Run(true);
+            npc.Mover.StopsShort = false; // nobody standing next to the player saves him
         }
 
         public void Tick()
@@ -47,9 +50,20 @@ namespace WhisperOnTheRails.AI
             }
             npc.RememberPlayerPlace();
 
-            if (npc.CanAttack && npc.AttackReady)
+            // He stands next to a rock where she cannot step: then she jumps from the nearest place.
+            bool cannotGoCloser = hasTarget && (npc.Mover == null || !npc.Mover.HasPath || npc.ArrivedAtTarget);
+            if (npc.AttackReady && (npc.CanAttack || (cannotGoCloser && npc.CanJumpAtPlayer)))
             {
                 npc.ChangeToAttack();
+                return;
+            }
+
+            npc.WaitsForPlayer = !npc.AttackReady && npc.IsPlayerWithin(TooClose);
+            if (npc.WaitsForPlayer)
+            {
+                npc.ClearMovement();
+                hasTarget = false;
+                npc.NextChaseRefresh = 0f;
                 return;
             }
 
@@ -60,12 +74,11 @@ namespace WhisperOnTheRails.AI
                 {
                     Vector3Int newCell = npc.Grid.WorldToCell(target);
                     if (!hasTarget || newCell != npc.Grid.WorldToCell(npc.TargetCell))
-                        hasTarget = npc.SetMoveTarget(target);
+                        hasTarget = npc.SetMoveTarget(target) || npc.SetMoveTargetNear(npc.CurrentTrain.Position);
                 }
-                else
+                else if (npc.CurrentTrain != null)
                 {
-                    npc.ChangeToPatrol();
-                    return;
+                    npc.SetMoveTargetNear(npc.CurrentTrain.Position); // he is on the water: she waits at the bank
                 }
             }
 
@@ -73,9 +86,16 @@ namespace WhisperOnTheRails.AI
             {
                 if (npc.FindChaseTarget(out Vector3 target))
                     hasTarget = npc.SetMoveTarget(target);
+                else
+                    hasTarget = false;
             }
         }
 
-        public void Exit() { }
+        public void Exit()
+        {
+            npc.Run(false);
+            npc.Mover.StopsShort = true;
+            npc.WaitsForPlayer = false;
+        }
     }
 }

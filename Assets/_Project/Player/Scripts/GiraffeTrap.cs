@@ -18,6 +18,7 @@ namespace WhisperOnTheRails.Player
         private const string PenguinName = "Penguin";
         private const float ChestHeight = 1.2f;
         private const float GiveUp = 1.4f;       // Pip is this much farther away than it can see: it forgets him
+        private const float MovingSpeed = 1f;    // squared
         private const float StrollSpeed = 0.45f;
         private const float StrollWidth = 0.9f;  // never farther from its place than this
         private const float BodyWidth = 0.75f;
@@ -26,9 +27,9 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private PipMotor pip;
         [SerializeField] private NoiseEventChannel onNoise;
         [SerializeField, Tooltip("It hears every step this near, except when Pip sneaks")] private float sight = 4.2f;
-        [SerializeField, Tooltip("How long the head goes down before it spits")] private float aimTime = 0.45f;
+        [SerializeField, Tooltip("How long the head goes down before it spits")] private float headDownTime = 0.3f;
         [SerializeField, Tooltip("Time to get out of the way")] private float flyTime = 0.95f;
-        [SerializeField, Tooltip("Pip has this long to walk on before it can hear him again")] private float restTime = 4f;
+        [SerializeField, Tooltip("Pip has this long to walk on before it can hear him again")] private float pauseTime = 2.8f;
         [SerializeField] private float hitRadius = 0.7f;
         [SerializeField] private float noiseRadius = 8f;
         [SerializeField, Tooltip("It aims a little ahead of a running Pip")] private float lead = 0.35f;
@@ -103,6 +104,10 @@ namespace WhisperOnTheRails.Player
                 heardPip = true;
         }
 
+        // It does not wait for his next step: a Pip who walks near it is noticed at once.
+        private bool NoticesPip => !pip.Locked && pip.State != PipState.Sneak && pip.Velocity.sqrMagnitude > MovingSpeed
+            && Vector2.Distance(pip.transform.position, Chest) <= sight;
+
         private Vector2 Chest => (Vector2)transform.position + Vector2.up * ChestHeight;
 
         private void Update()
@@ -119,7 +124,7 @@ namespace WhisperOnTheRails.Player
 
         private void Graze()
         {
-            if (heardPip)
+            if (heardPip || NoticesPip)
             {
                 Turn(pip.transform.position.x > transform.position.x);
                 alert.enabled = true;
@@ -168,7 +173,7 @@ namespace WhisperOnTheRails.Player
             Turn(pip.transform.position.x > transform.position.x);
             float down = GiraffeLook.Length(GiraffeLook.Clip.HeadDown);
             body.sprite = timer < down ? look.Get(GiraffeLook.Clip.HeadDown, timer) : look.Get(GiraffeLook.Clip.Aim, timer);
-            if (timer < aimTime)
+            if (timer < headDownTime)
                 return;
 
             if (pip.Locked || Vector2.Distance(pip.transform.position, Chest) > sight + GiveUp)
@@ -199,13 +204,15 @@ namespace WhisperOnTheRails.Player
         {
             float laugh = hit ? GiraffeLook.Length(GiraffeLook.Clip.Laugh) * 3f : 0f;
             float up = timer - laugh;
+            if (up >= 0f && NoticesPip)
+                Turn(pip.transform.position.x > transform.position.x); // it keeps an eye on him
             if (up < 0f)
                 body.sprite = look.Get(GiraffeLook.Clip.Laugh, timer);
             else if (up < GiraffeLook.Length(GiraffeLook.Clip.HeadDown))
                 body.sprite = look.Get(GiraffeLook.Clip.HeadDown, up, true);
             else
                 body.sprite = look.Get(GiraffeLook.Clip.Graze, up);
-            if (timer >= restTime)
+            if (timer >= pauseTime)
                 Begin(Step.Grazing);
         }
 

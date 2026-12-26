@@ -34,12 +34,33 @@ namespace WhisperOnTheRails.UI
         [SerializeField] private Button gameOverRestart;
         [SerializeField] private Button gameOverMainMenu;
 
+        [Header("The next level, next to Level Complete")]
+        [SerializeField] private string nextStopName = "2  \u00b7  Midnight Snow";
+        [SerializeField] private string nextStopNews = "Level 2 is open now";
+        [SerializeField] private AudioSource audioSource;
+        [SerializeField, Tooltip("The padlock springs open")] private AudioClip unlockSound;
+
+        [SerializeField, Tooltip("The end of the story, below the Victory card")] private string endingText = "Everyone is at the party, thanks to Pip!";
+
+        private LevelEndShow completeShow;
+        private LevelEndShow victoryShow;
+
         private void Awake()
         {
             HideAll();
             EndCardLook.Dress(levelCompletePanel, "complete");
             EndCardLook.Dress(victoryPanel, "victory");
             EndCardLook.Dress(gameOverPanel, "over");
+            completeShow = LevelEndShow.AddTo(levelCompletePanel);
+            if (completeShow != null)
+            {
+                completeShow.AddNextStop(nextStopName, nextStopNews, audioSource, unlockSound);
+            }
+            victoryShow = LevelEndShow.AddTo(victoryPanel);
+            if (victoryShow != null)
+            {
+                victoryShow.AddEnding(endingText);
+            }
             if (gameState == null)
             {
                 Debug.LogError($"[GamePanels] '{name}' has no GameStateManager assigned.", this);
@@ -104,8 +125,23 @@ namespace WhisperOnTheRails.UI
             {
                 panel.SetActive(true);
                 panel.transform.parent.SetAsLastSibling(); // nothing may cover it, like a hint that is still open
-                StartCoroutine(SelectNextFrame(firstButton));
+                LevelEndShow show = state == GameState.LevelComplete ? completeShow : state == GameState.Victory ? victoryShow : null;
+                StartCoroutine(Present(show, firstButton));
             }
+        }
+
+        // The end of a level is a small show; its buttons work only after it.
+        private IEnumerator Present(LevelEndShow show, Button firstButton)
+        {
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+            if (show != null)
+            {
+                yield return show.Play(gameState.HeartsLeft, gameState.SecondsLeft, gameState.FirstWin, gameState.NewRecord);
+            }
+            yield return SelectNextFrame(firstButton);
         }
 
         // Clear first, then select on the next frame; selecting in the same frame the panel opens is unreliable.

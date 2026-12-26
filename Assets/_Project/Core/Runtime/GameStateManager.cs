@@ -22,9 +22,16 @@ namespace WhisperOnTheRails.Core
         private InputAction pauseAction;
         private GameState state = GameState.Playing;
         private bool allDelivered;
+        private int health = -1; // last value of OnDurabilityChanged, -1 = nothing happened yet
+        private const int HealthPerHeart = 10;
+        private const int AllHearts = 3;
 
         public GameState State => state;
         public LevelData Level => level;
+        public int HeartsLeft => health < 0 ? AllHearts : (health + HealthPerHeart - 1) / HealthPerHeart;
+        public int SecondsLeft => TryGetComponent(out LevelTimer timer) ? timer.WholeSecondsLeft : 0;
+        // The big map holds the pause key while it is open.
+        public bool PauseLocked { get; set; }
 
         private void Awake()
         {
@@ -66,7 +73,7 @@ namespace WhisperOnTheRails.Core
         private void Update()
         {
             // Update still runs at timeScale 0, so the pause key works while paused.
-            if (pauseAction == null || !pauseAction.WasPressedThisFrame())
+            if (PauseLocked || pauseAction == null || !pauseAction.WasPressedThisFrame())
             {
                 return;
             }
@@ -136,6 +143,10 @@ namespace WhisperOnTheRails.Core
         }
 
         public bool AllDelivered => allDelivered;
+        // True when this level was finished for the first time, so the next one has just opened.
+        public bool FirstWin { get; private set; }
+        // True when this win is better than an earlier one.
+        public bool NewRecord { get; private set; }
 
         private void HandleBoardedTrain()
         {
@@ -147,11 +158,15 @@ namespace WhisperOnTheRails.Core
 
         private void CompleteLevel()
         {
+            FirstWin = !LevelProgress.IsDone(SceneManager.GetActiveScene().name);
+            bool best = LevelProgress.Save(SceneManager.GetActiveScene().name, HeartsLeft, SecondsLeft);
+            NewRecord = best && !FirstWin;
             ChangeState(string.IsNullOrEmpty(level.nextSceneName) ? GameState.Victory : GameState.LevelComplete);
         }
 
         private void HandleDurabilityChanged(int current)
         {
+            health = current;
             if (state == GameState.Playing && current <= 0)
             {
                 ChangeState(GameState.GameOver);

@@ -15,7 +15,7 @@ namespace WhisperOnTheRails.Player
         // First frame, number of frames, frames per second and loop, in the order of Clip.
         private static readonly (int first, int count, float fps, bool loop)[] Clips =
         {
-            (0, 16, 8f, true), (16, 12, 12f, true), (28, 6, 14f, false),
+            (0, 16, 8f, true), (16, 12, 12f, true), (28, 6, 20f, false),
             (34, 2, 8f, true), (36, 3, 12f, false), (39, 8, 12f, true)
         };
 

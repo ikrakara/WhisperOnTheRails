@@ -50,11 +50,15 @@ namespace WhisperOnTheRails.AI
         private float wantedAngle;
         private float restUntil;
         private int waypoint;
+        private bool walkedOn; // since the player fell into the pit
+        private bool comesBack;
+        private Vector2 pitPlace;
 
         public NPCData Data => data;
         public float NoticeTime => noticeTime;
         public float SearchTime => searchTime;
         public bool SeesPlayer { get; private set; }
+        public bool KeepsPlayerInView { get; private set; } // during a chase he may look past him for a moment
         public bool NoticesPlayerNearby { get; private set; }
         public bool HasLure { get; private set; }
         public Vector2 LurePosition { get; private set; }
@@ -107,6 +111,32 @@ namespace WhisperOnTheRails.AI
 
         protected override void Update()
         {
+            // The player fell into a pit: the guard loses him completely and walks on with his round, away from him.
+            // When that moment is over he walks back to the place, if he had seen him before.
+            if (!PlayerIsUnnoticed)
+            {
+                walkedOn = false;
+                if (comesBack)
+                {
+                    comesBack = false;
+                    lastSeen = pitPlace;
+                    ToSearch();
+                }
+            }
+            else if (!walkedOn || stateMachine.CurrentState != patrolState)
+            {
+                if (!walkedOn)
+                {
+                    pitPlace = Train.Position;
+                    comesBack = SeesPlayer || stateMachine.CurrentState == chaseState || stateMachine.CurrentState == searchState;
+                }
+                walkedOn = true;
+                waypoint = WaypointAwayFromPlayer(waypoints) - 1; // the patrol takes the next one
+                if (stateMachine.CurrentState == patrolState)
+                    patrolState.Enter();
+                else
+                    ToPatrol();
+            }
             base.Update();
             Vector2 step = transform.position - lastPosition;
             lastPosition = transform.position;
@@ -115,6 +145,7 @@ namespace WhisperOnTheRails.AI
             lookAngle = Mathf.MoveTowardsAngle(lookAngle, wantedAngle, turnSpeed * Time.deltaTime);
             lantern.transform.rotation = Quaternion.Euler(0f, 0f, lookAngle - 90f);
             bool inView = Time.time >= restUntil && IsTrainVisible();
+            KeepsPlayerInView = inView;
             SeesPlayer = inView && InCone(Train.Position);
             NoticesPlayerNearby = inView && Vector2.Distance(transform.position, Train.Position) <= searchRadius;
             if (SeesPlayer || (inView && stateMachine.CurrentState == chaseState))
@@ -147,7 +178,7 @@ namespace WhisperOnTheRails.AI
         // Does he see fresh footprints next to him?
         public bool FindsTrail()
         {
-            if (Time.time < nextTrailAt || Time.time < restUntil ||
+            if (PlayerIsUnnoticed || Time.time < nextTrailAt || Time.time < restUntil ||
                 !Footprints.FindNear(transform.position, trailDistance, out Footprints.Print print))
                 return false;
             TrailStart = print;
@@ -183,7 +214,12 @@ namespace WhisperOnTheRails.AI
 
         // The cell under the player may count as blocked (close to a tree), then a cell next to it will do.
         // In a bush he is gone: the guard only knows where he was before.
-        public bool RunToPlayer() => GoNear(Train != null && Train.IsHidden ? lastSeen : PlayerPosition);
+        // Is he on a stone in the water, then the guard runs to the bank next to him.
+        public bool RunToPlayer()
+        {
+            Vector3 place = Train != null && Train.IsHidden ? lastSeen : PlayerPosition;
+            return GoNear(place) || SetDestination(place, true);
+        }
         public bool WalkToLastSeen() => GoNear(lastSeen);
 
         private bool GoNear(Vector3 point)
@@ -220,6 +256,16 @@ namespace WhisperOnTheRails.AI
             Whistle();
             if (perception.UsesNoise)
                 perception.NoiseChannel.Raise(new NoiseEvent(PlayerPosition, whistleRadius, NoiseKind.OwlAlarm, gameObject));
+        }
+
+        protected override void OnDrawGizmosSelected()
+        {
+            base.OnDrawGizmosSelected();
+            if (data == null)
+                return;
+            Gizmos.color = SeesPlayer ? Color.green : calmColor;
+            foreach (float side in new[] { -0.5f, 0.5f })
+                Gizmos.DrawRay(transform.position, Quaternion.Euler(0f, 0f, lookAngle + side * data.lanternAngle) * Vector3.right * data.sightRange);
         }
 
         public Vector3 PlayerPosition => Train != null ? (Vector3)Train.Position : transform.position;

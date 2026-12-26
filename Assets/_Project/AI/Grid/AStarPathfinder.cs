@@ -14,9 +14,13 @@ namespace WhisperOnTheRails.AI
             Vector3Int.right
         };
 
-        public static List<Vector3Int> FindPath(GridBuilder grid, Vector3Int start, Vector3Int goal)
+        private const int MaxNearSteps = 500; // cells looked at when only the way to the nearest place is wanted
+
+        // Null when there is no way. With orNearest the path then ends at the reachable cell closest to the goal
+        // (a fox runs to the river bank when the player stands on a stone), or is null when she is there already.
+        public static List<Vector3Int> FindPath(GridBuilder grid, Vector3Int start, Vector3Int goal, bool orNearest = false)
         {
-            if (grid == null || !grid.IsWalkable(goal))
+            if (grid == null || (!orNearest && !grid.IsWalkable(goal)))
                 return null;
 
             if (start == goal)
@@ -27,7 +31,9 @@ namespace WhisperOnTheRails.AI
             Dictionary<Vector3Int, int> gScore = new Dictionary<Vector3Int, int> { [start] = 0 };
             Dictionary<Vector3Int, Vector3Int> cameFrom = new Dictionary<Vector3Int, Vector3Int>();
 
-            while (open.Count > 0)
+            Vector3Int nearest = start;
+            int steps = 0;
+            while (open.Count > 0 && (!orNearest || steps++ < MaxNearSteps))
             {
                 int bestIndex = 0;
                 int bestF = gScore[open[0]] + Manhattan(open[0], goal);
@@ -45,6 +51,8 @@ namespace WhisperOnTheRails.AI
                 Vector3Int current = open[bestIndex];
                 if (current == goal)
                     return BuildPath(cameFrom, current);
+                if (Manhattan(current, goal) < Manhattan(nearest, goal))
+                    nearest = current;
 
                 open.RemoveAt(bestIndex);
                 closed.Add(current);
@@ -66,7 +74,7 @@ namespace WhisperOnTheRails.AI
                 }
             }
 
-            return null;
+            return orNearest && nearest != start ? BuildPath(cameFrom, nearest) : null;
         }
 
         private static int Manhattan(Vector3Int a, Vector3Int b)

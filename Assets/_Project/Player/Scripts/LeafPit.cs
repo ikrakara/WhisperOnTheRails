@@ -8,7 +8,7 @@ namespace WhisperOnTheRails.Player
     // Some leaf piles hide a shallow pit that somebody has dug. Two sticks and a dark middle give it away.
     // When Pip steps on it the leaves fly up, he falls in, climbs out where he came from and loses a heart.
     // His paws are full of mud then: he stands there and cleans them for some seconds while the clock runs on.
-    // It works once; after that everybody can see the pit. Hopping over the pile is safe.
+    // The pit stays open from then on, and who walks into it again falls in again. Hopping over it is always safe.
     [RequireComponent(typeof(LeafKick))]
     public sealed class LeafPit : MonoBehaviour
     {
@@ -17,12 +17,14 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private PipMotor pip;
         [SerializeField, Tooltip("The sticks on the leaves")] private SpriteRenderer cover;
         [SerializeField, Tooltip("The open pit")] private SpriteRenderer pit;
-        [SerializeField, Tooltip("Nobody walks through the open pit")] private Collider2D edge;
         [SerializeField, Tooltip("Half width and half height of the place that breaks")] private Vector2 size = new Vector2(1f, 0.55f);
         [SerializeField, Tooltip("The leaves carry him this long: a last chance to hop away")] private float crackTime = 0.12f;
         [SerializeField, Tooltip("One heart = 10")] private int damage = 10;
+        [SerializeField, Min(0f), Tooltip("From the moment he falls in, no animal sees, hears or follows him for this long")]
+        private float pitEscapeGraceDuration = 2.5f;
         [SerializeField] private float stayTime = 0.7f;
         [SerializeField] private float climbDistance = 1.55f;
+        [SerializeField, Tooltip("After he climbed out he is safe for this long")] private float safeTime = 1.5f;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip thud;
 
@@ -37,10 +39,11 @@ namespace WhisperOnTheRails.Player
 
         private float onLeaves;
 
+        private bool IsOpen => pit.enabled;
+
         private void Awake()
         {
             pit.enabled = false;
-            edge.enabled = false;
             mud.enabled = false;
         }
 
@@ -70,9 +73,12 @@ namespace WhisperOnTheRails.Player
             var look = pip.GetComponent<PipAnimator>();
             Vector2 cameFrom = -pip.Facing;
             pip.Locked = true;
+            var hiding = pip.GetComponent<PipHiding>();
+            hiding.FallIntoPit(pitEscapeGraceDuration);
+            if (!IsOpen)
+                GetComponent<LeafKick>().Burst();
             cover.enabled = false;
             pit.enabled = true;
-            GetComponent<LeafKick>().Burst();
             if (audioSource != null && thud != null)
                 audioSource.PlayOneShot(thud);
             CameraFollow2D.Shake(0.15f, 0.25f);
@@ -95,12 +101,15 @@ namespace WhisperOnTheRails.Player
             if (look != null)
                 look.StopPerforming();
             pip.transform.position = ground;
-            edge.enabled = true;
             yield return CleanPaws(look);
             pip.Locked = false;
+            hiding.LeavePit();
             yield return null; // PipAiBridge tells the health that he is on the ground again
             yield return null;
             pip.GetComponent<TrainDurability>().TakeDamage(damage);
+            yield return new WaitForSeconds(safeTime);
+            onLeaves = 0f;
+            enabled = true;
         }
 
         // He shakes the mud off, bit by bit. Nobody can hurt him meanwhile, but the clock runs.

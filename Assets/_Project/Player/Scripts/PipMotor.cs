@@ -15,6 +15,8 @@ namespace WhisperOnTheRails.Player
         [SerializeField] private PipWater water;
         [SerializeField, Tooltip("Ice and deep snow (optional)")] private PipTerrain terrain;
 
+        [SerializeField, Tooltip("Pip never leaves this part of the world, however fast he is")] private Rect bounds = Rect.MinMaxRect(-27.75f, -17.35f, 27.75f, 18f);
+
         private Rigidbody2D body;
         private PipInput input;
         private float bumpEndsAt;
@@ -54,6 +56,7 @@ namespace WhisperOnTheRails.Player
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
+            body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
             input = GetComponent<PipInput>();
         }
 
@@ -84,6 +87,8 @@ namespace WhisperOnTheRails.Player
                 SetState(PipState.Idle);
                 return;
             }
+
+            KeepInside();
 
             if (State == PipState.Bump)
             {
@@ -151,6 +156,22 @@ namespace WhisperOnTheRails.Player
             }
             body.linearVelocity = Vector2.MoveTowards(current, desired, rate * dt);
             SetState(target);
+        }
+
+        // The walls stop him; this is the safety net for a push, a hop out of a pit or a slide on ice.
+        private void KeepInside()
+        {
+            Vector2 now = body.position;
+            Vector2 inside = Vector2.Max(bounds.min, Vector2.Min(bounds.max, now));
+            if (now == inside)
+                return;
+            body.position = inside;
+            Vector2 speed = body.linearVelocity;
+            if (now.x != inside.x)
+                speed.x = 0f;
+            if (now.y != inside.y)
+                speed.y = 0f;
+            body.linearVelocity = speed;
         }
 
         // Standing still, Pip shows his whisper pose for a moment.

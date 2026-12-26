@@ -4,6 +4,7 @@ namespace WhisperOnTheRails.AI
 {
     // Walks the patrol waypoints via A* and looks around for a moment at each one,
     // until the player is seen, a noise is heard or the horn sounds.
+    // When she has not met him for a while she follows his scent to where he was a moment ago.
     // A waypoint that cannot be reached (blocked cell, no path) is skipped, so Hazel never freezes.
     public sealed class EnemyPatrolState : IState
     {
@@ -21,7 +22,24 @@ namespace WhisperOnTheRails.AI
 
         public void Enter()
         {
-            WalkToReachableWaypoint();
+            if (npc.PlayerIsUnnoticed)
+                WalkOn();
+            else
+                WalkToReachableWaypoint();
+        }
+
+        // The player is in a pit: she does not stand around, she goes away from him.
+        private void WalkOn()
+        {
+            if (npc.WalkAwayFromPlayer())
+            {
+                walking = true;
+                npc.SetMoving(true);
+            }
+            else
+            {
+                WalkToReachableWaypoint();
+            }
         }
 
         public void Tick()
@@ -45,9 +63,18 @@ namespace WhisperOnTheRails.AI
                 return;
             }
 
+            if (npc.WantsToFollowScent && npc.FollowScent())
+            {
+                walking = true;
+                npc.SetMoving(true);
+                return;
+            }
+
             if (walking)
             {
-                if (npc.ArrivedAtTarget)
+                if (npc.ArrivedAtTarget && npc.PlayerIsUnnoticed)
+                    WalkOn();
+                else if (npc.ArrivedAtTarget)
                     LookAround();
                 else if (npc.Mover != null && npc.Mover.ConsumeStuck())
                     WalkToNextWaypoint();
@@ -77,7 +104,7 @@ namespace WhisperOnTheRails.AI
         {
             for (int i = 0; i < npc.WaypointCount; i++)
             {
-                if (npc.CurrentWaypoint != null && npc.SetMoveTarget(npc.CurrentWaypoint))
+                if (npc.CurrentWaypoint != null && npc.WalkToWaypoint(npc.CurrentWaypoint.position))
                 {
                     walking = true;
                     npc.SetMoving(true);

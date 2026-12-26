@@ -6,6 +6,7 @@ namespace WhisperOnTheRails.AI
 {
     // The footprints of the penguin in the snow. It presses one into the ground for every step it really
     // makes, plays the step sound with it, and lets the prints fade. The badger reads them from here.
+    // Only snow and ice show prints: they are drawn below bridges, platforms, rails, pits and burrows.
     public sealed class Footprints : MonoBehaviour
     {
         // One footprint: trail is the penguin it belongs to, number tells which one is newer.
@@ -37,11 +38,12 @@ namespace WhisperOnTheRails.AI
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip[] steps;
         [SerializeField, Range(0f, 1f)] private float volume = 0.55f;
-        [SerializeField] private int sortingOrder = -31500;
+        [SerializeField, Tooltip("Above snow, roads and ice, below everything that lies on them")] private int sortingOrder = -31810;
 
         private static readonly List<Footprints> Trails = new List<Footprints>(); // one for each penguin
 
-        private readonly List<Collider2D> ice = new List<Collider2D>(); // and water
+        private readonly List<Collider2D> ice = new List<Collider2D>();
+        private readonly List<Collider2D> water = new List<Collider2D>();
         private readonly List<Print> prints = new List<Print>();
         private readonly List<SpriteRenderer> shown = new List<SpriteRenderer>();
         private readonly Stack<SpriteRenderer> free = new Stack<SpriteRenderer>();
@@ -64,7 +66,7 @@ namespace WhisperOnTheRails.AI
             foreach (IceZone zone in FindObjectsByType<IceZone>(FindObjectsSortMode.None))
                 ice.AddRange(zone.GetComponents<Collider2D>());
             foreach (WaterZone zone in FindObjectsByType<WaterZone>(FindObjectsSortMode.None))
-                ice.AddRange(zone.GetComponents<Collider2D>());
+                water.AddRange(zone.GetComponents<Collider2D>());
         }
 
         private void OnDisable()
@@ -130,7 +132,7 @@ namespace WhisperOnTheRails.AI
 
         private void Press(Vector2 at, Vector2 way)
         {
-            if (picture == null || OnIce(at))
+            if (picture == null || Inside(water, at))
                 return;
             Vector2 side = new Vector2(-way.y, way.x) * (count % 2 == 0 ? SideStep : -SideStep);
             SpriteRenderer print = free.Count > 0 ? free.Pop() : Make();
@@ -138,13 +140,12 @@ namespace WhisperOnTheRails.AI
                 Quaternion.Euler(0f, 0f, Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg - 90f + Random.Range(-8f, 8f)));
             print.enabled = true;
             shown.Add(print);
-            prints.Add(new Print(this, count, at, Time.time, LeadsToPip));
+            prints.Add(new Print(this, count, at, Time.time, LeadsToPip && !Inside(ice, at))); // on ice the badger loses the trail
         }
 
-        // No prints on ice and water: there the badger loses the trail.
-        private bool OnIce(Vector2 at)
+        private static bool Inside(List<Collider2D> areas, Vector2 at)
         {
-            foreach (Collider2D area in ice)
+            foreach (Collider2D area in areas)
                 if (area != null && area.OverlapPoint(at))
                     return true;
             return false;
