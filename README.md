@@ -16,6 +16,10 @@ makes noise**, and the animals hear it.
 Under **Your Pip** in the main menu you choose who carries the mail, Pip or Pippelle, and what they wear: hat, hat
 colour, bag and a scarf for the snow. It changes only the look, both play the same.
 
+## How to run
+- **Play the build:** unzip the Windows build and start `WhisperOnTheRails.exe`. Keep all files of the folder together.
+- **Open the project:** Unity 6000.3.31f1, scene `Assets/_Project/Scenes/MainMenu.unity`, then Play.
+
 ## Controls
 | Action | Keyboard | Gamepad |
 |---|---|---|

@@ -17,6 +17,7 @@ commits. Some later pull requests hold work on several parts; section 4 shows wh
 | 25 Dec | Spider webs, a second hedgehog, more room to walk, NPC balance | [#40](https://github.com/ikrakara/WhisperOnTheRails/pull/40), [#41](https://github.com/ikrakara/WhisperOnTheRails/pull/41), [#42](https://github.com/ikrakara/WhisperOnTheRails/pull/42), [#43](https://github.com/ikrakara/WhisperOnTheRails/pull/43), [#44](https://github.com/ikrakara/WhisperOnTheRails/pull/44), [#45](https://github.com/ikrakara/WhisperOnTheRails/pull/45) |
 | 26 Dec | Level map, big map, settings, level end show, more patrols and traps | [`a2db7f4`](https://github.com/ikrakara/WhisperOnTheRails/commit/a2db7f4), [`bc689bb`](https://github.com/ikrakara/WhisperOnTheRails/commit/bc689bb) |
 | 26 Dec | Last NPC round: the fox keeps chasing after a miss, a pit hides Pip for a moment, slower badgers in L1 | [`27c42cb`](https://github.com/ikrakara/WhisperOnTheRails/commit/27c42cb), [`04a215b`](https://github.com/ikrakara/WhisperOnTheRails/commit/04a215b), [`4172651`](https://github.com/ikrakara/WhisperOnTheRails/commit/4172651), [`983be75`](https://github.com/ikrakara/WhisperOnTheRails/commit/983be75) |
+| 26 Dec | Last fixes: animals no longer get stuck next to each other, solid burrows, footprints only on snow and ice | [`ea13081`](https://github.com/ikrakara/WhisperOnTheRails/commit/ea13081), [`3fa77c2`](https://github.com/ikrakara/WhisperOnTheRails/commit/3fa77c2) |
 
 ## 2. First feedback: from driving a train to walking as Pip
 
