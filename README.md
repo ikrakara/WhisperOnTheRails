@@ -60,8 +60,8 @@ screen shake. "Reset progress" (main menu only) locks L2 again and clears the be
 ## Rubric
 | Criterion | What we built | Where (`Assets/_Project`) |
 |---|---|---|
-| NPC and enemy AI (25) | One state machine class for all NPCs, one class per state. Sight with range and `Physics2D.Raycast`, the badger also with a view cone; hearing through noise events. A* pathfinding on a grid. Values in `NPCData` assets. | `AI`, `Data/NPC` |
-| Player control (15) | Input System, acceleration, coyote time, hop buffer, screen shake, squash and stretch. | `Player/Scripts/PipMotor.cs`, `PipWater.cs` |
+| NPC and enemy AI (25) | One state machine class for all NPCs, one class per state. Sight with range and a line-of-sight raycast (`Physics2D.Linecast`), the badger also with a view cone; hearing through noise events. A* pathfinding on a grid. Values in `NPCData` assets. | `AI`, `Data/NPC` |
+| Player control (15) | Input System, acceleration, coyote time, hop buffer, screen shake, squash and stretch. Start cards and a key bar explain the controls in the game. | `Player/Scripts/PipMotor.cs`, `PipWater.cs` |
 | Core loop (10) | Main menu, level map with saved progress, pause, restart, win and lose, next level, all through one `GameStateManager`. | `Core`, `UI` |
 | Level design (10) | Two levels with a Tilemap ground. Paths, lanterns, signs, a minimap and a big map (M) guide the player; at a mailbox the camera moves closer. | `Scenes/L1.unity`, `L2.unity` |
 | Physics and interaction (8) | Rigidbody2D, colliders, triggers and layers. Bushes, water, sinking ice, throwables, mailboxes, burrows, chests, presents, winter feeders, pits, spider webs, train ticket. | `Player`, `Delivery`, `Interactables` |
