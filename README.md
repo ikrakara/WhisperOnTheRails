@@ -43,7 +43,7 @@ colour, bag and a scarf for the snow. It changes only the look, both play the sa
 | **Mino, Turtle, Mother Owl** | Wait for their letters, but noise scares them. While a fox is near they hide and take no letter. | Idle, Alert, Hide, Approach |
 | **Giraffe** (L1) | Spits an acorn at Pip when he walks or runs near it, and the thump is loud. Sneaking is safe. | - |
 
-Pip is invisible to all animals while he hides in a bush, and for 2.5 seconds after he falls into a pit. A thrown acorn or snowball draws Hazel and the badger to the place where it lands.
+Pip is invisible to all animals while he hides in a bush, and for 2.5 seconds after he falls into a pit. A thrown acorn or snowball draws Hazel to the place where it lands. The badger stops and turns his light to it.
 
 ## Levels
 - **L1 Lantern Woods:** Lantern Village (safe start), Willow Stream (lily pads that sink, a badger) and
