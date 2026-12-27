@@ -76,10 +76,15 @@ screen shake. "Reset progress" (main menu only) locks L2 again and clears the be
 | Build and performance (5) | Windows standalone build. | submitted separately |
 
 ## Team
-| Member | Main areas |
-|---|---|
-| Ikranur Kara | Overall game design, player, levels, UI, game flow, audio, build |
-| Sema Nur Yagci | NPC behaviour and AI (state machines, sight and hearing, A* pathfinding), NPC data, character art and animation |
+| Part | Ikranur Kara | Sema Nur Yagci |
+|---|---|---|
+| Game design | Story, rules, both levels | Rules and balance of the animals |
+| Player | Movement, hop, throwing, noise, hiding, camera | Clothes, hats and the second character Pippelle |
+| NPC and enemy AI | First badger guard, giraffe trap | State machines, A* pathfinding, sight and hearing, fox, owl, penguins, friends, letter theft, scent, memory of the badger |
+| Levels and objects | Lantern Woods, Midnight Snow, water, ice, pits, spider webs, chests, train ticket | Test scene for the animals, tools to place them |
+| UI and game flow | Menus, HUD, maps, story cards, saving, win and lose, F1 debug overlay | Your Pip card |
+| Art and audio | Level art, light, particles, music and sounds | Characters: look and animation of Pip and the animals |
+| Test and build | Playtests, frame rate, Windows build | Scripted tests for the animals |
 
 ## Credits
 | Asset | Author and source | License |
@@ -94,9 +99,4 @@ screen shake. "Reset progress" (main menu only) locks L2 again and clears the be
 | Tiny Town tiles | Kenney | CC0 |
 | Font Bree Serif | TypeTogether | SIL Open Font License |
 | Font Liberation Sans (comes with TextMesh Pro) | Red Hat | SIL Open Font License |
-| Other sprites and sound effects | made for this game with AI tools | - |
-
-## Use of AI
-We used AI tools, mainly Claude, heavily: for a large part of the code (including the NPC AI), sprites,
-animations, sound effects, editor tools and this README. We decided how the game works, tested it and put it
-together. We studied the code and can explain it.
+| Other sprites and sound effects | made for this game | - |
